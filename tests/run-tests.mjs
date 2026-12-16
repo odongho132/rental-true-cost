@@ -13,6 +13,7 @@
  *   6. Invariant sweep over presets and inputs
  *   7. DOM interactions, shareable URL, quote summary copy, live-price deep links
  *   8. Affiliate CTAs, theme, checklist, accessibility, single-file + SEO checks
+ *   9. Static HTML defaults: 17-row assumption table + no-commission notice before JS runs
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -934,6 +935,66 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
     ok(sizeKB < 260, `single file size reasonable (${sizeKB} KB)`);
     console.log(`  · index.html size: ${sizeKB} KB; dictionary keys: ${Object.keys(boot().window.__RTC__.I18N.en).length}; presets: ${boot().window.__RTC__.PRESETS.length}`);
   }
+}
+
+/* ================================================================
+   11. Static HTML defaults — assumption table + no-commission notice
+   (crawlers/AI extractors must see the text before any JS runs)
+   ================================================================ */
+section("11. Static HTML defaults (assumption table & no-commission notice)");
+{
+  const { window } = boot();
+  const R = window.__RTC__;
+  const EN = R.I18N.en;
+  window.close();
+
+  /* Raw source parsed with scripts off = what a no-JS crawler extracts. */
+  const raw = new JSDOM(html, { url: "https://rental-true-cost.test/" });
+  const rawDoc = raw.window.document;
+  const rawRows = Array.from(rawDoc.querySelectorAll(".method-table tbody tr"));
+  eq(rawRows.length, 17, "assumption table has 17 data rows in static HTML");
+  const rawCells = rawRows.flatMap((tr) => Array.from(tr.querySelectorAll("td")));
+  eq(rawCells.length, 34, "17 rows × 2 cells present in static HTML");
+  const emptyCells = rawCells.filter((td) => td.textContent.trim() === "");
+  ok(emptyCells.length === 0, "no empty assumption cell in static HTML", emptyCells.length + " empty");
+  const unknownKeys = rawCells.filter((td) => !(td.getAttribute("data-i18n") in EN));
+  ok(unknownKeys.length === 0, "every static assumption cell carries a dictionary key");
+  const cellMismatch = rawCells.filter((td) => td.textContent.trim() !== EN[td.getAttribute("data-i18n")]);
+  ok(cellMismatch.length === 0, "static assumption cells hold the English default text", cellMismatch.slice(0, 3).map((td) => td.getAttribute("data-i18n")).join(","));
+  const rawIntro = rawDoc.querySelector('[data-i18n="methodIntro"]');
+  ok(rawIntro && rawIntro.textContent.trim() === EN.methodIntro, "static method intro is filled with the English default");
+  const rawCap = rawDoc.querySelector('[data-i18n="mCapNote"]');
+  ok(rawCap && rawCap.textContent.trim() !== "" && rawCap.textContent.trim() === EN.mCapNote, "static CFC/Turo cap note is filled");
+
+  /* Non-affiliate / no-commission disclosure must be static too. */
+  const rawNotice = rawDoc.querySelector('[data-i18n="liveDisclosure"]');
+  ok(rawNotice != null, "non-affiliate disclosure element exists in static HTML");
+  ok(rawNotice && rawNotice.textContent.trim() === EN.liveDisclosure, "static disclosure matches the English dictionary value");
+  ok(rawNotice && /no commission/i.test(rawNotice.textContent) && !/may earn a commission/i.test(rawNotice.textContent), "static disclosure states no commission (matches the empty AFFILIATE_CONFIG)");
+  ok(rawNotice != null && !rawNotice.closest("#liveActions"), "disclosure sits outside the rendered live links so it cannot disappear");
+  const rawBodyClone = rawDoc.body.cloneNode(true);
+  rawBodyClone.querySelectorAll("script,style").forEach((n) => n.remove());
+  const rawBody = rawBodyClone.textContent;
+  ok(!/\{[A-Za-z0-9_]+\}/.test(rawBody), "static HTML carries no unresolved {placeholders}");
+  ok(!/undefined|NaN|\[object Object\]/.test(rawBody), "static HTML carries no undefined/NaN artifacts");
+
+  /* After JS boots, defaults stay in place and language switching overwrites them. */
+  const live = boot({ language: "en-US" });
+  const doc = live.document;
+  const renderedCells = Array.from(doc.querySelectorAll(".method-table tbody td"));
+  eq(renderedCells.length, 34, "rendered assumption table keeps all 34 cells");
+  ok(renderedCells.every((td) => td.textContent.trim() !== ""), "rendered assumption table has no empty cell");
+  ok(text(doc, '[data-i18n="liveDisclosure"]') === live.window.__RTC__.I18N.en.liveDisclosure, "rendered disclosure shows the English default");
+  for (const l of live.window.__RTC__.LANGS) {
+    doc.querySelector(`.lang-btn[data-lang="${l}"]`).click();
+    const D = live.window.__RTC__.I18N[l];
+    const bad = Array.from(doc.querySelectorAll(".method-table tbody td")).filter((td) => td.textContent !== D[td.getAttribute("data-i18n")]);
+    ok(bad.length === 0, `[${l}] assumption table cells all translated`, bad.slice(0, 3).map((td) => td.getAttribute("data-i18n")).join(","));
+    ok(text(doc, '[data-i18n="liveDisclosure"]') === D.liveDisclosure, `[${l}] disclosure translated`);
+    ok(D.liveDisclosure.trim() !== "" && text(doc, '[data-i18n="liveDisclosure"]').trim() !== "", `[${l}] disclosure is not empty`);
+  }
+  ok(live.errors.length === 0, "no runtime errors in static-default checks", live.errors.join(" | "));
+  live.window.close();
 }
 
 /* ---------------- summary ---------------- */

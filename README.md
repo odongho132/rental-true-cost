@@ -31,8 +31,9 @@ GitHub Pages / Cloudflare Pages / Vercel 어디에나 그대로 올릴 수 있�
    - Kayak: `https://www.kayak.com/cars/{IATA}/{YYYY-MM-DD}/{YYYY-MM-DD}` — 실제 페이지에서 LAX/날짜 반영 확인(2026-12-15).
    - Turo: `https://turo.com/us/en/search?country=US&searchType=city&location={도시, 주}&startDate=YYYY-MM-DD&endDate=YYYY-MM-DD` — 실제 페이지에서 도시/날짜 반영 확인(2026-12-15).
    - 화면에도 "이 페이지는 실시간 가격을 가져오지 않고 수수료만 추정합니다"라고 명시.
+   - 링크 바로 아래에 **비제휴·무수수료 고지**(“Links open the booking site directly. We earn no commission from them, and the estimates do not depend on which link you use.”)를 5개국어로 상시 노출. `AFFILIATE_CONFIG`에 제휴 URL을 넣는 시점에는 제휴 고지 문안으로 교체 필요.
 10. **카운터 업셀링 방어 대본 6개**(영어 원문 + 5개국어 뜻), **픽업 전 체크리스트 8개**, **절약 팁 12개**.
-11. **계산 기준·출처·면책** 표, 다크/라이트 모드, 모바일·데스크톱 반응형, 인쇄용 스타일.
+11. **계산 기준·출처·면책** 표(17행) — 표의 모든 칸이 **정적 HTML에 영어 기본값**으로 들어 있어 JS·크롤러 없이도 읽힙니다(언어 전환 시 JS가 덮어씀), 다크/라이트 모드, 모바일·데스크톱 반응형, 인쇄용 스타일.
 
 ## 실전 데이터 (2026년 12월 확인)
 
@@ -151,8 +152,8 @@ const AFFILIATE_CONFIG = {
 /workspace/.tools/node/bin/node products/rental-true-cost/tests/run-tests.mjs
 ```
 
-검증 항목(총 482개 체크):
-- 5개국어 사전 237키 완전성·플레이스홀더 일치·미사용 키 없음·영어 원문 유지
+검증 항목(총 514개 체크):
+- 5개국어 사전 242키 완전성·플레이스홀더 일치·미사용 키 없음·영어 원문 유지
 - 브라우저 언어 자동 감지, 저장값·URL `l` 파라미터 우선순위
 - 지역 프리셋 9종의 공항세·CFC 상한·SFO 정액·주 렌터카세 수기 검산값과 5개 경로 총액
 - 날짜 구간→일수 계산(1~30일 보정), 주말·성수기 가중치, 수동 요율
@@ -164,6 +165,7 @@ const AFFILIATE_CONFIG = {
 - 제휴 CTA 빈 상태 토스트 → URL 설정 시 링크·UTM·`rel=sponsored`
 - 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·hreflang·정적 description·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml
 - `AFFILIATE_CONFIG` 기본값 청결성(빈 URL·pathPartner 유효성·UTM)·모바일 16px 날짜 입력·버튼 대비(WCAG AA) 가드
+- **정적 HTML 기본값**: JS 없이 파싱해도 가정표 17행·34칸과 비제휴 고지가 비어 있지 않고 영어 기본값과 일치, 5개국어 전환 시 셀·고지가 모두 번역되는지
 
 ## 배포
 
