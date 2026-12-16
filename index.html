@@ -380,6 +380,8 @@ table.method-table td:first-child{font-weight:650;width:36%}
   .brand-text small{display:none}
   .extra-pill{white-space:normal}
 }
+html[lang="ko"] body,html[lang="ja"] body{word-break:keep-all}
+@media (max-width:420px){.field-row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{
   .site-header,.inputs,.hero,.cta,.toast,.btn-ghost{display:none!important}
@@ -789,7 +791,7 @@ const I18N = {
     lblToll: "Toll pass",
     tollNone: "Not needed",
     tollNoneHint: "No toll pass charge",
-    tollPass: "Daily flat pass",
+    tollPass: "Unlimited daily pass",
     tollUsage: "Pay per toll day",
     tollUsageHint: "$4.95/toll day, max $34.65 (Enterprise/Alamo/National)",
     tollPassHint: "~{rate}/day unlimited pass (state rate)",
@@ -1028,7 +1030,7 @@ const I18N = {
     lblToll: "유료도로 패스",
     tollNone: "필요 없음",
     tollNoneHint: "통행료 패스 비용 없음",
-    tollPass: "일일 정액 패스",
+    tollPass: "일일 무제한 패스",
     tollPassHint: "약 $12.99/일 무제한",
     lblExtraDrivers: "추가 운전자",
     extraDrv0: "0명",
@@ -1268,7 +1270,7 @@ const I18N = {
     lblToll: "通行费套餐",
     tollNone: "不需要",
     tollNoneHint: "不收取通行证费用",
-    tollPass: "每日定额套餐",
+    tollPass: "每日不限次套餐",
     tollPassHint: "约 $12.99/天不限次",
     lblExtraDrivers: "额外驾驶者",
     extraDrv0: "0 人",
@@ -1508,7 +1510,7 @@ const I18N = {
     lblToll: "Gói phí đường bộ",
     tollNone: "Không cần",
     tollNoneHint: "Không tính phí gói đường bộ",
-    tollPass: "Gói cố định mỗi ngày",
+    tollPass: "Gói không giới hạn theo ngày",
     tollPassHint: "Khoảng $12,99/ngày không giới hạn",
     lblExtraDrivers: "Người lái thêm",
     extraDrv0: "0 người",
@@ -1748,7 +1750,7 @@ const I18N = {
     lblToll: "有料道路パス",
     tollNone: "不要",
     tollNoneHint: "有料道路パスの費用なし",
-    tollPass: "1日定額パス",
+    tollPass: "1日乗り放題パス",
     tollPassHint: "1日 約$12.99 で乗り放題",
     lblExtraDrivers: "追加ドライバー",
     extraDrv0: "0人",
