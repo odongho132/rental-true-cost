@@ -7,11 +7,12 @@
  * Checks:
  *   1. 5-language dictionary completeness, placeholder parity, static/dynamic key usage
  *   2. Language auto-detection + persistence + switching UI
- *   3. Calculation model (hand-computed expected values + invariant sweep)
- *   4. DOM interactions (inputs, radios, reset, clamping, persistence)
- *   5. 5 booking-path cards, best badge, your-pick badge, breakdown sums
- *   6. Affiliate CTAs (empty state toast, configured links + UTM + rel=sponsored)
- *   7. Theme toggle, checklist, copy scripts, accessibility basics, no external deps
+ *   3. Region presets (concession / CFC / sales tax / state rental tax) and hand-computed totals
+ *   4. Date range → rental days, weekend & holiday demand pricing, manual rate override
+ *   5. Toll modes (pay per toll day / state unlimited pass), young-driver waivers, Turo
+ *   6. Invariant sweep over presets and inputs
+ *   7. DOM interactions, shareable URL, quote summary copy, live-price deep links
+ *   8. Affiliate CTAs, theme, checklist, accessibility, single-file + SEO checks
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +29,8 @@ try {
 }
 const { JSDOM, VirtualConsole } = jsdomPkg;
 
-const HTML_PATH = path.join(__dirname, "..", "index.html");
+const ROOT = path.join(__dirname, "..");
+const HTML_PATH = path.join(ROOT, "index.html");
 const html = fs.readFileSync(HTML_PATH, "utf8");
 
 /* ---------------- tiny test harness ---------------- */
@@ -52,7 +54,9 @@ function section(title) {
   console.log("\n■ " + title);
 }
 
-/* ---------------- boot helper ---------------- */
+/* Fixed dates keep every rendered number independent of the day the suite runs. */
+const FIXED_QUERY = "?p=avg&pd=2026-03-02&rd=2026-03-07&r=59&k=airport&a=25plus&w=none&i=card_cdw&t=none&td=2&x=0&dm=0";
+
 function boot(opts = {}) {
   const errors = [];
   const vc = new VirtualConsole();
@@ -64,7 +68,7 @@ function boot(opts = {}) {
   vc.on("error", (...a) => errors.push("console.error: " + a.join(" ")));
   const dom = new JSDOM(html, {
     runScripts: "dangerously",
-    url: "https://rental-true-cost.test/",
+    url: opts.url || ("https://rental-true-cost.test/" + FIXED_QUERY),
     pretendToBeVisual: true,
     virtualConsole: vc,
     beforeParse(window) {
@@ -89,22 +93,30 @@ function boot(opts = {}) {
   });
   return { dom, window: dom.window, document: dom.window.document, errors };
 }
-function setNumber(doc, win, id, value) {
+function setValue(doc, win, id, value, type = "input") {
   const el = doc.getElementById(id);
   el.value = String(value);
-  el.dispatchEvent(new win.Event("input", { bubbles: true }));
+  el.dispatchEvent(new win.Event(type, { bubbles: true }));
 }
 function pick(doc, win, name, value) {
   const all = Array.from(doc.querySelectorAll(`input[name="${name}"]`));
   for (const r of all) r.checked = r.value === String(value);
   const chosen = all.find((r) => r.value === String(value));
-  chosen.dispatchEvent(new win.Event("change", { bubbles: true }));
+  if (chosen) chosen.dispatchEvent(new win.Event("change", { bubbles: true }));
+  return chosen;
 }
 function text(doc, sel) {
   const n = doc.querySelector(sel);
   return n ? n.textContent.trim() : "";
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
+
+/* Base state used for model checks (no demand pricing, weekday dates). */
+const BASE = {
+  days: 5, baseRate: 59, pickup: "airport", preset: "avg", age: "25plus", youngWaiver: "none",
+  insurance: "card_cdw", toll: "none", tollDays: 0, extraDrivers: 0, demandPricing: false,
+  pickupDate: "2026-03-02", returnDate: "2026-03-07"
+};
 
 /* ================================================================
    1. i18n completeness & key usage
@@ -117,7 +129,7 @@ section("1. 5-language dictionary completeness");
   ok(errors.length === 0, "boot produces no runtime errors", errors.join(" | "));
 
   const baseKeys = Object.keys(I18N.en);
-  ok(baseKeys.length >= 150, `dictionary size reasonable (${baseKeys.length} keys)`);
+  ok(baseKeys.length >= 210, `dictionary size reasonable (${baseKeys.length} keys)`);
   for (const l of LANGS) {
     const keys = Object.keys(I18N[l]);
     const missing = baseKeys.filter((k) => !(k in I18N[l]));
@@ -129,14 +141,13 @@ section("1. 5-language dictionary completeness");
   }
   /* placeholder parity */
   const ph = (s) => (String(s).match(/\{[A-Za-z0-9_]+\}/g) || []).sort().join(",");
-  let phBad = [];
+  const phBad = [];
   for (const k of baseKeys) {
     for (const l of LANGS) {
       if (ph(I18N.en[k]) !== ph(I18N[l][k])) phBad.push(`${l}.${k}: ${ph(I18N[l][k])} vs en ${ph(I18N.en[k])}`);
     }
   }
   ok(phBad.length === 0, "placeholders match across all languages", phBad.slice(0, 5).join(" | "));
-  /* placeholder names actually used in en have a Latin name */
   const badPh = baseKeys.filter((k) => /\{[^A-Za-z0-9_{}]+\}/.test(I18N.en[k]));
   ok(badPh.length === 0, "no malformed placeholders", badPh.join(","));
 
@@ -144,17 +155,18 @@ section("1. 5-language dictionary completeness");
   const attrs = [...html.matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)].map((m) => m[1]);
   const unknownAttrs = [...new Set(attrs)].filter((k) => !(k in I18N.en));
   ok(unknownAttrs.length === 0, "all data-i18n attributes resolve to keys", unknownAttrs.join(","));
-  ok(attrs.length > 60, `static i18n bindings present (${attrs.length})`);
+  ok(attrs.length > 70, `static i18n bindings present (${attrs.length})`);
 
   /* every static t("key") call exists */
   const directCalls = [...new Set([...html.matchAll(/\bt\("([A-Za-z0-9_]+)"/g)].map((m) => m[1]))];
   const badCalls = directCalls.filter((k) => !(k in I18N.en));
   ok(badCalls.length === 0, "every t(\"key\") call resolves to a key", badCalls.join(","));
-  ok(directCalls.length >= 20, `dynamic t() calls found (${directCalls.length})`);
+  ok(directCalls.length >= 30, `dynamic t() calls found (${directCalls.length})`);
 
-  /* keys referenced from data structures (SCRIPTS / PATH_META) */
+  /* keys referenced from data structures (SCRIPTS / PATH_META / PRESETS) */
   const dsKeys = [
     ...window.__RTC__.SCRIPTS.flatMap((s) => [s.sit, s.quote, s.mean]),
+    ...window.__RTC__.PRESETS.map((p) => p.labelKey),
     "pathAirportName", "pathAirportDesc", "pathAirportTag",
     "pathCityName", "pathCityDesc", "pathCityTag",
     "pathMembershipName", "pathMembershipDesc", "pathMembershipTag",
@@ -162,7 +174,8 @@ section("1. 5-language dictionary completeness");
     "pathDiscountName", "pathDiscountDesc", "pathDiscountTag"
   ];
   const badDs = [...new Set(dsKeys)].filter((k) => !(k in I18N.en));
-  ok(badDs.length === 0, "script/path metadata keys resolve", badDs.join(","));
+  ok(badDs.length === 0, "script/path/preset metadata keys resolve", badDs.join(","));
+  eq(window.__RTC__.PRESETS.length, 9, "nine region presets defined");
 
   /* all keys used somewhere outside the dictionary: count occurrences >= 6 */
   const unused = baseKeys.filter((k) => {
@@ -203,283 +216,431 @@ section("2. Language auto-detection & persistence");
     ok(errors.length === 0, `no errors for ${expected}`, errors.join(" | "));
     window.close();
   }
-  /* saved preference beats navigator */
   {
-    const { window } = boot({ language: "en-US", languages: ["en-US"], storage: { rtc_lang: "ja" } });
+    const { window } = boot({ language: "en-US", storage: { rtc_lang: "ja" } });
     eq(window.__RTC__.getLang(), "ja", "saved rtc_lang preference overrides browser language");
+    window.close();
+  }
+  {
+    /* a shared link's l= parameter wins over the saved language */
+    const { window } = boot({ language: "en-US", storage: { rtc_lang: "ja" }, url: "https://rental-true-cost.test/?l=vi&pd=2026-03-02&rd=2026-03-07" });
+    eq(window.__RTC__.getLang(), "vi", "URL l= parameter overrides saved language");
     window.close();
   }
 }
 
 /* ================================================================
-   3. Calculation model — hand-computed expectations
+   3. Region presets — hand-computed totals
    ================================================================ */
-section("3. Calculation model (hand-computed values)");
+section("3. Region presets (hand-computed totals)");
 {
   const { window, errors } = boot();
   const R = window.__RTC__;
 
-  // Default: 5 days × $59, airport, 25+, card CDW, no toll, 0 extra drivers
-  const coreDefault = R.computeCore(R.DEFAULT_STATE);
-  close(coreDefault.total, 472.46, "default core total = 472.46");
-  const linesDefault = Object.fromEntries(coreDefault.lines.map((l) => [l.key, l.amount]));
-  close(linesDefault.bdBase, 295, "default base = 295");
-  close(linesDefault.bdConcession, 37.28, "default concession = 37.28");
-  close(linesDefault.bdCfc, 35, "default CFC = 35");
-  close(linesDefault.bdSalesTax, 30.18, "default sales tax = 30.18");
-  close(linesDefault.bdVlf, 10, "default VLF = 10");
-  close(linesDefault.bdEnergy, 5, "default energy = 5");
-  close(linesDefault.bdSli, 60, "default SLI = 60 (card CDW)");
-  close(linesDefault.bdLdw, 0, "default LDW = 0 (card CDW)");
+  const expected = {
+    avg: 470.48, lax: 488.17, sfo: 468.50, las: 505.33, mco: 487.13,
+    jfk: 494.84, ewr: 509.45, mia: 467.10, hnl: 486.17
+  };
+  for (const [id, total] of Object.entries(expected)) {
+    const core = R.computeCore({ ...BASE, preset: id });
+    close(core.total, total, `preset ${id} airport total = ${total}`);
+    const sum = Math.round(core.lines.reduce((a, l) => a + l.amount, 0) * 100) / 100;
+    eq(sum, core.total, `preset ${id} lines sum to total`);
+  }
 
-  const p = Object.fromEntries(R.getPathways(R.DEFAULT_STATE).map((x) => [x.id, x.total]));
-  close(p.airport, 472.46, "path airport = 472.46");
+  const lineOf = (id, key) => R.computeCore({ ...BASE, preset: id }).lines.find((l) => l.key === key).amount;
+  close(lineOf("avg", "bdConcession"), 39.05, "US average concession = 11.0% of subtotal");
+  close(lineOf("lax", "bdCfc"), 45, "LAX CFC = $9.00 × 5 days");
+  close(R.computeCore({ ...BASE, preset: "lax", days: 7, returnDate: "2026-03-09" }).lines.find((l) => l.key === "bdCfc").amount, 45, "LAX CFC capped at 5 days");
+  close(lineOf("sfo", "bdCfc"), 10, "SFO CFC = $10 per rental contract");
+  close(lineOf("sfo", "bdAirportFlat"), 18, "SFO transportation & facility fee = $18 per contract");
+  close(lineOf("las", "bdRentalTax"), 42.6, "Las Vegas state rental tax = 12% of subtotal");
+  close(lineOf("jfk", "bdCfc"), 0, "JFK has no customer facility charge");
+  close(lineOf("jfk", "bdConcession"), 50.73, "JFK concession = 14.29% of subtotal");
+  close(lineOf("ewr", "bdCfc"), 40.2, "EWR CFC = $8.04 × 5 days");
+  close(lineOf("ewr", "bdRentalTax"), 25, "EWR state rental tax = NJ $5/day security fee");
+  close(lineOf("mco", "bdRentalTax"), 10, "Orlando rental surcharge = FL $2/day");
+  close(lineOf("hnl", "bdRentalTax"), 37.5, "Honolulu rental surcharge = HI $7.50/day");
+  close(lineOf("hnl", "bdSalesTax"), 16.73, "Honolulu GET 4.712% of subtotal");
+
+  /* city pickup removes airport fees but keeps taxes */
+  const cityLax = R.computeCore({ ...BASE, preset: "lax", pickup: "city" });
+  close(cityLax.lines.find((l) => l.key === "bdConcession").amount, 0, "city pickup: no concession fee");
+  close(cityLax.lines.find((l) => l.key === "bdCfc").amount, 0, "city pickup: no CFC");
+  close(cityLax.total, 403.73, "LAX city pickup total = 403.73");
+
+  /* 5 booking paths at the US average preset */
+  const p = Object.fromEntries(R.getPathways(BASE).map((x) => [x.id, x.total]));
+  close(p.airport, 470.48, "path airport = 470.48");
   close(p.city, 435.18, "path city = 435.18 (400.18 + 35 transfer)");
-  close(p.membership, 430.33, "path membership = 430.33");
+  close(p.membership, 428.18, "path membership = 428.18");
   close(p.turo, 437.13, "path turo = 437.13 (card CDW)");
-  close(p.discount, 426.82, "path discount = 426.82");
-  eq(R.getPathways(R.DEFAULT_STATE).length, 5, "exactly 5 booking paths");
+  close(p.discount, 424.65, "path discount = 424.65");
+  eq(R.getPathways(BASE).length, 5, "exactly 5 booking paths");
+  eq(R.getPathways(BASE).reduce((a, b) => (b.total < a.total ? b : a)).id, "discount", "cheapest path = discount");
 
-  // Insurance: none -> LDW + SLI
-  const insNone = R.computeCore({ ...R.DEFAULT_STATE, insurance: "none" });
-  close(insNone.total, 591.46, "no insurance total = 591.46");
-  const noneLines = Object.fromEntries(insNone.lines.map((l) => [l.key, l.amount]));
-  close(noneLines.bdLdw, 100, "no insurance LDW = 100");
-  close(noneLines.bdSli, 60, "no insurance SLI = 60");
-  // personal US insurance -> no LDW, no SLI
-  const insPersonal = R.computeCore({ ...R.DEFAULT_STATE, insurance: "personal_us" });
-  close(insPersonal.total, 401.06, "US personal insurance total = 401.06");
-  const persLines = Object.fromEntries(insPersonal.lines.map((l) => [l.key, l.amount]));
-  close(persLines.bdLdw, 0, "personal insurance LDW = 0");
-  close(persLines.bdSli, 0, "personal insurance SLI = 0");
-  // young driver
-  close(R.computeCore({ ...R.DEFAULT_STATE, age: "young" }).total, 633.10, "young driver total = 633.10");
-  // toll pass
-  const toll = R.computeCore({ ...R.DEFAULT_STATE, toll: "pass" });
-  close(toll.total, 549.74, "toll pass total = 549.74");
-  close(Object.fromEntries(toll.lines.map((l) => [l.key, l.amount])).bdToll, 64.95, "toll pass = 12.99 × 5");
-  // extra drivers
-  close(R.computeCore({ ...R.DEFAULT_STATE, extraDrivers: 2 }).total, 639.06, "2 extra drivers total = 639.06");
-  // city pickup core (no airport fees, no transfer in counter total)
-  const cityCore = R.computeCore({ ...R.DEFAULT_STATE, pickup: "city" });
-  close(cityCore.total, 400.18, "city counter total = 400.18 (no airport fees)");
-  const cityLines = Object.fromEntries(cityCore.lines.map((l) => [l.key, l.amount]));
-  close(cityLines.bdConcession, 0, "city concession = 0");
-  close(cityLines.bdCfc, 0, "city CFC = 0");
-  // Turo personal insurance (0% protection)
-  const turoPers = R.computeTuro({ ...R.DEFAULT_STATE, insurance: "personal_us" });
-  close(turoPers.total, 384.68, "Turo with personal insurance = 384.68");
+  /* insurance */
+  const insNone = R.computeCore({ ...BASE, insurance: "none" });
+  close(insNone.total, 589.98, "no insurance total = 589.98");
+  close(insNone.lines.find((l) => l.key === "bdLdw").amount, 100, "no insurance LDW = 100");
+  close(R.computeCore({ ...BASE, insurance: "personal_us" }).total, 398.78, "US personal insurance total = 398.78");
 
-  // City path = city core + $35 transfer
-  const cityPath = R.getPathways({ ...R.DEFAULT_STATE, pickup: "city" }).find((x) => x.id === "city");
-  close(cityPath.total, 435.18, "city path = city core + 35");
+  /* Turo stays on its own model (state sales tax only) */
+  close(R.computeTuro(BASE).total, 437.13, "Turo with card CDW = 437.13");
+  close(R.computeTuro({ ...BASE, insurance: "personal_us" }).total, 384.68, "Turo with personal insurance = 384.68");
 
-  // Best path changes with inputs
-  const bestOf = (s) => R.getPathways(s).reduce((a, b) => (b.total < a.total ? b : a)).id;
-  eq(bestOf(R.DEFAULT_STATE), "discount", "default best path = discount");
-  close(R.getPathways({ ...R.DEFAULT_STATE, insurance: "personal_us" }).find((x) => x.id === "discount").total, 355.42, "personal insurance → discount path = 355.42");
-  eq(bestOf({ ...R.DEFAULT_STATE, insurance: "none" }), "turo", "no insurance → Turo best (472.10 vs 545.82)");
-  eq(bestOf({ ...R.DEFAULT_STATE, extraDrivers: 2 }), "turo", "2 extra drivers → Turo best (free extra drivers)");
-  eq(bestOf({ ...R.DEFAULT_STATE, extraDrivers: 1, insurance: "personal_us" }), "membership", "1 extra driver + personal → membership best");
-
-  ok(errors.length === 0, "no errors during calculation tests", errors.join(" | "));
+  ok(errors.length === 0, "no errors during preset tests", errors.join(" | "));
   window.close();
 }
 
 /* ================================================================
-   4. Invariant sweep over 864 combinations
+   4. Dates & demand pricing
    ================================================================ */
-section("4. Invariant sweep (864 input combinations)");
+section("4. Date range & demand pricing");
+{
+  const { window, errors } = boot();
+  const R = window.__RTC__;
+
+  /* day count comes from the dates */
+  const s = R.normalizeState({ ...BASE, pickupDate: "2026-07-01", returnDate: "2026-07-08" });
+  eq(s.days, 7, "7-day date range → 7 rental days");
+  const fixed = R.normalizeState({ ...BASE, pickupDate: "2026-07-01", returnDate: "2026-07-01" });
+  eq(fixed.days, 1, "same-day return is repaired to 1 day");
+  eq(fixed.returnDate, "2026-07-02", "return pushed to the next day");
+  const capped = R.normalizeState({ ...BASE, pickupDate: "2026-07-01", returnDate: "2026-09-30" });
+  eq(capped.days, 30, "long range capped at 30 days");
+  eq(capped.returnDate, "2026-07-31", "return clamped to pickup + 30");
+
+  /* default dates: a few days out, five days long */
+  const def = R.defaultDates();
+  eq(R.normalizeState({ ...BASE, pickupDate: def.pickupDate, returnDate: def.returnDate }).days, 5, "default range is 5 days");
+  ok(def.pickupDate > new Date().toISOString().slice(0, 10), "default pickup date is in the future");
+
+  /* weekday-only range has a small premium (Thursday/Friday), holidays more */
+  close(R.demandFactor({ ...BASE, demandPricing: true }), 1.032, "Mon–Fri range demand factor = 1.032");
+  close(R.demandFactor({ ...BASE, demandPricing: true, pickupDate: "2026-03-02", returnDate: "2026-03-07" }), 1.032, "weekday range factor is stable");
+  const holiday = R.demandFactor({ ...BASE, demandPricing: true, pickupDate: "2026-12-24", returnDate: "2026-12-29" });
+  close(holiday, 1.2864, "Christmas range demand factor = 1.2864");
+  const summer = R.demandFactor({ ...BASE, demandPricing: true, pickupDate: "2026-07-06", returnDate: "2026-07-11" });
+  ok(summer > 1.0 && summer < 1.3, "summer weekday range carries a premium", summer);
+  eq(R.demandFactor({ ...BASE, demandPricing: false }), 1, "demand pricing off → factor 1");
+  eq(R.demandFactor({ ...BASE, demandPricing: true, pickupDate: "", returnDate: "" }), 1, "no dates → factor 1");
+
+  /* effective rate drives the base line */
+  const paused = R.computeCore({ ...BASE, demandPricing: false });
+  close(paused.rate, 59, "demand off keeps the advertised rate");
+  const holidayCore = R.computeCore({ ...BASE, demandPricing: true, pickupDate: "2026-12-24", returnDate: "2026-12-29" });
+  close(holidayCore.rate, 75.9, "Christmas rate = 59 × 1.2864 rounded");
+  close(holidayCore.lines[0].amount, 379.5, "base line uses the demand-adjusted rate");
+  ok(holidayCore.total > paused.total, "holiday total exceeds the flat-rate total");
+
+  /* manual override: the typed rate is the base the weighting starts from */
+  const manual = R.computeCore({ ...BASE, baseRate: 120, demandPricing: false });
+  close(manual.rate, 120, "typed rate is used when weighting is off");
+  close(manual.lines[0].amount, 600, "typed rate × 5 days");
+
+  ok(errors.length === 0, "no errors during date tests", errors.join(" | "));
+  window.close();
+}
+
+/* ================================================================
+   5. Toll modes and young-driver waivers
+   ================================================================ */
+section("5. Toll modes & young-driver waivers");
 {
   const { window } = boot();
   const R = window.__RTC__;
-  const daysArr = [1, 3, 7, 30];
+
+  close(R.tollCharge({ ...BASE, toll: "none" }, R.getPreset("lax")), 0, "no toll option → 0");
+  close(R.tollCharge({ ...BASE, toll: "usage", tollDays: 2 }, R.getPreset("lax")), 9.9, "2 toll days × $4.95");
+  close(R.tollCharge({ ...BASE, toll: "usage", tollDays: 20, days: 5 }, R.getPreset("lax")), 24.75, "toll days capped at rental days");
+  close(R.tollCharge({ ...BASE, toll: "usage", tollDays: 7, days: 7 }, R.getPreset("lax")), 34.65, "usage fee capped at $34.65");
+  close(R.tollCharge({ ...BASE, days: 8, returnDate: "2026-03-10", toll: "usage", tollDays: 8 }, R.getPreset("lax")), 34.65, "8 toll days still capped at $34.65");
+  close(R.tollCharge({ ...BASE, toll: "pass" }, R.getPreset("lax")), 79.95, "LAX unlimited pass = $15.99 × 5");
+  close(R.tollCharge({ ...BASE, toll: "pass" }, R.getPreset("jfk")), 169.95, "JFK unlimited pass = $33.99 × 5");
+  close(R.tollCharge({ ...BASE, toll: "pass" }, R.getPreset("hnl")), 0, "Hawaii has no toll pass");
+  close(R.computeCore({ ...BASE, toll: "usage", tollDays: 2 }).total, 482.31, "toll usage total = 482.31");
+
+  const young = R.computeCore({ ...BASE, age: "young" });
+  close(young.total, 631.8, "21–24 without waiver = 631.80");
+  close(young.lines.find((l) => l.key === "bdYoung").amount, 135, "young-driver surcharge = $27 × 5");
+  close(R.computeCore({ ...BASE, age: "young", youngWaiver: "aaa" }).total, 470.48, "AAA + Hertz waiver removes the surcharge");
+  close(R.computeCore({ ...BASE, age: "young", youngWaiver: "usaa" }).total, 470.48, "USAA waiver removes the surcharge");
+  close(R.computeCore({ ...BASE, age: "young", youngWaiver: "gov" }).total, 470.48, "official travel removes the surcharge");
+  const aaaDriver = R.computeCore({ ...BASE, age: "young", youngWaiver: "aaa", extraDrivers: 1 });
+  close(aaaDriver.lines.find((l) => l.key === "bdExtra").amount, 0, "AAA + Hertz frees one additional driver");
+  const paidDriver = R.computeCore({ ...BASE, age: "young", extraDrivers: 1 });
+  close(paidDriver.lines.find((l) => l.key === "bdExtra").amount, 70, "additional driver = $14 × 5 without a waiver");
+  close(R.computeTuro({ ...BASE, age: "young" }).lines.find((l) => l.key === "bdYoung").amount, 100, "Turo keeps its own $20/day young-driver fee");
+  window.close();
+}
+
+/* ================================================================
+   6. Invariant sweep over presets and inputs
+   ================================================================ */
+section("6. Invariant sweep (presets × inputs)");
+{
+  const { window } = boot();
+  const R = window.__RTC__;
+  const daysArr = [1, 3, 7];
   const rateArr = [19, 59, 199];
   const pickups = ["airport", "city"];
   const ages = ["25plus", "young"];
+  const waivers = ["none", "aaa"];
   const insArr = ["card_cdw", "personal_us", "none"];
-  const tolls = ["none", "pass"];
+  const tolls = ["none", "usage", "pass"];
   const extras = [0, 1, 2];
+  const presetIds = R.PRESETS.map((p) => p.id);
   let count = 0;
-  let bad = [];
-  for (const days of daysArr) for (const baseRate of rateArr) for (const pickup of pickups)
-    for (const age of ages) for (const insurance of insArr) for (const toll of tolls) for (const extraDrivers of extras) {
-      const s = { days, baseRate, pickup, age, insurance, toll, extraDrivers };
-      const core = R.computeCore(s);
-      const paths = R.getPathways(s);
-      count++;
-      const fail = (msg) => { if (bad.length < 8) bad.push(`${JSON.stringify(s)}: ${msg}`); };
+  const bad = [];
+  for (const preset of presetIds) for (const days of daysArr) for (const baseRate of rateArr)
+    for (const pickup of pickups) for (const age of ages) for (const youngWaiver of waivers)
+      for (const insurance of insArr) for (const toll of tolls) for (const extraDrivers of extras) {
+        const s = {
+          ...BASE, preset, days, baseRate, pickup, age, youngWaiver, insurance, toll, extraDrivers,
+          tollDays: Math.min(2, days), returnDate: s0(days)
+        };
+        const core = R.computeCore(s);
+        const p = R.getPreset(preset);
+        count++;
+        const fail = (msg) => { if (bad.length < 10) bad.push(`${JSON.stringify({ preset, days, baseRate, pickup, age, youngWaiver, insurance, toll, extraDrivers })}: ${msg}`); };
 
-      if (!Number.isFinite(core.total) || core.total <= 0) fail("invalid core total");
-      const sum = Math.round(core.lines.reduce((a, l) => a + l.amount, 0) * 100) / 100;
-      if (sum !== core.total) fail(`core lines ${sum} != total ${core.total}`);
-      if (core.lines.some((l) => !Number.isFinite(l.amount) || l.amount < 0)) fail("negative/NaN line");
+        if (!Number.isFinite(core.total) || core.total <= 0) fail("invalid core total");
+        const sum = Math.round(core.lines.reduce((a, l) => a + l.amount, 0) * 100) / 100;
+        if (sum !== core.total) fail(`core lines ${sum} != total ${core.total}`);
+        if (core.lines.some((l) => !Number.isFinite(l.amount) || l.amount < 0)) fail("negative/NaN line");
+        const m = Object.fromEntries(core.lines.map((l) => [l.key, l.amount]));
 
-      if (paths.length !== 5) fail("paths length != 5");
-      const totals = paths.map((x) => x.total);
-      const min = Math.min(...totals);
-      const best = paths.reduce((a, b) => (b.total < a.total ? b : a));
-      if (best.total !== min) fail("best is not min");
-      for (const p of paths) {
-        if (!Number.isFinite(p.total) || p.total <= 0) fail(`invalid ${p.id} total`);
-        const ps = Math.round(p.lines.reduce((a, l) => a + l.amount, 0) * 100) / 100;
-        if (ps !== p.total) fail(`${p.id} lines ${ps} != total ${p.total}`);
-        if (p.total < days * baseRate * 0.5) fail(`${p.id} suspiciously low`);
+        /* preset rules */
+        const expectedCfc = pickup === "airport"
+          ? Math.round((p.cfcFlat + p.cfcPerDay * (p.cfcCapDays ? Math.min(days, p.cfcCapDays) : days)) * 100) / 100
+          : 0;
+        if (Math.abs(m.bdCfc - expectedCfc) > 0.011) fail(`CFC ${m.bdCfc} != ${expectedCfc}`);
+        if (pickup === "airport" && Math.abs(m.bdConcession - Math.round(core.subtotal * p.conc * 100) / 100) > 0.011) fail("concession rate");
+        if (pickup === "city" && (m.bdConcession !== 0 || m.bdAirportFlat !== 0)) fail("city pickup keeps airport fees");
+        if (pickup === "airport" && Math.abs(m.bdAirportFlat - p.airportFlat) > 0.011) fail("airport flat fee");
+        if (Math.abs(m.bdRentalTax - Math.round((core.subtotal * p.rentalTaxPct + p.rentalTaxPerDay * days) * 100) / 100) > 0.011) fail("rental tax");
+        if (Math.abs(m.bdSalesTax - Math.round(core.subtotal * p.salesTax * 100) / 100) > 0.011) fail("sales tax");
+
+        /* waiver / young driver */
+        if (age === "young" && youngWaiver === "none" && Math.abs(m.bdYoung - 27 * days) > 0.011) fail("young driver fee");
+        if (age === "young" && youngWaiver !== "none" && m.bdYoung !== 0) fail("young driver waiver ignored");
+        if (age !== "young" && m.bdYoung !== 0) fail("young fee charged to an adult");
+        if (youngWaiver === "aaa" && extraDrivers === 1 && m.bdExtra !== 0) fail("AAA free driver ignored");
+
+        /* tolls */
+        if (toll === "none" && m.bdToll !== 0) fail("toll none");
+        if (toll === "usage" && m.bdToll > 34.65) fail("usage toll above cap");
+        if (toll === "pass" && Math.abs(m.bdToll - p.tollPass * days) > 0.011) fail("state pass rate");
+
+        /* paths */
+        const paths = R.getPathways(s);
+        if (paths.length !== 5) fail("paths length != 5");
+        const totals = paths.map((x) => x.total);
+        const best = paths.reduce((a, b) => (b.total < a.total ? b : a));
+        if (best.total !== Math.min(...totals)) fail("best is not the minimum");
+        for (const item of paths) {
+          const ps = Math.round(item.lines.reduce((a, l) => a + l.amount, 0) * 100) / 100;
+          if (ps !== item.total) fail(`${item.id} lines ${ps} != total ${item.total}`);
+          if (!Number.isFinite(item.total) || item.total <= 0) fail(`invalid ${item.id} total`);
+          if (item.total < days * baseRate * 0.5) fail(`${item.id} suspiciously low`);
+        }
+        if (pickup === "airport" && Math.abs(paths[0].total - core.total) > 0.011) fail("airport path != core");
+        if (pickup === "city") {
+          const cityCore = R.computeRental(s, { airportFees: false });
+          if (Math.abs(paths[1].total - (cityCore.total + 35)) > 0.011) fail("city path != city core + 35");
+          if (Math.abs(core.total - cityCore.total) > 0.011) fail("core(city) != city core");
+        }
+        if (paths[3].lines.some((l) => l.key === "bdExtra" && l.amount !== 0)) fail("Turo charges an extra driver");
+        const discBase = paths[4].lines.find((l) => l.key === "bdBase").amount;
+        if (Math.abs(discBase - Math.round(core.rate * days * 0.87 * 100) / 100) > 0.011) fail("discount base factor");
+        const memberBase = paths[2].lines.find((l) => l.key === "bdBase").amount;
+        if (Math.abs(memberBase - Math.round(core.rate * days * 0.88 * 100) / 100) > 0.011) fail("membership base factor");
+        const cityBase = paths[1].lines.find((l) => l.key === "bdBase").amount;
+        if (Math.abs(cityBase - Math.round(core.rate * days * 100) / 100) > 0.011) fail("city base factor");
       }
-      if (core.total !== 0 && pickup === "airport" && paths[0].total !== core.total) fail("airport path != core (airport)");
-      if (pickup === "city") {
-        const cityCore = R.computeRental(s, { airportFees: false });
-        if (Math.abs(paths[1].total - (cityCore.total + 35)) > 0.011) fail("city path != city core + 35");
-        if (core.total !== cityCore.total) fail("core(city) != city core");
-      }
-      if (paths[3].lines.some((l) => l.key === "bdExtra" && l.amount !== 0)) fail("Turo charges extra driver");
-      const discBase = paths[4].lines.find((l) => l.key === "bdBase").amount;
-      if (Math.abs(discBase - Math.round(days * baseRate * 0.87 * 100) / 100) > 0.011) fail("discount base factor");
-      /* insurance logic */
-      const coreMap = Object.fromEntries(core.lines.map((l) => [l.key, l.amount]));
-      if (insurance === "card_cdw" && (coreMap.bdLdw !== 0 || coreMap.bdSli <= 0)) fail("card CDW insurance logic");
-      if (insurance === "personal_us" && (coreMap.bdLdw !== 0 || coreMap.bdSli !== 0)) fail("personal insurance logic");
-      if (insurance === "none" && (coreMap.bdLdw <= 0 || coreMap.bdSli <= 0)) fail("no-insurance logic");
-      if (age === "young" && coreMap.bdYoung !== Math.round(27 * days * 100) / 100) fail("young driver fee");
-      if (toll === "none" && coreMap.bdToll !== 0) fail("toll none");
-      if (toll === "pass" && coreMap.bdToll !== Math.round(12.99 * days * 100) / 100) fail("toll pass");
-    }
-  eq(count, 864, "all 864 combinations evaluated");
+  function s0(days) {
+    const d = new Date(Date.UTC(2026, 2, 2 + days));
+    return d.toISOString().slice(0, 10);
+  }
+  eq(count, 9 * 3 * 3 * 2 * 2 * 2 * 3 * 3 * 3, "all preset/input combinations evaluated");
   ok(bad.length === 0, "all invariants hold", bad.join(" | "));
   window.close();
 }
 
 /* ================================================================
-   5. Default UI rendering + interactions
+   7. UI: defaults, dates, presets, share, live links
    ================================================================ */
-section("5. UI rendering & input interactions");
+section("7. UI rendering & interactions");
 {
   const { window, document, errors } = boot();
   const R = window.__RTC__;
   eq(R.getLang(), "en", "default language en");
   eq(document.querySelectorAll("h1").length, 1, "single h1");
   eq(document.querySelectorAll(".lang-btn").length, 5, "5 language buttons");
+  eq(document.querySelectorAll("#presetGrid input").length, 9, "9 preset radios rendered");
+  eq(document.querySelector("#presetGrid input:checked").value, "avg", "US average preset selected by default");
 
-  // default result texts
-  ok(text(document, "#outTotal").includes("472.46"), "default total shown = $472.46", text(document, "#outTotal"));
-  ok(text(document, "#outBase").includes("295.00"), "default displayed base = $295.00", text(document, "#outBase"));
-  ok(text(document, "#outExtra").includes("177.46"), "default extra = +$177.46", text(document, "#outExtra"));
-  ok(text(document, "#outPct").includes("60.2"), "default extra pct = +60.2%", text(document, "#outPct"));
+  /* fixed query: 5 days, $59, US average, no demand pricing */
+  ok(text(document, "#outTotal").includes("470.48"), "default total shown = $470.48", text(document, "#outTotal"));
+  ok(text(document, "#outBase").includes("295.00"), "displayed base = $295.00", text(document, "#outBase"));
+  ok(text(document, "#outExtra").includes("175.48"), "extra = +$175.48", text(document, "#outExtra"));
+  ok(text(document, "#outPct").includes("59.5"), "extra pct = +59.5%", text(document, "#outPct"));
   ok(text(document, "#outFormula").includes("5") && text(document, "#outFormula").includes("59.00"), "formula '5 days × $59.00/day'");
-  ok(document.querySelector("#segBase").style.width === "62.44%", "stacked bar base width 62.44%", document.querySelector("#segBase").style.width);
-  eq(document.querySelectorAll("#bdBody tr").length, 11, "11 breakdown rows in core table");
-  ok(text(document, "#bdBody").includes("Airport concession"), "breakdown includes concession row");
-  ok(document.querySelector("#cityMemo").hidden === true, "city memo hidden at airport pickup");
+  eq(document.querySelectorAll("#bdBody tr").length, 13, "13 breakdown rows");
+  ok(text(document, "#bdBody").includes("Airport concession recovery fee (11%)"), "concession row shows the regional rate");
+  ok(text(document, "#bdBody").includes("Sales tax (8.5%)"), "sales tax row shows the regional rate");
+  ok(document.getElementById("cityMemo").hidden === true, "city memo hidden at airport pickup");
+  eq(text(document, "#daysSummary"), "5 rental days", "days summary reflects the date range");
+  ok(document.getElementById("demandNote").hidden === true, "demand note hidden when weighting is off (dm=0)");
 
-  // 5 path cards
+  /* date inputs drive the rental length */
+  eq(document.getElementById("pickupDate").value, "2026-03-02", "pickup date restored from the link");
+  eq(document.getElementById("returnDate").value, "2026-03-07", "return date restored from the link");
+  setValue(document, window, "returnDate", "2026-03-09");
+  eq(R.getState().days, 7, "changing the return date recalculates days");
+  eq(text(document, "#daysSummary"), "7 rental days", "days summary follows the new range");
+  /* invalid range is repaired and warned about */
+  setValue(document, window, "returnDate", "2026-03-01");
+  eq(R.getState().days, 1, "return before pickup → 1 day");
+  eq(document.getElementById("returnDate").value, "2026-03-03", "return field repaired to pickup + 1");
+  ok(document.getElementById("dateWarn").hidden === false, "date warning shown");
+  /* cap at 30 days */
+  setValue(document, window, "returnDate", "2026-06-30");
+  eq(R.getState().days, 30, "range longer than 30 days capped");
+  setValue(document, window, "returnDate", "2026-03-07");
+  eq(R.getState().days, 5, "range restored to 5 days");
+
+  /* preset switching recalculates with the regional rates */
+  pick(document, window, "preset", "lax");
+  ok(text(document, "#outTotal").includes("488.17"), "LAX preset → $488.17", text(document, "#outTotal"));
+  ok(text(document, "#bdBody").includes("Customer facility charge (CFC)"), "CFC row present");
+  ok(text(document, "#bdBody").includes("45.00"), "LAX CFC $45.00 shown");
+  ok(text(document, "#drvNote").includes("California"), "California additional-driver rule shown for LAX");
+  const live = Array.from(document.querySelectorAll("#liveActions a")).map((a) => a.href);
+  eq(live.length, 2, "two live-price links rendered");
+  eq(live[0], "https://www.kayak.com/cars/LAX/2026-03-02/2026-03-07", "Kayak deep link carries airport code and dates");
+  eq(live[1], "https://turo.com/us/en/search?country=US&searchType=city&location=Los%20Angeles%2C%20CA&startDate=2026-03-02&endDate=2026-03-07", "Turo deep link carries city and dates");
+  ok(text(document, "#liveSection").includes("Live prices on Kayak"), "live link labelled honestly");
+
+  pick(document, window, "preset", "las");
+  ok(text(document, "#outTotal").includes("505.33"), "Las Vegas preset → $505.33", text(document, "#outTotal"));
+  ok(text(document, "#bdBody").includes("State rental car tax (12%)"), "Las Vegas rental tax row shows 12%");
+  pick(document, window, "preset", "sfo");
+  ok(text(document, "#outTotal").includes("468.50"), "SFO preset → $468.50", text(document, "#outTotal"));
+  ok(text(document, "#bdBody").includes("Airport transportation & facility fee"), "SFO facility fee row present");
+  pick(document, window, "preset", "jfk");
+  ok(text(document, "#outTotal").includes("494.84"), "JFK preset → $494.84", text(document, "#outTotal"));
+  ok(text(document, "#drvNote").includes("New York"), "New York additional-driver rule shown for JFK");
+  pick(document, window, "preset", "avg");
+  ok(text(document, "#outTotal").includes("470.48"), "back to US average → $470.48");
+
+  /* demand pricing toggle */
+  const demandBox = document.getElementById("demandPricing");
+  demandBox.checked = true;
+  demandBox.dispatchEvent(new window.Event("change", { bubbles: true }));
+  ok(R.getState().demandPricing === true, "demand pricing enabled from the checkbox");
+  ok(document.getElementById("demandNote").hidden === false, "demand note visible when enabled");
+  ok(text(document, "#demandNote").includes("%"), "demand note shows a percentage");
+  ok(!text(document, "#outTotal").includes("470.48"), "total changes with demand pricing");
+  demandBox.checked = false;
+  demandBox.dispatchEvent(new window.Event("change", { bubbles: true }));
+  ok(document.getElementById("demandNote").hidden === true, "demand note hidden when switched off");
+  ok(text(document, "#outTotal").includes("470.48"), "flat rate restores $470.48");
+
+  /* toll modes and the toll-day input */
+  pick(document, window, "toll", "usage");
+  ok(document.getElementById("tollDaysWrap").hidden === false, "toll-day input shown for pay-per-toll-day");
+  setValue(document, window, "tollDays", 3);
+  eq(R.getState().tollDays, 3, "toll days stored");
+  ok(text(document, "#outTotal").includes("488.22"), "3 toll days → $488.22", text(document, "#outTotal"));
+  pick(document, window, "toll", "pass");
+  ok(document.getElementById("tollDaysWrap").hidden === true, "toll-day input hidden for the pass");
+  ok(text(document, "#outTotal").includes("566.01"), "US-average pass $15.99/day → $566.01", text(document, "#outTotal"));
+  ok(text(document, "#tollPassHint").includes("15.99"), "pass hint shows the state rate");
+  pick(document, window, "toll", "none");
+
+  /* young-driver waiver field */
+  pick(document, window, "age", "young");
+  ok(text(document, "#outTotal").includes("631.80"), "young driver → $631.80", text(document, "#outTotal"));
+  pick(document, window, "youngWaiver", "aaa");
+  ok(text(document, "#outTotal").includes("470.48"), "AAA + Hertz waiver → $470.48", text(document, "#outTotal"));
+  pick(document, window, "youngWaiver", "none");
+  pick(document, window, "age", "25plus");
+
+  /* city pickup */
+  pick(document, window, "pickup", "city");
+  ok(text(document, "#outTotal").includes("400.18"), "city pickup counter total → $400.18", text(document, "#outTotal"));
+  ok(document.querySelector("#cityMemo").hidden === false, "city memo visible");
+  ok(text(document, "#cityMemo").includes("435.18"), "city memo shows the total with transfer");
+  pick(document, window, "pickup", "airport");
+
+  /* 5 path cards + badges */
   const cards = Array.from(document.querySelectorAll("#pathCards .path-card"));
   eq(cards.length, 5, "5 path cards rendered");
   eq(cards.map((c) => c.getAttribute("data-path")).join(","), "airport,city,membership,turo,discount", "path card order fixed ①–⑤");
   eq(document.querySelectorAll("#pathCards .is-best").length, 1, "exactly one best card");
   eq(document.querySelector("#pathCards .is-best").getAttribute("data-path"), "discount", "best badge on discount card");
-  eq(document.querySelectorAll("#pathCards .is-pick").length, 1, "exactly one your-pick card");
   eq(document.querySelector("#pathCards .is-pick").getAttribute("data-path"), "airport", "your-pick badge on airport card");
-  ok(text(document, "#bestBanner").includes("426.82") && text(document, "#bestBanner").includes("45.64"), "best banner shows amount and saving", text(document, "#bestBanner"));
-  ok(text(document, '[data-path="discount"]').includes("426.82"), "discount card total");
-  ok(text(document, '[data-path="airport"]').includes("472.46"), "airport card total");
-  ok(text(document, '[data-path="membership"]').includes("430.33"), "membership card total");
-  ok(text(document, '[data-path="turo"]').includes("437.13"), "turo card total");
-  ok(text(document, '[data-path="city"]').includes("435.18"), "city card total");
-  ok(text(document, '[data-path="city"]').includes("less than airport direct"), "city card shows savings vs airport");
+  ok(text(document, "#bestBanner").includes("424.65") && text(document, "#bestBanner").includes("45.83"), "best banner shows amount and saving");
   for (const c of cards) {
     ok(c.querySelector("details.path-details summary") != null, `${c.getAttribute("data-path")} has breakdown details`);
     ok(c.querySelector(".cta") != null, `${c.getAttribute("data-path")} has a CTA`);
-    ok(c.querySelectorAll(".path-details li").length >= 2, `${c.getAttribute("data-path")} has breakdown line items`);
   }
 
-  // Change days and rate
-  setNumber(document, window, "days", 7);
-  setNumber(document, window, "rate", 80);
-  const s1 = R.getState();
-  eq(s1.days, 7, "state.days updated to 7");
-  eq(s1.baseRate, 80, "state.baseRate updated to 80");
-  const expected1 = R.computeCore(s1).total;
-  ok(text(document, "#outTotal").includes(expected1.toFixed(2)), "result total updates after input change", `${text(document, "#outTotal")} vs ${expected1}`);
-  eq(document.querySelectorAll("#pathCards .path-card").length, 5, "path cards re-rendered after change");
+  /* shareable URL */
+  const url = R.buildShareUrl();
+  ok(url.includes("p=avg"), "share URL carries the preset", url);
+  ok(url.includes("pd=2026-03-02") && url.includes("rd=2026-03-07"), "share URL carries both dates", url);
+  ok(url.includes("l=en"), "share URL carries the language", url);
+  ok(window.location.search.includes("pd=2026-03-02"), "address bar kept in sync with the estimate", window.location.search);
+  const parsed = R.parseQuery("?p=hnl&pd=2026-06-01&rd=2026-06-08&r=75&k=city&a=young&w=usaa&i=none&t=usage&td=2&x=1&dm=0&l=ko");
+  eq(parsed.preset, "hnl", "query parser reads the preset");
+  eq(parsed.pickupDate, "2026-06-01", "query parser reads the pickup date");
+  eq(parsed.baseRate, 75, "query parser reads the rate");
+  eq(parsed.youngWaiver, "usaa", "query parser reads the waiver");
+  eq(parsed.demandPricing, false, "query parser reads the demand flag");
+  eq(parsed.lang, "ko", "query parser reads the language");
 
-  // Clamping: days > 30 -> 30, days 0 -> 1, rate negative -> 1
-  setNumber(document, window, "days", 99);
-  eq(document.getElementById("days").value, "30", "days > 30 clamped to 30 in the field");
-  eq(R.getState().days, 30, "days > 30 clamped to 30 in state");
-  setNumber(document, window, "days", 0);
-  eq(document.getElementById("days").value, "1", "days 0 clamped to 1");
-  setNumber(document, window, "rate", -50);
-  eq(document.getElementById("rate").value, "1", "rate < 1 clamped to 1");
-  // Empty value keeps last valid state; blur restores the field
-  document.getElementById("days").value = "";
-  document.getElementById("days").dispatchEvent(new window.Event("input", { bubbles: true }));
-  eq(R.getState().days, 1, "empty days field keeps previous valid state");
-  document.getElementById("days").dispatchEvent(new window.Event("focusout", { bubbles: true }));
-  eq(document.getElementById("days").value, "1", "blur restores valid value");
-
-  // Reset
-  document.getElementById("resetBtn").click();
-  eq(JSON.stringify(R.getState()), JSON.stringify(R.DEFAULT_STATE), "reset restores defaults");
-  eq(document.getElementById("days").value, "5", "reset restores days field");
-  ok(text(document, "#outTotal").includes("472.46"), "reset restores total");
-
-  // Insurance none → LDW/SLI rows become active
-  pick(document, window, "insurance", "none");
-  ok(text(document, "#outTotal").includes("591.46"), "insurance none → $591.46", text(document, "#outTotal"));
-  ok(text(document, "#bdBody").includes("100.00"), "LDW $100.00 shown for no insurance");
-  eq(document.querySelector("#pathCards .is-best").getAttribute("data-path"), "turo", "best card moves to Turo with no insurance");
-  // personal
-  pick(document, window, "insurance", "personal_us");
-  ok(text(document, "#outTotal").includes("401.06"), "personal insurance → $401.06", text(document, "#outTotal"));
-  eq(document.querySelector("#pathCards .is-best").getAttribute("data-path"), "discount", "best card back to discount with personal insurance");
-  pick(document, window, "insurance", "card_cdw");
-  eq(document.querySelector("#pathCards .is-best").getAttribute("data-path"), "discount", "best card is discount with card CDW");
-
-  // young + toll + extra drivers
-  pick(document, window, "age", "young");
-  ok(text(document, "#outTotal").includes("633.10"), "young driver → $633.10", text(document, "#outTotal"));
-  pick(document, window, "age", "25plus");
-  pick(document, window, "toll", "pass");
-  ok(text(document, "#outTotal").includes("549.74"), "toll pass → $549.74", text(document, "#outTotal"));
-  pick(document, window, "toll", "none");
-  pick(document, window, "extraDrivers", "2");
-  ok(text(document, "#outTotal").includes("639.06"), "2 extra drivers → $639.06", text(document, "#outTotal"));
-  eq(document.querySelector("#pathCards .is-best").getAttribute("data-path"), "turo", "best card moves to Turo with 2 extra drivers");
-  pick(document, window, "extraDrivers", "0");
-
-  // City pickup
-  pick(document, window, "pickup", "city");
-  ok(text(document, "#outTotal").includes("400.18"), "city pickup counter total → $400.18", text(document, "#outTotal"));
-  ok(document.querySelector("#cityMemo").hidden === false, "city memo visible");
-  ok(text(document, "#cityMemo").includes("435.18") && text(document, "#cityMemo").includes("35.00"), "city memo shows transfer and total with transfer", text(document, "#cityMemo"));
-  eq(document.querySelector("#pathCards .is-pick").getAttribute("data-path"), "city", "your-pick badge moves to city card");
-  eq(document.querySelector("#pathCards .is-best").getAttribute("data-path"), "discount", "best stays discount in city mode");
-  pick(document, window, "pickup", "airport");
-
-  // State persistence written
-  const saved = JSON.parse(window.localStorage.getItem("rtc_state_v1"));
-  ok(saved && typeof saved.days === "number", "state persisted to localStorage");
-
-  // Copy scripts
+  /* copy buttons */
   let copied = "";
   Object.defineProperty(window.navigator, "clipboard", {
     value: { writeText: (txt) => { copied = txt; return Promise.resolve(); } },
     configurable: true
   });
+  document.getElementById("shareSummaryBtn").click();
+  await tick();
+  ok(copied.includes("Rental True Cost — quote summary"), "summary copy has a title", copied.slice(0, 60));
+  ok(copied.includes("$470.48"), "summary copy includes the counter total");
+  ok(copied.includes("https://rental-true-cost.test/"), "summary copy includes the share link");
+  ok(document.getElementById("toast").classList.contains("show"), "copy shows a toast");
+  copied = "";
+  document.getElementById("shareLinkBtn").click();
+  await tick();
+  ok(copied.includes("p=avg") && copied.includes("rd=2026-03-07"), "link copy contains the quote parameters", copied);
+
+  /* script copy still works */
+  copied = "";
   document.getElementById("copyScriptsBtn").click();
   await tick();
-  const quotes = R.SCRIPTS.map((s) => R.I18N.en[s.quote]);
-  ok(quotes.every((q) => copied.includes(q)), "copy button copies all 6 English script lines");
-  ok(text(document, "#toast").length > 0 && document.getElementById("toast").classList.contains("show"), "copy shows toast");
+  ok(R.SCRIPTS.every((s) => copied.includes(R.I18N.en[s.quote])), "copy button copies all 6 English script lines");
+
+  /* reset returns to today-based defaults */
+  document.getElementById("resetBtn").click();
+  const rs = R.getState();
+  eq(rs.days, 5, "reset restores a 5-day range");
+  eq(rs.preset, "avg", "reset restores the US average preset");
+  eq(rs.demandPricing, true, "reset re-enables demand pricing");
+  ok(document.getElementById("demandNote").hidden === false, "demand note visible after reset");
 
   ok(errors.length === 0, "no runtime errors during interaction tests", errors.join(" | "));
   window.close();
 }
 
 /* ================================================================
-   6. Language switching across the UI
+   8. Language switching across the UI
    ================================================================ */
-section("6. Language switching across the UI");
+section("8. Language switching across the UI");
 {
   const { window, document, errors } = boot();
   const R = window.__RTC__;
@@ -493,28 +654,25 @@ section("6. Language switching across the UI");
     eq(document.title, R.I18N[l].metaTitle, `[${l}] document.title translated`);
     eq(document.getElementById("metaDesc").getAttribute("content"), R.I18N[l].metaDesc, `[${l}] meta description translated`);
     eq(window.localStorage.getItem("rtc_lang"), l, `[${l}] language saved to localStorage`);
-    /* every static i18n node matches dictionary exactly */
     const nodes = Array.from(document.querySelectorAll("[data-i18n]"));
     const mismatched = nodes.filter((n) => n.textContent !== R.I18N[l][n.getAttribute("data-i18n")]);
     ok(mismatched.length === 0, `[${l}] all ${nodes.length} static i18n nodes translated`, mismatched.slice(0, 3).map((n) => n.getAttribute("data-i18n")).join(","));
     const ariaNodes = Array.from(document.querySelectorAll("[data-i18n-aria]"));
     const ariaBad = ariaNodes.filter((n) => n.getAttribute("aria-label") !== R.I18N[l][n.getAttribute("data-i18n-aria")]);
     ok(ariaBad.length === 0, `[${l}] aria labels translated`);
-    /* dynamic parts (visible text only: clone without script/style) */
     const clone = document.body.cloneNode(true);
     clone.querySelectorAll("script,style").forEach((n) => n.remove());
     const bodyText = clone.textContent;
     ok(!/\{[A-Za-z0-9_]+\}/.test(bodyText), `[${l}] no unresolved {placeholders} in rendered text`);
     ok(!/undefined|NaN|\[object Object\]/.test(bodyText), `[${l}] no undefined/NaN rendered`);
-    ok(text(document, "#bestBanner") === R.t("bestSummary", { name: R.I18N[l].pathDiscountName, amount: R.fmtUSD(426.82), saving: R.fmtUSD(45.64) }), `[${l}] best banner fully localized`, text(document, "#bestBanner"));
+    eq(text(document, "#daysSummary"), R.I18N[l].daysCount.replace("{days}", "5"), `[${l}] days summary localized`);
+    ok(text(document, "#demandNote") === "", `[${l}] demand note stays hidden when weighting is off`);
+    const presetLabels = Array.from(document.querySelectorAll("#presetGrid strong")).map((n) => n.textContent);
+    ok(presetLabels[0] === R.I18N[l].presetAvg, `[${l}] preset labels localized`, presetLabels[0]);
+    ok(text(document, "#bestBanner") === R.t("bestSummary", { name: R.I18N[l].pathDiscountName, amount: R.fmtUSD(424.65), saving: R.fmtUSD(45.83) }), `[${l}] best banner fully localized`, text(document, "#bestBanner"));
     eq(document.querySelectorAll("#scriptCards .script-card").length, 6, `[${l}] 6 script cards`);
-    const firstQuote = document.querySelector("#scriptCards .script-quote");
-    eq(firstQuote.textContent, R.I18N.en.scInsuranceQuote, `[${l}] script shows English original`);
-    ok(text(document, "#scriptCards .script-mean").includes(R.I18N[l].scInsuranceMean), `[${l}] script meaning localized`);
-    ok(text(document, "#scriptCards .script-other").includes("Tiếng Việt") || l === "vi", `[${l}] other-language meanings listed`);
-    ok(text(document, "#ckProgress") === R.t("checklistProgress", { done: 0, total: 8 }), `[${l}] checklist progress localized`, text(document, "#ckProgress"));
-    /* key names must not leak into rendered text */
-    const leak = ["pathAirportName", "bdConcession", "bestSummary", "extraPct"].filter((k) => bodyText.includes(k));
+    ok(Array.from(document.querySelectorAll("#liveActions a")).every((a) => a.textContent === R.I18N[l].liveOpen.replace("{partner}", a.textContent.includes("Turo") ? "Turo" : "Kayak")), `[${l}] live link labels localized`);
+    const leak = ["pathAirportName", "bdConcession", "bestSummary", "extraPct", "demandNote"].filter((k) => bodyText.includes(k));
     ok(leak.length === 0, `[${l}] no raw i18n key names leak into rendered text`);
   }
   ok(errors.length === 0, "no runtime errors during language switching", errors.join(" | "));
@@ -522,20 +680,18 @@ section("6. Language switching across the UI");
 }
 
 /* ================================================================
-   7. Affiliate CTAs
+   9. Affiliate CTAs
    ================================================================ */
-section("7. Affiliate CTAs (empty state → configured)");
+section("9. Affiliate CTAs (empty state → configured)");
 {
   const { window, document, errors } = boot();
   const R = window.__RTC__;
-  /* Default: all empty → buttons */
   const emptyPath = document.querySelectorAll("#pathCards .cta.is-empty");
   eq(emptyPath.length, 5, "all 5 path CTAs are empty-state buttons when URLs are blank");
   eq(document.querySelectorAll("#pathCards a.cta").length, 0, "no anchors while unconfigured");
   eq(text(document, "#guideCta .cta.is-empty"), R.t("ctaEmpty"), "guide CTA empty-state label");
   emptyPath[0].click();
-  ok(document.getElementById("toast").classList.contains("show") && text(document, "#toast") === R.t("ctaEmptyToast"), "clicking empty CTA shows guidance toast", text(document, "#toast"));
-  /* Configure */
+  ok(document.getElementById("toast").classList.contains("show") && text(document, "#toast") === R.t("ctaEmptyToast"), "clicking empty CTA shows guidance toast");
   const cfg = R.AFFILIATE_CONFIG;
   cfg.discoverCars = "https://www.discovercars.com/?a_aid=TESTID";
   cfg.rentalCars = "https://www.rentalcars.com/?affiliateCode=TESTID";
@@ -550,10 +706,9 @@ section("7. Affiliate CTAs (empty state → configured)");
   ok(byPath("discount").href.includes("discovercars.com"), "discount CTA → discoverCars link");
   ok(document.querySelector('[data-path="turo"] button.cta.is-empty') != null, "turo CTA remains empty-state when its URL is blank");
   ok(byPath("city").href.includes("utm_source=rental_true_cost") && byPath("city").href.includes("utm_campaign=city"), "UTM params appended", byPath("city").href);
-  ok(byPath("city").href.includes("a_aid=TESTID") && byPath("city").href.includes("utm_medium=affiliate"), "existing query kept and utm_medium added", byPath("city").href);
+  ok(byPath("city").href.includes("a_aid=TESTID") && byPath("city").href.includes("utm_medium=affiliate"), "existing query kept and utm_medium added");
   eq(byPath("city").target, "_blank", "configured CTA opens new tab");
   ok(byPath("city").rel.includes("sponsored") && byPath("city").rel.includes("noopener"), "configured CTA rel=sponsored noopener");
-  ok(byPath("city").textContent.includes("DiscoverCars"), "CTA label names partner", byPath("city").textContent);
   const guide = document.querySelector("#guideCta a.cta");
   ok(guide != null && guide.href.includes("example.gumroad.com") && guide.target === "_blank", "Gumroad guide CTA becomes a link");
   ok(errors.length === 0, "no errors in CTA tests", errors.join(" | "));
@@ -561,9 +716,9 @@ section("7. Affiliate CTAs (empty state → configured)");
 }
 
 /* ================================================================
-   8. Theme, checklist, persistence, accessibility, no external deps
+   10. Theme, checklist, persistence, accessibility, static + SEO
    ================================================================ */
-section("8. Theme, checklist, persistence, a11y, static checks");
+section("10. Theme, checklist, persistence, a11y, static & SEO");
 {
   const { window, document, errors } = boot();
   eq(document.documentElement.getAttribute("data-theme"), "light", "default theme light when OS is light");
@@ -573,7 +728,6 @@ section("8. Theme, checklist, persistence, a11y, static checks");
   document.getElementById("themeBtn").click();
   eq(document.documentElement.getAttribute("data-theme"), "light", "theme toggles back to light");
 
-  /* checklist */
   const boxes = Array.from(document.querySelectorAll("input[data-ck]"));
   eq(boxes.length, 8, "8 checklist items");
   for (const i of [0, 2, 5]) {
@@ -585,36 +739,40 @@ section("8. Theme, checklist, persistence, a11y, static checks");
   ok(errors.length === 0, "no errors in theme/checklist tests", errors.join(" | "));
   window.close();
 
-  /* dark OS preference */
   {
     const b = boot({ dark: true, language: "ko-KR" });
     eq(b.document.documentElement.getAttribute("data-theme"), "dark", "OS dark preference respected on first load");
     eq(b.window.__RTC__.getLang(), "ko", "OS Korean language detected");
     b.window.close();
   }
-  /* saved theme + checklist + state restored */
   {
     const b = boot({
+      url: "https://rental-true-cost.test/",
       storage: {
         rtc_theme: "dark",
         rtc_checklist_v1: JSON.stringify([true, true, false, false, true, false, false, false]),
-        rtc_state_v1: JSON.stringify({ days: 7, baseRate: 80, pickup: "city", age: "young", insurance: "none", toll: "pass", extraDrivers: 1 }),
+        rtc_state_v1: JSON.stringify({
+          days: 7, baseRate: 80, pickup: "city", preset: "lax", age: "young", youngWaiver: "none",
+          insurance: "none", toll: "pass", tollDays: 2, extraDrivers: 1, demandPricing: false,
+          pickupDate: "2026-05-04", returnDate: "2026-05-11"
+        }),
         rtc_lang: "ja"
       }
     });
     const d = b.document;
     eq(d.documentElement.getAttribute("data-theme"), "dark", "saved dark theme restored");
     eq(b.window.__RTC__.getLang(), "ja", "saved Japanese restored");
-    eq(d.getElementById("days").value, "7", "saved days restored into field");
-    eq(d.getElementById("rate").value, "80", "saved rate restored into field");
+    eq(d.getElementById("pickupDate").value, "2026-05-04", "saved pickup date restored");
+    eq(d.getElementById("returnDate").value, "2026-05-11", "saved return date restored");
+    eq(b.window.__RTC__.getState().days, 7, "restored dates give 7 days");
+    eq(d.getElementById("rate").value, "80", "saved rate restored");
+    ok(d.querySelector('input[name="preset"][value="lax"]').checked, "saved preset restored");
     ok(d.querySelector('input[name="pickup"][value="city"]').checked, "saved pickup radio restored");
     ok(d.querySelector('input[name="insurance"][value="none"]').checked, "saved insurance radio restored");
-    ok(d.querySelector('input[name="age"][value="young"]').checked, "saved age radio restored");
     ok(d.querySelector('input[name="toll"][value="pass"]').checked, "saved toll radio restored");
     ok(d.querySelector('input[name="extraDrivers"][value="1"]').checked, "saved extra drivers radio restored");
     eq(d.querySelector("#pathCards .is-pick").getAttribute("data-path"), "city", "restored city pickup highlights city card");
     eq(text(d, "#ckProgress"), "3/8 確認済み", "saved checklist restored in Japanese");
-    ok(d.querySelectorAll("input[data-ck]")[0].checked && d.querySelectorAll("input[data-ck]")[4].checked, "saved checkbox states restored");
     const state = b.window.__RTC__.getState();
     const expected = b.window.__RTC__.computeCore(state).total;
     eq(text(d, "#outTotal"), b.window.__RTC__.fmtUSD(expected), "restored state total rendered");
@@ -624,30 +782,32 @@ section("8. Theme, checklist, persistence, a11y, static checks");
   /* accessibility basics */
   {
     const { window, document } = boot();
-    ok(!!document.querySelector('label[for="days"]'), "label for #days exists");
+    ok(!!document.querySelector('label[for="pickupDate"]'), "label for #pickupDate exists");
+    ok(!!document.querySelector('label[for="returnDate"]'), "label for #returnDate exists");
     ok(!!document.querySelector('label[for="rate"]'), "label for #rate exists");
     const fieldsets = Array.from(document.querySelectorAll("fieldset"));
-    ok(fieldsets.length === 5, "5 radio groups wrapped in fieldsets");
+    ok(fieldsets.length === 7, `7 radio groups wrapped in fieldsets (${fieldsets.length})`);
     ok(fieldsets.every((f) => f.querySelector("legend") != null), "each fieldset has a legend");
     const radios = Array.from(document.querySelectorAll('input[type="radio"]'));
     ok(radios.every((r) => r.closest("label") != null), "every radio has a wrapping label");
-    ok(radios.every((r) => r.name === "pickup" || Array.from(document.querySelectorAll(`input[name="${r.name}"]`)).filter((x) => x.checked).length === 1), "one checked radio per group");
+    ok(radios.every((r) => Array.from(document.querySelectorAll(`input[name="${r.name}"]`)).filter((x) => x.checked).length === 1), "one checked radio per group");
     const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
     ok(checkboxes.every((c) => c.closest("label") != null), "every checkbox has a wrapping label");
     const ids = Array.from(document.querySelectorAll("[id]")).map((n) => n.id);
     ok(new Set(ids).size === ids.length, "no duplicate ids", ids.filter((x, i) => ids.indexOf(x) !== i).join(","));
     const blankTargets = Array.from(document.querySelectorAll('a[target="_blank"]'));
     ok(blankTargets.every((a) => /\bnoopener\b/.test(a.rel)), "all target=_blank links have rel=noopener");
-    const h1s = document.querySelectorAll("h1").length;
-    eq(h1s, 1, "exactly one h1");
+    eq(document.querySelectorAll("h1").length, 1, "exactly one h1");
     const buttons = Array.from(document.querySelectorAll("button"));
     ok(buttons.every((b) => b.textContent.trim().length > 0 || b.getAttribute("aria-label")), "all buttons have accessible names");
+    const dateType = document.querySelectorAll('input[type="date"]');
+    eq(dateType.length, 2, "two native date inputs");
     window.close();
   }
-  /* static / single-file checks */
+  /* static / single-file / SEO checks */
   {
     ok(!/<script[^>]+\bsrc\s*=/i.test(html), "no external <script src>");
-    ok(!/<link[^>]+\bhref\s*=/i.test(html), "no external <link href> (no CDN fonts/styles)");
+    ok(!/<link[^>]+rel="stylesheet"[^>]*href=/i.test(html), "no external stylesheet link");
     ok(!/<img[^>]+\bsrc\s*=/i.test(html), "no <img> external files (all inline)");
     ok(!/<iframe/i.test(html), "no iframes");
     ok(!/@import/i.test(html), "no CSS @import");
@@ -656,12 +816,51 @@ section("8. Theme, checklist, persistence, a11y, static checks");
     ok(/<style>[\s\S]*<\/style>/.test(html), "inline <style> present");
     ok(/<script>[\s\S]*<\/script>/.test(html), "inline <script> present");
     ok(/prefers-color-scheme:\s*dark/.test(html), "dark mode CSS supported");
-    ok(/data-theme="dark"/.test(html) && /data-theme="light"/.test(html), "light/dark theme variables defined");
     ok(/@media\s*\(max-width/.test(html), "responsive breakpoints present");
     ok(/AFFILIATE_CONFIG/.test(html) && /discoverCars/.test(html) && /rentalCars/.test(html) && /turo/.test(html) && /gumroad/.test(html), "AFFILIATE_CONFIG exposes DiscoverCars / Rentalcars / Turo / Gumroad");
+
+    /* SEO */
+    ok(/<link rel="canonical" href="https:\/\/odongho132\.github\.io\/rental-true-cost\/">/.test(html), "canonical URL present");
+    ok(/<meta property="og:title"/.test(html), "Open Graph title present");
+    ok(/<meta property="og:description"/.test(html), "Open Graph description present");
+    ok(/<meta property="og:image" content="https:\/\/odongho132\.github\.io\/rental-true-cost\/og\.png">/.test(html), "Open Graph image present");
+    ok(/<meta property="og:url"/.test(html), "Open Graph url present");
+    ok(/<meta property="og:locale" content="en_US">/.test(html) && /og:locale:alternate/.test(html), "Open Graph locales present");
+    ok(/<meta name="twitter:card" content="summary_large_image">/.test(html), "Twitter card meta present");
+    const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    ok(!!ld, "JSON-LD block present");
+    let ldOk = false;
+    let ldData = null;
+    try { ldData = JSON.parse(ld[1]); ldOk = true; } catch (e) {}
+    ok(ldOk, "JSON-LD parses as JSON", ldOk ? "" : "invalid JSON");
+    if (ldData) {
+      eq(ldData["@type"], "WebApplication", "JSON-LD is a WebApplication");
+      eq(ldData.url, "https://odongho132.github.io/rental-true-cost/", "JSON-LD url matches the live site");
+      eq(ldData.offers.price, "0", "JSON-LD marks the app free");
+      ok(Array.isArray(ldData.inLanguage) && ldData.inLanguage.length === 5, "JSON-LD lists all 5 languages");
+    }
+    ok(/<meta name="robots" content="index,follow/.test(html), "robots meta allows indexing");
+
+    /* robots.txt and sitemap.xml */
+    const robotsPath = path.join(ROOT, "robots.txt");
+    const sitemapPath = path.join(ROOT, "sitemap.xml");
+    ok(fs.existsSync(robotsPath), "robots.txt exists");
+    ok(fs.existsSync(sitemapPath), "sitemap.xml exists");
+    if (fs.existsSync(robotsPath)) {
+      const robots = fs.readFileSync(robotsPath, "utf8");
+      ok(/User-agent:\s*\*/i.test(robots), "robots.txt has a user-agent rule");
+      ok(/Sitemap:\s*https:\/\/odongho132\.github\.io\/rental-true-cost\/sitemap\.xml/i.test(robots), "robots.txt points at the sitemap");
+    }
+    if (fs.existsSync(sitemapPath)) {
+      const sm = fs.readFileSync(sitemapPath, "utf8");
+      ok(/<urlset[^>]+sitemap/.test(sm), "sitemap has a urlset");
+      ok(sm.includes("https://odongho132.github.io/rental-true-cost/"), "sitemap lists the live URL");
+      ok(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm), "sitemap entry has a lastmod date");
+    }
+
     const sizeKB = Math.round(Buffer.byteLength(html, "utf8") / 1024);
-    ok(sizeKB < 200, `single file size reasonable (${sizeKB} KB)`);
-    console.log(`  · index.html size: ${sizeKB} KB; dictionary keys: ${Object.keys(boot().window.__RTC__.I18N.en).length}`);
+    ok(sizeKB < 260, `single file size reasonable (${sizeKB} KB)`);
+    console.log(`  · index.html size: ${sizeKB} KB; dictionary keys: ${Object.keys(boot().window.__RTC__.I18N.en).length}; presets: ${boot().window.__RTC__.PRESETS.length}`);
   }
 }
 

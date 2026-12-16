@@ -6,7 +6,61 @@
 <meta name="description" id="metaDesc" content="">
 <meta name="theme-color" content="#0d9488">
 <meta name="color-scheme" content="light dark">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Rental True Cost">
+<link rel="canonical" href="https://odongho132.github.io/rental-true-cost/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rental True Cost">
+<meta property="og:title" content="Rental True Cost — US car rental hidden-fee calculator">
+<meta property="og:description" content="Estimate the real total of a US rental car: airport concession fees, CFC, sales tax, insurance, young-driver and extra-driver charges, toll passes — for LAX, SFO, LAS, MCO, JFK, EWR, MIA, HNL — then compare 5 booking routes.">
+<meta property="og:url" content="https://odongho132.github.io/rental-true-cost/">
+<meta property="og:image" content="https://odongho132.github.io/rental-true-cost/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rental True Cost — what a US car rental really costs after airport fees and taxes">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rental True Cost — US car rental hidden-fee calculator">
+<meta name="twitter:description" content="Airport fees, taxes, young-driver and toll charges for 8 US airports — see the counter total before you book.">
+<meta name="twitter:image" content="https://odongho132.github.io/rental-true-cost/og.png">
 <title data-i18n="metaTitle">Rental True Cost — US car rental hidden-fee calculator</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Rental True Cost",
+  "alternateName": "렌터카 진짜 총액",
+  "url": "https://odongho132.github.io/rental-true-cost/",
+  "description": "A free calculator for the real all-in cost of a US car rental: airport concession recovery fees, customer facility charges, sales and state rental taxes, insurance, young-driver and additional-driver fees, and toll-pass charges, compared across 5 booking routes.",
+  "applicationCategory": "TravelApplication",
+  "applicationSubCategory": "Car rental cost calculator",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "inLanguage": ["en", "ko", "zh-CN", "vi", "ja"],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Airport concession recovery fee and customer facility charge by region",
+    "State sales tax and rental car tax",
+    "Young-driver fee and waiver routes (AAA, USAA, official travel)",
+    "Toll pass vs pay-per-toll-day comparison",
+    "Five booking routes with a shareable quote summary"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Rental True Cost",
+    "url": "https://odongho132.github.io/rental-true-cost/"
+  }
+}
+</script>
 <script>
 /* Early theme + language attribute to avoid a flash on load. */
 (function () {
@@ -113,13 +167,28 @@ a{color:var(--accent-strong)}
 .field{margin:0 0 14px;border:0;padding:0;min-width:0}
 .field>label,.field>legend{display:block;font-size:13px;font-weight:650;margin-bottom:6px;padding:0}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-input[type="number"]{width:100%;min-width:0;font:inherit;font-size:16px;font-weight:650;padding:10px 12px;border-radius:11px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);appearance:textfield;-moz-appearance:textfield}
-input[type="number"]:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+input[type="number"],input[type="date"]{width:100%;min-width:0;font:inherit;font-size:16px;font-weight:650;padding:10px 12px;border-radius:11px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);appearance:textfield;-moz-appearance:textfield}
+input[type="date"]{font-size:15px;font-weight:600;padding:9px 10px}
+input[type="number"]:focus,input[type="date"]:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
 input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .money-input{position:relative}
 .money-input>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:650;pointer-events:none}
 .money-input input{padding-left:26px}
 .hint{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;line-height:1.35}
+.days-summary{margin:0 0 12px;font-size:12.5px;font-weight:650;color:var(--accent-ink);background:var(--accent-soft);display:inline-block;padding:3px 10px;border-radius:999px}
+.warn{color:var(--warn);font-weight:650;margin-bottom:8px}
+.ck-inline{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--text);cursor:pointer}
+.ck-inline input{width:16px;height:16px;margin:1px 0 0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+.demand-note{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:var(--warn-soft);color:var(--warn);font-size:11.5px;line-height:1.45;font-weight:600}
+.demand-note.flat{background:var(--card2);color:var(--muted);font-weight:500}
+.live-bar{display:flex;gap:14px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px}
+.live-bar h2{font-size:16px}
+.live-bar .sub{margin:3px 0 0}
+.live-actions{display:flex;gap:8px;flex-wrap:wrap}
+.live-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:13px;font-weight:700;padding:9px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;white-space:nowrap}
+.live-btn:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+:root[data-theme="dark"] .live-btn{color:#04221f}
+.live-btn svg{width:14px;height:14px}
 .opt-grid{display:grid;gap:8px}
 .opt-grid.two{grid-template-columns:1fr 1fr}
 .opt-grid.three{grid-template-columns:repeat(3,1fr)}
@@ -135,6 +204,22 @@ input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-in
 .opt input:focus-visible+.opt-body{outline:2px solid var(--focus);outline-offset:2px}
 .opt-grid.compact .opt-body{align-items:center;padding:8px 6px;text-align:center}
 .form-actions{display:flex;justify-content:flex-start;margin-top:2px}
+/* Region presets */
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.preset-grid{grid-template-columns:1fr 1fr}}
+.preset-grid .opt-body{padding:8px 10px;text-align:left;gap:1px}
+.preset-grid .opt-body strong{font-size:12.5px}
+.preset-grid .preset-sub{font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--muted);line-height:1.3}
+.preset-grid .opt input:checked+.opt-body .preset-sub{color:var(--accent-ink)}
+.waiver-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.waiver-grid{grid-template-columns:1fr}}
+.toll-days{margin-top:10px}
+/* Share row */
+.share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.share-row .btn-ghost{display:inline-flex;align-items:center;gap:6px;border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+.share-row .btn-ghost:hover{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .share-row .btn-ghost:hover{color:#04221f}
+.share-row .btn-ghost svg{width:14px;height:14px;flex:0 0 auto}
 .btn-ghost{font:inherit;font-size:13px;font-weight:650;color:var(--muted);background:transparent;border:1px solid var(--line-strong);border-radius:10px;padding:8px 14px;cursor:pointer}
 .btn-ghost:hover{color:var(--text);background:var(--card2)}
 
@@ -348,16 +433,31 @@ table.method-table td:first-child{font-weight:650;width:36%}
 
       <div class="field-row">
         <div class="field">
-          <label for="days" data-i18n="lblDays">Rental days</label>
-          <input type="number" id="days" name="days" min="1" max="30" step="1" inputmode="numeric" value="5">
-          <span class="hint" data-i18n="hintDays">1–30 days</span>
+          <label for="pickupDate" data-i18n="lblPickupDate">Pickup date</label>
+          <input type="date" id="pickupDate" name="pickupDate">
         </div>
         <div class="field">
-          <label for="rate" data-i18n="lblRate">Base daily rate ($/day)</label>
-          <div class="money-input"><span aria-hidden="true">$</span><input type="number" id="rate" name="rate" min="1" max="9999" step="1" inputmode="decimal" value="59"></div>
-          <span class="hint" data-i18n="hintRate">As advertised before fees and taxes</span>
+          <label for="returnDate" data-i18n="lblReturnDate">Return date</label>
+          <input type="date" id="returnDate" name="returnDate">
         </div>
       </div>
+      <span class="days-summary" id="daysSummary"></span>
+      <p class="hint warn" id="dateWarn" hidden></p>
+
+      <div class="field">
+        <label for="rate" data-i18n="lblRate">Base daily rate ($/day)</label>
+        <div class="money-input"><span aria-hidden="true">$</span><input type="number" id="rate" name="rate" min="1" max="9999" step="1" inputmode="decimal" value="59"></div>
+        <span class="hint" data-i18n="hintRate">As advertised before fees and taxes</span>
+        <label class="ck-inline"><input type="checkbox" id="demandPricing" checked><span data-i18n="demandPricing">Apply weekend &amp; holiday demand pricing</span></label>
+        <span class="hint" data-i18n="hintDemandPricing">Fri–Sun and peak season cost more per day; uncheck to use your own flat rate</span>
+        <p class="demand-note" id="demandNote"></p>
+      </div>
+
+      <fieldset class="field">
+        <legend data-i18n="lblPreset">Airport / region</legend>
+        <div class="preset-grid" id="presetGrid"></div>
+        <span class="hint" data-i18n="hintPreset">Airport concession rate + sales tax applied to this estimate</span>
+      </fieldset>
 
       <fieldset class="field">
         <legend data-i18n="lblPickup">Pickup location</legend>
@@ -376,6 +476,17 @@ table.method-table td:first-child{font-weight:650;width:36%}
       </fieldset>
 
       <fieldset class="field">
+        <legend data-i18n="lblWaiver">Young-driver fee waiver</legend>
+        <div class="waiver-grid">
+          <label class="opt"><input type="radio" name="youngWaiver" value="none" checked><span class="opt-body"><strong data-i18n="waiverNone">None</strong></span></label>
+          <label class="opt"><input type="radio" name="youngWaiver" value="aaa"><span class="opt-body"><strong data-i18n="waiverAAA">AAA + Hertz</strong></span></label>
+          <label class="opt"><input type="radio" name="youngWaiver" value="usaa"><span class="opt-body"><strong data-i18n="waiverUSAA">USAA member</strong></span></label>
+          <label class="opt"><input type="radio" name="youngWaiver" value="gov"><span class="opt-body"><strong data-i18n="waiverGov">Official travel</strong></span></label>
+        </div>
+        <span class="hint" data-i18n="hintWaiver">Only with the right discount code on the booking; car classes are limited.</span>
+      </fieldset>
+
+      <fieldset class="field">
         <legend data-i18n="lblInsurance">Insurance coverage</legend>
         <div class="opt-grid">
           <label class="opt"><input type="radio" name="insurance" value="card_cdw" checked><span class="opt-body"><strong data-i18n="insCard">Credit card CDW</strong><small data-i18n="insCardHint">Damage covered (check it's primary); SLI still recommended</small></span></label>
@@ -386,9 +497,15 @@ table.method-table td:first-child{font-weight:650;width:36%}
 
       <fieldset class="field">
         <legend data-i18n="lblToll">Toll pass</legend>
-        <div class="opt-grid two">
+        <div class="opt-grid">
           <label class="opt"><input type="radio" name="toll" value="none" checked><span class="opt-body"><strong data-i18n="tollNone">Not needed</strong><small data-i18n="tollNoneHint">No toll pass charge</small></span></label>
-          <label class="opt"><input type="radio" name="toll" value="pass"><span class="opt-body"><strong data-i18n="tollPass">Daily flat pass</strong><small data-i18n="tollPassHint">~$12.99/day unlimited pass</small></span></label>
+          <label class="opt"><input type="radio" name="toll" value="usage"><span class="opt-body"><strong data-i18n="tollUsage">Pay per toll day</strong><small data-i18n="tollUsageHint">$4.95/toll day, max $34.65 (Enterprise/Alamo/National)</small></span></label>
+          <label class="opt"><input type="radio" name="toll" value="pass"><span class="opt-body"><strong data-i18n="tollPass">Unlimited daily pass</strong><small id="tollPassHint">~$15.99/day unlimited pass</small></span></label>
+        </div>
+        <div class="field toll-days" id="tollDaysWrap" hidden>
+          <label for="tollDays" data-i18n="lblTollDays">Days you'll use a toll road</label>
+          <input type="number" id="tollDays" name="tollDays" min="1" max="30" step="1" inputmode="numeric" value="2">
+          <span class="hint" data-i18n="hintTollDays">Charged only on days you actually pass a toll</span>
         </div>
       </fieldset>
 
@@ -400,6 +517,7 @@ table.method-table td:first-child{font-weight:650;width:36%}
           <label class="opt"><input type="radio" name="extraDrivers" value="2"><span class="opt-body"><strong data-i18n="extraDrv2">2</strong></span></label>
         </div>
         <span class="hint" data-i18n="hintExtraDrivers">~$14/day each</span>
+        <span class="hint" id="drvNote" hidden></span>
       </fieldset>
 
       <div class="form-actions">
@@ -443,7 +561,27 @@ table.method-table td:first-child{font-weight:650;width:36%}
       <h3 class="bd-title" data-i18n="breakdownTitle">Estimated bill breakdown</h3>
       <table class="bd"><tbody id="bdBody"></tbody></table>
       <p class="city-memo" id="cityMemo" hidden></p>
+      <div class="share-row">
+        <button type="button" class="btn-ghost" id="shareSummaryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span data-i18n="shareSummary">Copy quote summary</span>
+        </button>
+        <button type="button" class="btn-ghost" id="shareLinkBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1-1"/></svg>
+          <span data-i18n="shareLink">Copy link to this estimate</span>
+        </button>
+      </div>
     </aside>
+  </section>
+
+  <section class="container block" id="liveSection">
+    <div class="panel live-bar">
+      <div>
+        <h2 data-i18n="liveTitle">Check live prices with these dates</h2>
+        <p class="sub" data-i18n="liveNote">Opens the partner site with your airport code and dates. This page does not pull live prices — it only estimates fees.</p>
+      </div>
+      <div class="live-actions" id="liveActions"></div>
+    </div>
   </section>
 
   <section class="container block" id="pathsSection">
@@ -493,6 +631,10 @@ table.method-table td:first-child{font-weight:650;width:36%}
         <li><span data-i18n="tip6"></span></li>
         <li><span data-i18n="tip7"></span></li>
         <li><span data-i18n="tip8"></span></li>
+        <li><span data-i18n="tip9"></span></li>
+        <li><span data-i18n="tip10"></span></li>
+        <li><span data-i18n="tip11"></span></li>
+        <li><span data-i18n="tip12"></span></li>
       </ol>
     </div>
   </section>
@@ -518,9 +660,12 @@ table.method-table td:first-child{font-weight:650;width:36%}
               <tr><th data-i18n="methodColItem">Item</th><th data-i18n="methodColRate">Assumption used</th></tr>
             </thead>
             <tbody>
+              <tr><td data-i18n="mPreset"></td><td data-i18n="mPresetV"></td></tr>
               <tr><td data-i18n="mConcession"></td><td data-i18n="mConcessionV"></td></tr>
               <tr><td data-i18n="mCfc"></td><td data-i18n="mCfcV"></td></tr>
+              <tr><td data-i18n="mAirportFlat"></td><td data-i18n="mAirportFlatV"></td></tr>
               <tr><td data-i18n="mSalesTax"></td><td data-i18n="mSalesTaxV"></td></tr>
+              <tr><td data-i18n="mRentalTax"></td><td data-i18n="mRentalTaxV"></td></tr>
               <tr><td data-i18n="mVlf"></td><td data-i18n="mVlfV"></td></tr>
               <tr><td data-i18n="mEnergy"></td><td data-i18n="mEnergyV"></td></tr>
               <tr><td data-i18n="mYoung"></td><td data-i18n="mYoungV"></td></tr>
@@ -539,11 +684,18 @@ table.method-table td:first-child{font-weight:650;width:36%}
         <p class="cap-note"><strong data-i18n="mSources">Sources</strong></p>
         <ul class="sources">
           <li><a href="https://dwuconsulting.com/info/data/cfc" target="_blank" rel="noopener noreferrer">DWU Consulting — Customer Facility Charges at U.S. airports</a></li>
-          <li><a href="https://rentalverdict.com/tips/airport-surcharge-rental-car/" target="_blank" rel="noopener noreferrer">RentalVerdict — Airport surcharge on rental cars</a></li>
-          <li><a href="https://www.kayak.com/news/car-rental-age-restrictions/" target="_blank" rel="noopener noreferrer">KAYAK — Car rental under 25: age requirements and fees</a></li>
-          <li><a href="https://options.platepass.com/" target="_blank" rel="noopener noreferrer">PlatePass — Toll payment pricing by state</a></li>
+          <li><a href="https://carpriceradar.com/car-rental-fee-index" target="_blank" rel="noopener noreferrer">CarPriceRadar — Airport car rental fee index 2026 (57 airports)</a></li>
+          <li><a href="https://taxfoundation.org/blog/rental-car-taxes-fees/" target="_blank" rel="noopener noreferrer">Tax Foundation — Rental car taxes and fees by city (April 2026)</a></li>
+          <li><a href="https://rentalcarfeecheck.com/en/airport-car-rental-fees/" target="_blank" rel="noopener noreferrer">Rental Car Fee Check — Airport car rental fees (CFC, concession)</a></li>
+          <li><a href="https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/sales_tax_rates_additional_sales_taxes_and_fees.htm" target="_blank" rel="noopener noreferrer">New York State — Passenger car rental special and supplemental taxes (12%)</a></li>
+          <li><a href="https://flsenate.gov/Laws/Statutes/2026/212.0606" target="_blank" rel="noopener noreferrer">Florida Statutes 212.0606 — $2/day rental car surcharge</a></li>
+          <li><a href="https://honesthawaii.com/car-rental" target="_blank" rel="noopener noreferrer">Hawaiʻi — $7.50/day rental surcharge, $4.50/day airport CFC, 4.712% GET</a></li>
+          <li><a href="https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&amp;sectionNum=1939.19." target="_blank" rel="noopener noreferrer">California Civil Code 1939.19 — who may not be charged as an additional driver</a></li>
+          <li><a href="https://www.aaa.com/aaa/common/travel/car/Hertz/HertzAAAMemberBenefits.html" target="_blank" rel="noopener noreferrer">AAA — Hertz member benefits (young renter fee waived, free additional drivers)</a></li>
+          <li><a href="https://www.enterprise.com/content/dam/e-links/TollPass-fy26.pdf" target="_blank" rel="noopener noreferrer">Enterprise Holdings — TollPass program overview (FY2026)</a></li>
+          <li><a href="https://options.platepass.com/" target="_blank" rel="noopener noreferrer">PlatePass (Hertz/Dollar/Thrifty) — Toll payment pricing by state</a></li>
           <li><a href="https://www.avis.com/en/products-and-services/services/avis-e-toll" target="_blank" rel="noopener noreferrer">Avis — e-Toll fees and terms</a></li>
-          <li><a href="https://myrentright.com/glossary" target="_blank" rel="noopener noreferrer">RentRight — Rental car terms glossary (add-on fees)</a></li>
+          <li><a href="https://www.kayak.com/news/car-rental-age-restrictions/" target="_blank" rel="noopener noreferrer">KAYAK — Car rental under 25: age requirements and fees</a></li>
         </ul>
       </div>
     </details>
@@ -615,8 +767,6 @@ const I18N = {
     langAria: "Choose language",
     inputTitle: "Your rental details",
     inputSub: "Most US rental quotes hide these extras until you reach the counter.",
-    lblDays: "Rental days",
-    hintDays: "1–30 days",
     lblRate: "Base daily rate ($/day)",
     hintRate: "As advertised before fees and taxes",
     lblPickup: "Pickup location",
@@ -640,12 +790,64 @@ const I18N = {
     tollNone: "Not needed",
     tollNoneHint: "No toll pass charge",
     tollPass: "Daily flat pass",
-    tollPassHint: "~$12.99/day unlimited pass",
+    tollUsage: "Pay per toll day",
+    tollUsageHint: "$4.95/toll day, max $34.65 (Enterprise/Alamo/National)",
+    tollPassHint: "~{rate}/day unlimited pass (state rate)",
     lblExtraDrivers: "Additional drivers",
     extraDrv0: "0",
     extraDrv1: "1",
     extraDrv2: "2",
     hintExtraDrivers: "~$14/day each",
+    lblPreset: "Airport / region",
+    hintPreset: "Airport concession rate + sales tax applied to this estimate",
+    presetAvg: "US average",
+    presetLax: "LAX · Los Angeles",
+    presetSfo: "SFO · San Francisco",
+    presetLas: "LAS · Las Vegas",
+    presetMco: "MCO · Orlando",
+    presetJfk: "JFK · New York",
+    presetEwr: "EWR · Newark",
+    presetMia: "MIA · Miami",
+    presetHnl: "HNL · Honolulu",
+    lblWaiver: "Young-driver fee waiver",
+    waiverNone: "None",
+    waiverAAA: "AAA + Hertz",
+    waiverUSAA: "USAA member",
+    waiverGov: "Official travel",
+    hintWaiver: "Hertz waives ages 20–24 for AAA members and frees one AAA driver; USAA waives 18–24 at Hertz, Avis and Budget. The discount code must be on the booking.",
+    lblTollDays: "Days you'll use a toll road",
+    hintTollDays: "Charged only on days you actually pass a toll",
+    drvNoteCA: "California: a spouse, child, sibling, parent, grandparent or coworker drives free.",
+    drvNoteNY: "New York: the additional-driver fee is capped at $5 per day by law.",
+    shareSummary: "Copy quote summary",
+    shareLink: "Copy link to this estimate",
+    shareCopied: "Copied — paste it into your group chat",
+    summaryTitle: "Rental True Cost — quote summary",
+    summaryFooter: "Estimates only. Confirm the final total on your booking page.",
+    bdAirportFlat: "Airport transportation & facility fee",
+    bdRentalTax: "State rental car tax",
+    mPreset: "Region preset",
+    mPresetV: "Sets concession, CFC, sales tax and state rental tax for LAX, SFO, LAS, MCO, JFK, EWR, MIA and HNL",
+    mAirportFlat: "Airport flat fees",
+    mAirportFlatV: "SFO: $10 CFC per rental + $18 Transportation & Facility Fee per contract",
+    mRentalTax: "State rental car tax",
+    mRentalTaxV: "NV 12%, NY 12%, FL $2/day, HI $7.50/day, NJ $5/day; none in CA",
+    tip9: "Pay only for the days you hit a toll. Enterprise, Alamo and National charge $4.95 per toll day (max $34.65); Avis and Budget $6.95 (max $34.95); Hertz, Dollar and Thrifty run $11.99–$33.99 a day by state. A daily unlimited pass only wins from about four toll days.",
+    tip10: "Your own E-ZPass or SunPass usually works in a rental: add the rental's plate to your account for the trip dates, keep the car's transponder box closed, then remove the plate afterwards.",
+    tip11: "Under 25, the fee is negotiable: Hertz waives it for AAA members 20–24 (and frees one AAA additional driver), USAA waives 18–24 at Hertz, Avis and Budget, and official government or military travel is exempt. Expect a limited choice of car classes.",
+    tip12: "Additional drivers: in California a spouse, child, sibling, parent, grandparent or coworker is free by law; New York caps the fee at $5/day; Alamo, Avis, Budget, Enterprise and National waive a spouse by policy. Nevada charges $11–$19.99/day.",
+    lblPickupDate: "Pickup date",
+    lblReturnDate: "Return date",
+    daysCount: "{days} rental days",
+    dateWarn: "The return date must be at least 1 day after pickup (max 30 days).",
+    demandPricing: "Apply weekend & holiday demand pricing",
+    hintDemandPricing: "Fri–Sun and peak season cost more per day; uncheck to use your own flat rate",
+    demandNote: "Weekend & holiday demand adds about {pct}% — about {rate}/day instead of {base}/day.",
+    demandNone: "No weekend or holiday premium on these dates — {rate}/day.",
+    liveTitle: "Check live prices with these dates",
+    liveNote: "Opens the partner site with your airport code and dates. This page does not fetch live prices — it only estimates fees.",
+    liveOpen: "Live prices on {partner}",
+    liveNoPreset: "Pick a specific airport above to open a live price search.",
     resetBtn: "Reset to defaults",
     resultTitle: "Estimated true total",
     resultSub: "What the counter bill is likely to add on top of the advertised rate.",
@@ -657,9 +859,9 @@ const I18N = {
     extraPct: "+{pct}% vs base",
     breakdownTitle: "Estimated bill breakdown",
     bdBase: "Base rental",
-    bdConcession: "Airport concession recovery fee (10.5%)",
+    bdConcession: "Airport concession recovery fee",
     bdCfc: "Customer facility charge (CFC)",
-    bdSalesTax: "Sales tax (8.5%)",
+    bdSalesTax: "Sales tax",
     bdVlf: "Vehicle license fee",
     bdEnergy: "Energy recovery fee",
     bdYoung: "Young driver surcharge",
@@ -759,17 +961,17 @@ const I18N = {
     methodColItem: "Item",
     methodColRate: "Assumption used",
     mConcession: "Airport concession recovery fee",
-    mConcessionV: "10.5% of rental subtotal",
+    mConcessionV: "10–14.29% of the rental subtotal (region preset)",
     mCfc: "Customer facility charge (CFC)",
-    mCfcV: "$7.00/day (airport only)",
+    mCfcV: "$0–$9.00/day, some airports cap 5–7 days (region preset)",
     mSalesTax: "Sales tax",
-    mSalesTaxV: "8.5% of rental subtotal",
+    mSalesTaxV: "4.71–9.5% state + local (region preset)",
     mVlf: "Vehicle license fee",
     mVlfV: "$2.00/day",
     mEnergy: "Energy recovery fee",
     mEnergyV: "$1.00/day",
     mYoung: "Young driver surcharge (21–24)",
-    mYoungV: "$27.00/day (avg. $20–37)",
+    mYoungV: "$25–27/day; $0 with AAA/Hertz, USAA or official travel",
     mExtraDriver: "Additional driver",
     mExtraDriverV: "$14.00/day each (avg. $13–15)",
     mLdw: "Loss damage waiver (LDW)",
@@ -777,7 +979,7 @@ const I18N = {
     mSli: "Supplemental liability insurance (SLI)",
     mSliV: "$12.00/day (card CDW or no insurance)",
     mToll: "Toll pass",
-    mTollV: "$12.99/day unlimited pass",
+    mTollV: "$4.95 per toll day (max $34.65) or $11.99–$33.99/day unlimited",
     mTransfer: "Airport ↔ city transfer",
     mTransferV: "$35 round trip (est.)",
     mMemberDiscount: "Membership rate (Costco style)",
@@ -786,7 +988,7 @@ const I18N = {
     mDiscountRateV: "Base × 0.87",
     mTuro: "Turo (peer-to-peer)",
     mTuroV: "Base × 0.95 + 15% fee + $35 airport; protection 25% (no insurance) or 15% (card CDW); young driver $20/day",
-    mCapNote: "Some airports cap CFC or charge per contract; Turo fees and protection plans vary by state, host and plan.",
+    mCapNote: "Some airports cap the CFC or charge it per contract (SFO also adds an $18 Transportation & Facility Fee per contract); CFC caps apply to the whole rental. Turo fees and protection plans vary by state, host and plan.",
     mSources: "Sources",
     disclaimerTitle: "Disclaimer",
     disclaimer: "Estimates are based on average US market rates and are for comparison only. Actual charges vary by rental company, airport, state and city, car class, dates and membership, and may change without notice. This site does not provide legal, insurance or financial advice. Always check the final total on your booking confirmation before paying.",
@@ -804,8 +1006,6 @@ const I18N = {
     langAria: "언어 선택",
     inputTitle: "내 렌트 조건",
     inputSub: "미국 렌터카 견적 대부분은 카운터에 도착해야 이런 비용이 드러납니다.",
-    lblDays: "대여 일수",
-    hintDays: "1~30일",
     lblRate: "기본 일일 요금($/일)",
     hintRate: "세금·수수료 전 광고 요금",
     lblPickup: "픽업 유형",
@@ -835,6 +1035,59 @@ const I18N = {
     extraDrv1: "1명",
     extraDrv2: "2명",
     hintExtraDrivers: "1인당 약 $14/일",
+    lblPreset: "공항·지역",
+    hintPreset: "선택한 지역의 공항 양보회수비율과 판매세를 적용합니다",
+    presetAvg: "미국 평균",
+    presetLax: "LAX · 로스앤젤레스",
+    presetSfo: "SFO · 샌프란시스코",
+    presetLas: "LAS · 라스베이거스",
+    presetMco: "MCO · 올랜도",
+    presetJfk: "JFK · 뉴욕",
+    presetEwr: "EWR · 뉴어크",
+    presetMia: "MIA · 마이애미",
+    presetHnl: "HNL · 호놀룰루",
+    lblPickupDate: "픽업 날짜",
+    lblReturnDate: "반납 날짜",
+    daysCount: "{days}일 대여",
+    dateWarn: "반납일은 픽업일 다음 날 이후여야 합니다(최대 30일).",
+    demandPricing: "주말·성수기 요금 가중치 적용",
+    hintDemandPricing: "금~일요일과 성수기는 일일 요금이 더 비쌉니다. 끄면 직접 입력한 정액 요금을 씁니다.",
+    demandNote: "주말·성수기 수요로 약 {pct}% 더 붙습니다 — {base}/일 대신 약 {rate}/일.",
+    demandNone: "이 날짜에는 주말·성수기 할증이 없습니다 — {rate}/일.",
+    lblWaiver: "영 드라이버 할증 면제",
+    waiverNone: "해당 없음",
+    waiverAAA: "AAA + Hertz",
+    waiverUSAA: "USAA 회원",
+    waiverGov: "공무·군 출장",
+    hintWaiver: "Hertz는 AAA 회원 만 20~24세의 할증을 면제하고 AAA 추가 운전자 1인을 무료로 해 줍니다. USAA 회원은 Hertz·Avis·Budget에서 만 18~24세 할증이 면제됩니다. 예약에 할인 코드가 들어가야 합니다.",
+    lblTollDays: "유료도로를 지나는 날수",
+    hintTollDays: "실제로 통행료를 낸 날에만 부과됩니다",
+    tollUsage: "사용일만 후불",
+    tollUsageHint: "통행일당 $4.95, 최대 $34.65(Enterprise/Alamo/National)",
+    tollPassHint: "약 {rate}/일 무제한 패스(주별 요율)",
+    drvNoteCA: "캘리포니아: 배우자·자녀·형제·부모·조부모·직장 동료는 무료입니다.",
+    drvNoteNY: "뉴욕: 추가 운전자 요금은 법으로 1일 $5까지입니다.",
+    liveTitle: "이 날짜로 실시간 가격 확인",
+    liveNote: "공항 코드와 날짜를 그대로 넣어 제휴사 사이트를 엽니다. 이 페이지는 실시간 가격을 가져오지 않고 수수료만 추정합니다.",
+    liveOpen: "{partner} 실시간 가격",
+    liveNoPreset: "위에서 특정 공항을 고르면 실시간 가격 검색이 열립니다.",
+    shareSummary: "견적 요약 복사",
+    shareLink: "이 견적 링크 복사",
+    shareCopied: "복사되었습니다 — 단체 채팅에 붙여 넣으세요",
+    summaryTitle: "렌터카 진짜 총액 — 견적 요약",
+    summaryFooter: "추정치입니다. 결제 전 예약 화면에서 최종 금액을 확인하세요.",
+    bdAirportFlat: "공항 교통·시설 이용료",
+    bdRentalTax: "주 렌터카세",
+    mPreset: "지역 프리셋",
+    mPresetV: "LAX·SFO·LAS·MCO·JFK·EWR·MIA·HNL의 양보회수비·CFC·판매세·주 렌터카세를 적용",
+    mAirportFlat: "공항 정액 수수료",
+    mAirportFlatV: "SFO: CFC 계약당 $10 + 교통·시설 이용료 계약당 $18",
+    mRentalTax: "주 렌터카세",
+    mRentalTaxV: "NV 12%, NY 12%, FL $2/일, HI $7.50/일, NJ $5/일, CA 없음",
+    tip9: "통행료를 내는 날만 지불하세요. Enterprise·Alamo·National은 통행일당 $4.95(최대 $34.65), Avis·Budget은 $6.95(최대 $34.95), Hertz·Dollar·Thrifty는 주별로 하루 $11.99~$33.99입니다. 일일 무제한 패스는 통행일이 4일쯤 넘어야 유리합니다.",
+    tip10: "본인 E-ZPass나 SunPass는 대개 렌터카에서도 쓸 수 있습니다. 여행 기간만 렌터카 번호판을 계정에 등록하고 차량의 트랜스폰더 상자는 닫아 두세요. 반납 후 번호판을 삭제하면 됩니다.",
+    tip11: "만 25세 미만이면 할증을 피할 길이 있습니다. Hertz는 AAA 회원 만 20~24세 할증을 면제하고 AAA 추가 운전자 1인도 무료이며, USAA 회원은 Hertz·Avis·Budget에서 만 18~24세 할증이 면제됩니다. 공무·군 출장도 면제됩니다. 다만 차종 선택은 제한됩니다.",
+    tip12: "추가 운전자: 캘리포니아는 배우자·자녀·형제·부모·조부모·직장 동료가 법으로 무료, 뉴욕은 1일 $5 상한, Alamo·Avis·Budget·Enterprise·National은 배우자를 정책으로 무료 처리합니다. 네바다는 1일 $11~$19.99입니다.",
     resetBtn: "기본값으로 초기화",
     resultTitle: "진짜 총액 예상",
     resultSub: "광고된 요금 위에 카운터 청구서에 얼마나 더 붙는지 보여줍니다.",
@@ -846,9 +1099,9 @@ const I18N = {
     extraPct: "기본가 대비 +{pct}%",
     breakdownTitle: "청구서 예상 내역",
     bdBase: "기본 대여료",
-    bdConcession: "공항 양보회수비(10.5%)",
+    bdConcession: "공항 양보회수비",
     bdCfc: "고객시설이용료(CFC)",
-    bdSalesTax: "판매세(8.5%)",
+    bdSalesTax: "판매세",
     bdVlf: "차량 등록비(VLF)",
     bdEnergy: "에너지 회수 수수료",
     bdYoung: "영 드라이버 할증",
@@ -948,17 +1201,17 @@ const I18N = {
     methodColItem: "항목",
     methodColRate: "적용 가정",
     mConcession: "공항 양보회수비",
-    mConcessionV: "대여료 소계의 10.5%",
+    mConcessionV: "대여료 소계의 10~14.29%(지역 프리셋)",
     mCfc: "고객시설이용료(CFC)",
-    mCfcV: "$7.00/일(공항만)",
+    mCfcV: "$0~$9.00/일, 일부 공항 5~7일 상한(지역 프리셋)",
     mSalesTax: "판매세",
-    mSalesTaxV: "대여료 소계의 8.5%",
+    mSalesTaxV: "주·지역 판매세 4.71~9.5%(지역 프리셋)",
     mVlf: "차량 등록비(VLF)",
     mVlfV: "$2.00/일",
     mEnergy: "에너지 회수 수수료",
     mEnergyV: "$1.00/일",
     mYoung: "영 드라이버 할증(21~24세)",
-    mYoungV: "$27.00/일(평균 $20~37)",
+    mYoungV: "$25~27/일, AAA+Hertz·USAA·공무 출장은 $0",
     mExtraDriver: "추가 운전자",
     mExtraDriverV: "1인당 $14.00/일(평균 $13~15)",
     mLdw: "차량 손상 면책(LDW)",
@@ -966,7 +1219,7 @@ const I18N = {
     mSli: "추가 책임보험(SLI)",
     mSliV: "$12.00/일(카드 CDW 또는 무보험)",
     mToll: "통행료 패스",
-    mTollV: "$12.99/일 무제한 패스",
+    mTollV: "통행일당 $4.95(최대 $34.65) 또는 일일 무제한 $11.99~$33.99",
     mTransfer: "공항↔시내 이동비",
     mTransferV: "왕복 $35(추정)",
     mMemberDiscount: "멤버십 요금(Costco형)",
@@ -975,7 +1228,7 @@ const I18N = {
     mDiscountRateV: "기본료 × 0.87",
     mTuro: "Turo(피어투피어)",
     mTuroV: "기본료 × 0.95 + 이용료 15% + 공항비 $35; 보호 플랜은 무보험 25%, 카드 CDW 15%; 영 드라이버 $20/일",
-    mCapNote: "일부 공항은 CFC에 상한이 있거나 계약당 정액으로 받습니다. Turo 수수료·보호 플랜은 주·호스트·플랜에 따라 다릅니다.",
+    mCapNote: "일부 공항은 CFC에 상한을 두거나 계약당 정액으로 받고, CFC 상한은 계약 전체 기준입니다(SFO는 교통·시설 이용료 $18을 계약당 별도 부과). Turo 수수료·보호 플랜은 주·호스트·플랜에 따라 다릅니다.",
     mSources: "참고 자료",
     disclaimerTitle: "면책 조항",
     disclaimer: "이 계산 결과는 미국 시장 평균 요율에 기반한 추정치이며 비교 목적으로만 제공됩니다. 실제 요금은 렌터카 업체, 공항, 주(州)·도시, 차량 등급, 예약 시점, 멤버십에 따라 달라질 수 있고 예고 없이 바뀔 수 있습니다. 이 사이트는 법률·보험·재무 자문을 제공하지 않습니다. 결제 전에 예약 확인서의 최종 금액을 반드시 확인하세요.",
@@ -993,8 +1246,6 @@ const I18N = {
     langAria: "选择语言",
     inputTitle: "您的租车信息",
     inputSub: "美国租车报价大多要到柜台才会显示这些额外费用。",
-    lblDays: "租车天数",
-    hintDays: "1–30 天",
     lblRate: "基础日租金（美元/天）",
     hintRate: "未含税费的广告价",
     lblPickup: "取车地点",
@@ -1024,6 +1275,59 @@ const I18N = {
     extraDrv1: "1 人",
     extraDrv2: "2 人",
     hintExtraDrivers: "每人约 $14/天",
+    lblPreset: "机场／地区",
+    hintPreset: "按所选地区应用机场特许经营费率与销售税",
+    presetAvg: "美国平均",
+    presetLax: "LAX · 洛杉矶",
+    presetSfo: "SFO · 旧金山",
+    presetLas: "LAS · 拉斯维加斯",
+    presetMco: "MCO · 奥兰多",
+    presetJfk: "JFK · 纽约",
+    presetEwr: "EWR · 纽瓦克",
+    presetMia: "MIA · 迈阿密",
+    presetHnl: "HNL · 檀香山",
+    lblPickupDate: "取车日期",
+    lblReturnDate: "还车日期",
+    daysCount: "共 {days} 天",
+    dateWarn: "还车日期必须至少比取车日期晚 1 天（最长 30 天）。",
+    demandPricing: "应用周末与旺季需求价格",
+    hintDemandPricing: "周五至周日和旺季的日租更高；取消勾选即可使用自定固定价",
+    demandNote: "周末与节假日需求加价约 {pct}% —— 每天约 {rate}，而非 {base}。",
+    demandNone: "这些日期没有周末或节假日加价 —— 每天 {rate}。",
+    lblWaiver: "年轻驾驶者附加费豁免",
+    waiverNone: "不适用",
+    waiverAAA: "AAA + Hertz",
+    waiverUSAA: "USAA 会员",
+    waiverGov: "公务／军人出行",
+    hintWaiver: "Hertz 为 20–24 岁 AAA 会员免除该费用，并免费提供 1 名 AAA 额外驾驶者；USAA 会员在 Hertz、Avis、Budget 可免 18–24 岁费用。预订中必须包含相应折扣代码。",
+    lblTollDays: "会走收费公路的天数",
+    hintTollDays: "仅在实际产生通行费的日子收费",
+    tollUsage: "按通行日计费",
+    tollUsageHint: "每通行日 $4.95，上限 $34.65（Enterprise/Alamo/National）",
+    tollPassHint: "每日约 {rate} 不限次（按州费率）",
+    drvNoteCA: "加利福尼亚：配偶、子女、兄弟姐妹、父母、祖父母或同事免费。",
+    drvNoteNY: "纽约：法律规定额外驾驶者费用每日不超过 $5。",
+    liveTitle: "按这些日期查看实时价格",
+    liveNote: "用你的机场代码和日期打开合作网站。本页不获取实时价格，只估算费用。",
+    liveOpen: "{partner} 实时价格",
+    liveNoPreset: "在上方选择具体机场即可打开实时价格搜索。",
+    shareSummary: "复制报价摘要",
+    shareLink: "复制此报价链接",
+    shareCopied: "已复制 —— 粘贴到群聊即可",
+    summaryTitle: "租车真实总价 —— 报价摘要",
+    summaryFooter: "仅为估算。付款前请在预订页面确认最终金额。",
+    bdAirportFlat: "机场交通与设施费",
+    bdRentalTax: "州租车税",
+    mPreset: "地区预设",
+    mPresetV: "按 LAX、SFO、LAS、MCO、JFK、EWR、MIA、HNL 设置特许费、CFC、销售税与州租车税",
+    mAirportFlat: "机场定额费用",
+    mAirportFlatV: "SFO：CFC 每份合同 $10 + 交通与设施费每份合同 $18",
+    mRentalTax: "州租车税",
+    mRentalTaxV: "NV 12%、NY 12%、FL $2/天、HI $7.50/天、NJ $5/天；加州无",
+    tip9: "只为实际通行的那几天付费。Enterprise、Alamo、National 每通行日 $4.95（上限 $34.65）；Avis、Budget $6.95（上限 $34.95）；Hertz、Dollar、Thrifty 按州为每天 $11.99–$33.99。通行日达到四天左右，每日不限次套餐才更划算。",
+    tip10: "自己的 E-ZPass 或 SunPass 通常可用于租车：把租车车牌在行程期间加入账户，并保持车内应答器盒关闭，还车后再移除车牌。",
+    tip11: "未满 25 岁可以合法减免：Hertz 为 20–24 岁 AAA 会员免除该费用（并免费 1 名 AAA 额外驾驶者），USAA 会员在 Hertz、Avis、Budget 可免 18–24 岁费用，公务或军人出行同样免除。但可选车型会受限。",
+    tip12: "额外驾驶者：加州配偶、子女、兄弟姐妹、父母、祖父母或同事依法免费；纽约每日上限 $5；Alamo、Avis、Budget、Enterprise、National 按政策免除配偶费用。内华达每天 $11–$19.99。",
     resetBtn: "恢复默认值",
     resultTitle: "真实总价预估",
     resultSub: "看看柜台账单会在广告价之上多收多少。",
@@ -1035,9 +1339,9 @@ const I18N = {
     extraPct: "比基础价 +{pct}%",
     breakdownTitle: "账单预估明细",
     bdBase: "基础租金",
-    bdConcession: "机场特许经营回收费（10.5%）",
+    bdConcession: "机场特许经营回收费",
     bdCfc: "客户设施费（CFC）",
-    bdSalesTax: "销售税（8.5%）",
+    bdSalesTax: "销售税",
     bdVlf: "车辆牌照费",
     bdEnergy: "能源回收费",
     bdYoung: "年轻驾驶者附加费",
@@ -1137,17 +1441,17 @@ const I18N = {
     methodColItem: "项目",
     methodColRate: "采用假设",
     mConcession: "机场特许经营回收费",
-    mConcessionV: "租金小计的 10.5%",
+    mConcessionV: "租金小计的 10–14.29%（按地区预设）",
     mCfc: "客户设施费（CFC）",
-    mCfcV: "每天 $7.00（仅机场）",
+    mCfcV: "$0–$9.00/天，部分机场以 5–7 天为上限（按地区预设）",
     mSalesTax: "销售税",
-    mSalesTaxV: "租金小计的 8.5%",
+    mSalesTaxV: "州与地方销售税 4.71–9.5%（按地区预设）",
     mVlf: "车辆牌照费",
     mVlfV: "每天 $2.00",
     mEnergy: "能源回收费",
     mEnergyV: "每天 $1.00",
     mYoung: "年轻驾驶者附加费（21–24 岁）",
-    mYoungV: "每天 $27.00（平均 $20–37）",
+    mYoungV: "$25–27/天；AAA+Hertz、USAA、公务出行 $0",
     mExtraDriver: "额外驾驶者",
     mExtraDriverV: "每人每天 $14.00（平均 $13–15）",
     mLdw: "车辆损失豁免（LDW）",
@@ -1155,7 +1459,7 @@ const I18N = {
     mSli: "补充责任险（SLI）",
     mSliV: "每天 $12.00（信用卡 CDW 或无保险）",
     mToll: "通行费套餐",
-    mTollV: "每天 $12.99 不限次",
+    mTollV: "每通行日 $4.95（上限 $34.65）或每日不限次 $11.99–$33.99",
     mTransfer: "机场↔市区交通",
     mTransferV: "往返 $35（估算）",
     mMemberDiscount: "会员价（Costco 式）",
@@ -1164,7 +1468,7 @@ const I18N = {
     mDiscountRateV: "基础租金 × 0.87",
     mTuro: "Turo（个人车主）",
     mTuroV: "基础租金 × 0.95 + 15% 服务费 + $35 机场费；保障计划：无保险 25%、信用卡 CDW 15%；年轻驾驶者每天 $20",
-    mCapNote: "部分机场对 CFC 设有上限或按单收取；Turo 的费用和保障计划因州、车主和计划而异。",
+    mCapNote: "部分机场对 CFC 设有上限或按合同收取（SFO 另收每份合同 $18 交通与设施费）；CFC 上限按整份合同计算。Turo 的费用和保障计划因州、车主和计划而异。",
     mSources: "资料来源",
     disclaimerTitle: "免责声明",
     disclaimer: "本估算基于美国市场平均费率，仅供比较参考。实际费用因租车公司、机场、州和城市、车型、日期和会员资格而异，且可能随时变更。本站不提供法律、保险或财务建议。付款前请务必核对预订确认书上的最终总价。",
@@ -1182,8 +1486,6 @@ const I18N = {
     langAria: "Chọn ngôn ngữ",
     inputTitle: "Thông tin thuê xe của bạn",
     inputSub: "Hầu hết báo giá thuê xe tại Mỹ đều giấu các khoản này đến khi bạn ra quầy.",
-    lblDays: "Số ngày thuê",
-    hintDays: "1–30 ngày",
     lblRate: "Giá cơ bản mỗi ngày (USD/ngày)",
     hintRate: "Giá quảng cáo trước thuế và phí",
     lblPickup: "Nơi nhận xe",
@@ -1213,6 +1515,59 @@ const I18N = {
     extraDrv1: "1 người",
     extraDrv2: "2 người",
     hintExtraDrivers: "Khoảng $14/ngày mỗi người",
+    lblPreset: "Sân bay / khu vực",
+    hintPreset: "Áp dụng mức phí nhượng quyền sân bay và thuế bán hàng của khu vực đã chọn",
+    presetAvg: "Trung bình Mỹ",
+    presetLax: "LAX · Los Angeles",
+    presetSfo: "SFO · San Francisco",
+    presetLas: "LAS · Las Vegas",
+    presetMco: "MCO · Orlando",
+    presetJfk: "JFK · New York",
+    presetEwr: "EWR · Newark",
+    presetMia: "MIA · Miami",
+    presetHnl: "HNL · Honolulu",
+    lblPickupDate: "Ngày nhận xe",
+    lblReturnDate: "Ngày trả xe",
+    daysCount: "{days} ngày thuê",
+    dateWarn: "Ngày trả phải sau ngày nhận ít nhất 1 ngày (tối đa 30 ngày).",
+    demandPricing: "Áp dụng giá theo cuối tuần và mùa cao điểm",
+    hintDemandPricing: "Thứ Sáu đến Chủ nhật và mùa cao điểm đắt hơn mỗi ngày; bỏ chọn để dùng giá cố định của bạn",
+    demandNote: "Nhu cầu cuối tuần và ngày lễ cộng khoảng {pct}% — khoảng {rate}/ngày thay vì {base}/ngày.",
+    demandNone: "Những ngày này không có phụ phí cuối tuần hay ngày lễ — {rate}/ngày.",
+    lblWaiver: "Miễn phụ phí người lái trẻ",
+    waiverNone: "Không áp dụng",
+    waiverAAA: "AAA + Hertz",
+    waiverUSAA: "Thành viên USAA",
+    waiverGov: "Công tác nhà nước",
+    hintWaiver: "Hertz miễn phụ phí cho thành viên AAA 20–24 tuổi và miễn phí 1 người lái thêm là thành viên AAA; thành viên USAA được miễn 18–24 tuổi tại Hertz, Avis, Budget. Mã giảm giá phải có trong đặt chỗ.",
+    lblTollDays: "Số ngày bạn đi đường có phí",
+    hintTollDays: "Chỉ tính cho những ngày thực sự đi qua trạm thu phí",
+    tollUsage: "Trả theo ngày đi đường có phí",
+    tollUsageHint: "$4,95/ngày có phí, tối đa $34,65 (Enterprise/Alamo/National)",
+    tollPassHint: "Khoảng {rate}/ngày không giới hạn (theo bang)",
+    drvNoteCA: "California: vợ/chồng, con, anh chị em, cha mẹ, ông bà hoặc đồng nghiệp được miễn phí.",
+    drvNoteNY: "New York: phí người lái thêm bị luật giới hạn tối đa $5/ngày.",
+    liveTitle: "Xem giá trực tiếp với những ngày này",
+    liveNote: "Mở trang đối tác với mã sân bay và ngày của bạn. Trang này không lấy giá trực tiếp — chỉ ước tính phí.",
+    liveOpen: "Giá trực tiếp trên {partner}",
+    liveNoPreset: "Chọn một sân bay cụ thể ở trên để mở tìm kiếm giá trực tiếp.",
+    shareSummary: "Sao chép bản tóm tắt báo giá",
+    shareLink: "Sao chép liên kết báo giá này",
+    shareCopied: "Đã sao chép — dán vào nhóm chat của bạn",
+    summaryTitle: "Tổng Chi Phí Thuê Xe Thật — tóm tắt báo giá",
+    summaryFooter: "Chỉ là ước tính. Hãy xác nhận tổng cuối cùng trên trang đặt chỗ trước khi thanh toán.",
+    bdAirportFlat: "Phí giao thông & cơ sở sân bay",
+    bdRentalTax: "Thuế thuê xe của bang",
+    mPreset: "Khu vực đặt trước",
+    mPresetV: "Đặt phí nhượng quyền, CFC, thuế bán hàng và thuế thuê xe cho LAX, SFO, LAS, MCO, JFK, EWR, MIA, HNL",
+    mAirportFlat: "Phí cố định sân bay",
+    mAirportFlatV: "SFO: CFC $10/hợp đồng + phí giao thông & cơ sở $18/hợp đồng",
+    mRentalTax: "Thuế thuê xe của bang",
+    mRentalTaxV: "NV 12%, NY 12%, FL $2/ngày, HI $7,50/ngày, NJ $5/ngày; CA không có",
+    tip9: "Chỉ trả cho những ngày thực sự qua trạm thu phí. Enterprise, Alamo, National tính $4,95/ngày có phí (tối đa $34,65); Avis, Budget $6,95 (tối đa $34,95); Hertz, Dollar, Thrifty từ $11,99 đến $33,99/ngày tùy bang. Gói không giới hạn theo ngày chỉ lợi từ khoảng bốn ngày có phí.",
+    tip10: "E-ZPass hoặc SunPass của bạn thường dùng được trên xe thuê: thêm biển số xe thuê vào tài khoản trong thời gian đi và giữ hộp transponder trên xe đóng lại, sau đó xóa biển số.",
+    tip11: "Dưới 25 tuổi vẫn có cách miễn hợp pháp: Hertz miễn cho thành viên AAA 20–24 tuổi (kèm 1 người lái thêm AAA miễn phí), USAA miễn 18–24 tuổi tại Hertz, Avis, Budget, và công tác nhà nước/quân đội cũng được miễn. Đổi lại, lựa chọn hạng xe bị hạn chế.",
+    tip12: "Người lái thêm: tại California vợ/chồng, con, anh chị em, cha mẹ, ông bà hoặc đồng nghiệp được miễn phí theo luật; New York giới hạn $5/ngày; Alamo, Avis, Budget, Enterprise, National miễn phí cho vợ/chồng theo chính sách. Nevada tính $11–$19,99/ngày.",
     resetBtn: "Đặt lại mặc định",
     resultTitle: "Tổng chi phí thực tế ước tính",
     resultSub: "Xem hóa đơn ở quầy sẽ cộng thêm bao nhiêu so với giá quảng cáo.",
@@ -1224,9 +1579,9 @@ const I18N = {
     extraPct: "+{pct}% so với giá gốc",
     breakdownTitle: "Chi tiết hóa đơn ước tính",
     bdBase: "Tiền thuê cơ bản",
-    bdConcession: "Phí thu hồi nhượng quyền sân bay (10,5%)",
+    bdConcession: "Phí thu hồi nhượng quyền sân bay",
     bdCfc: "Phí cơ sở phục vụ khách hàng (CFC)",
-    bdSalesTax: "Thuế bán hàng (8,5%)",
+    bdSalesTax: "Thuế bán hàng",
     bdVlf: "Phí giấy phép xe (VLF)",
     bdEnergy: "Phí thu hồi năng lượng",
     bdYoung: "Phụ phí người lái trẻ",
@@ -1326,17 +1681,17 @@ const I18N = {
     methodColItem: "Mục",
     methodColRate: "Giả định áp dụng",
     mConcession: "Phí thu hồi nhượng quyền sân bay",
-    mConcessionV: "10,5% tiền thuê trước thuế",
+    mConcessionV: "10–14,29% tiền thuê trước thuế (theo khu vực)",
     mCfc: "Phí cơ sở phục vụ khách hàng (CFC)",
-    mCfcV: "$7,00/ngày (chỉ sân bay)",
+    mCfcV: "$0–$9,00/ngày, một số sân bay giới hạn 5–7 ngày (theo khu vực)",
     mSalesTax: "Thuế bán hàng",
-    mSalesTaxV: "8,5% tiền thuê trước thuế",
+    mSalesTaxV: "Thuế bang + địa phương 4,71–9,5% (theo khu vực)",
     mVlf: "Phí giấy phép xe (VLF)",
     mVlfV: "$2,00/ngày",
     mEnergy: "Phí thu hồi năng lượng",
     mEnergyV: "$1,00/ngày",
     mYoung: "Phụ phí người lái trẻ (21–24 tuổi)",
-    mYoungV: "$27,00/ngày (trung bình $20–37)",
+    mYoungV: "$25–27/ngày; $0 với AAA+Hertz, USAA hoặc công tác nhà nước",
     mExtraDriver: "Người lái thêm",
     mExtraDriverV: "$14,00/ngày mỗi người (trung bình $13–15)",
     mLdw: "Miễn trừ hư hỏng xe (LDW)",
@@ -1344,7 +1699,7 @@ const I18N = {
     mSli: "Bảo hiểm trách nhiệm bổ sung (SLI)",
     mSliV: "$12,00/ngày (CDW thẻ hoặc không bảo hiểm)",
     mToll: "Gói phí đường bộ",
-    mTollV: "$12,99/ngày không giới hạn",
+    mTollV: "$4,95/ngày có phí (tối đa $34,65) hoặc $11,99–$33,99/ngày không giới hạn",
     mTransfer: "Đi lại sân bay ↔ trung tâm",
     mTransferV: "Khứ hồi $35 (ước tính)",
     mMemberDiscount: "Giá thành viên (kiểu Costco)",
@@ -1353,7 +1708,7 @@ const I18N = {
     mDiscountRateV: "Giá cơ bản × 0,87",
     mTuro: "Turo (cá nhân)",
     mTuroV: "Giá cơ bản × 0,95 + phí 15% + $35 sân bay; gói bảo vệ 25% (không bảo hiểm) hoặc 15% (CDW thẻ); lái xe trẻ $20/ngày",
-    mCapNote: "Một số sân bay giới hạn CFC hoặc thu theo hợp đồng; phí và gói bảo vệ Turo khác nhau theo bang, chủ xe và gói.",
+    mCapNote: "Một số sân bay giới hạn CFC hoặc thu theo hợp đồng (SFO thu thêm phí giao thông & cơ sở $18 mỗi hợp đồng); giới hạn CFC tính cho cả hợp đồng. Phí và gói bảo vệ Turo khác nhau theo bang, chủ xe và gói.",
     mSources: "Nguồn tham khảo",
     disclaimerTitle: "Tuyên bố miễn trừ trách nhiệm",
     disclaimer: "Ước tính dựa trên mức giá trung bình thị trường Mỹ và chỉ để so sánh. Chi phí thực tế khác nhau theo hãng thuê xe, sân bay, bang và thành phố, hạng xe, ngày thuê và thành viên, và có thể thay đổi mà không báo trước. Trang này không cung cấp tư vấn pháp lý, bảo hiểm hay tài chính. Hãy luôn kiểm tra tổng cuối cùng trên xác nhận đặt chỗ trước khi thanh toán.",
@@ -1371,8 +1726,6 @@ const I18N = {
     langAria: "言語を選択",
     inputTitle: "レンタル条件の入力",
     inputSub: "米国のレンタカー見積もりは、こうした追加費用をカウンターで初めて見せることがほとんどです。",
-    lblDays: "レンタル日数",
-    hintDays: "1〜30日",
     lblRate: "基本日額（$／日）",
     hintRate: "税金・手数料前の表示料金",
     lblPickup: "受け取り場所",
@@ -1402,6 +1755,59 @@ const I18N = {
     extraDrv1: "1人",
     extraDrv2: "2人",
     hintExtraDrivers: "1人 約$14/日",
+    lblPreset: "空港・地域",
+    hintPreset: "選んだ地域の空港還元率と売上税を計算に反映します",
+    presetAvg: "米国平均",
+    presetLax: "LAX・ロサンゼルス",
+    presetSfo: "SFO・サンフランシスコ",
+    presetLas: "LAS・ラスベガス",
+    presetMco: "MCO・オーランド",
+    presetJfk: "JFK・ニューヨーク",
+    presetEwr: "EWR・ニューアーク",
+    presetMia: "MIA・マイアミ",
+    presetHnl: "HNL・ホノルル",
+    lblPickupDate: "貸出日",
+    lblReturnDate: "返却日",
+    daysCount: "{days}日間のレンタル",
+    dateWarn: "返却日は貸出日の翌日以降にしてください（最長30日）。",
+    demandPricing: "週末・繁忙期の需要価格を反映",
+    hintDemandPricing: "金〜日曜と繁忙期は1日料金が上がります。外すと入力した定額を使います",
+    demandNote: "週末・祝日の需要で約{pct}%上乗せ — {base}/日ではなく約{rate}/日。",
+    demandNone: "この日程には週末・祝日の上乗せはありません — {rate}/日。",
+    lblWaiver: "ヤングドライバー割増の免除",
+    waiverNone: "該当なし",
+    waiverAAA: "AAA + Hertz",
+    waiverUSAA: "USAA 会員",
+    waiverGov: "公務・軍務出張",
+    hintWaiver: "Hertz は AAA 会員の20〜24歳の割増を免除し、AAA の追加ドライバー1名も無料にします。USAA 会員は Hertz・Avis・Budget で18〜24歳の割増が免除されます。予約に割引コードの入力が必要です。",
+    lblTollDays: "有料道路を走る日数",
+    hintTollDays: "実際に通行料が発生した日だけ請求されます",
+    tollUsage: "利用日ごとに支払い",
+    tollUsageHint: "通行日1日 $4.95、上限 $34.65（Enterprise/Alamo/National）",
+    tollPassHint: "1日 約{rate} 乗り放題（州別料率）",
+    drvNoteCA: "カリフォルニア：配偶者・子・兄弟姉妹・親・祖父母・同僚は無料です。",
+    drvNoteNY: "ニューヨーク：追加ドライバー料金は法律で1日 $5 が上限です。",
+    liveTitle: "この日程で実際の価格を確認",
+    liveNote: "空港コードと日程をそのまま入れて提携サイトを開きます。このページは実際の価格を取得せず、手数料の推定のみを行います。",
+    liveOpen: "{partner} の実際の価格",
+    liveNoPreset: "上で特定の空港を選ぶと実際の価格検索が開きます。",
+    shareSummary: "見積もり概要をコピー",
+    shareLink: "この見積もりのリンクをコピー",
+    shareCopied: "コピーしました — グループチャットに貼り付けてください",
+    summaryTitle: "レンタカー真の総額 — 見積もり概要",
+    summaryFooter: "推定値です。支払い前に予約画面で最終金額を確認してください。",
+    bdAirportFlat: "空港交通・施設利用料",
+    bdRentalTax: "州のレンタカー税",
+    mPreset: "地域プリセット",
+    mPresetV: "LAX・SFO・LAS・MCO・JFK・EWR・MIA・HNL の還元手数料・CFC・売上税・州レンタカー税を反映",
+    mAirportFlat: "空港定額料金",
+    mAirportFlatV: "SFO：CFC 1契約 $10 ＋ 交通・施設利用料 1契約 $18",
+    mRentalTax: "州のレンタカー税",
+    mRentalTaxV: "NV 12%、NY 12%、FL $2/日、HI $7.50/日、NJ $5/日、CA なし",
+    tip9: "通行料は実際に走った日だけ払いましょう。Enterprise・Alamo・National は通行日1日 $4.95（上限 $34.65）、Avis・Budget は $6.95（上限 $34.95）、Hertz・Dollar・Thrifty は州により1日 $11.99〜$33.99。1日乗り放題パスが得になるのは通行日が4日ほどを超えてからです。",
+    tip10: "自分の E-ZPass や SunPass はレンタカーでも使えることが多いです。旅行期間だけレンタカーのナンバーを口座に登録し、車内のトランスポンダー箱は閉じたままに。返車後にナンバーを削除します。",
+    tip11: "25歳未満でも免除の道はあります。Hertz は AAA 会員の20〜24歳の割増を免除し（AAA の追加ドライバー1名も無料）、USAA 会員は Hertz・Avis・Budget で18〜24歳が免除、公務・軍務出張も対象です。ただし車種は限定されます。",
+    tip12: "追加ドライバー：カリフォルニアでは配偶者・子・兄弟姉妹・親・祖父母・同僚が法律上無料、ニューヨークは1日 $5 が上限、Alamo・Avis・Budget・Enterprise・National は配偶者を方針で無料にします。ネバダは1日 $11〜$19.99。",
     resetBtn: "初期値に戻す",
     resultTitle: "本当の総額（予想）",
     resultSub: "広告の料金にカウンターの請求書でいくら上乗せされるかを表示します。",
@@ -1413,9 +1819,9 @@ const I18N = {
     extraPct: "基本料金比 +{pct}%",
     breakdownTitle: "請求書の予想内訳",
     bdBase: "基本レンタル料",
-    bdConcession: "空港還元手数料（10.5%）",
+    bdConcession: "空港還元手数料",
     bdCfc: "カスタマー施設利用料（CFC）",
-    bdSalesTax: "売上税（8.5%）",
+    bdSalesTax: "売上税",
     bdVlf: "車両登録費（VLF）",
     bdEnergy: "エネルギー回収手数料",
     bdYoung: "ヤングドライバー割増",
@@ -1515,17 +1921,17 @@ const I18N = {
     methodColItem: "項目",
     methodColRate: "採用した前提",
     mConcession: "空港還元手数料",
-    mConcessionV: "レンタル小計の10.5%",
+    mConcessionV: "レンタル小計の10〜14.29%（地域プリセット）",
     mCfc: "カスタマー施設利用料（CFC）",
-    mCfcV: "1日 $7.00（空港のみ）",
+    mCfcV: "1日 $0〜$9.00、一部空港は5〜7日上限（地域プリセット）",
     mSalesTax: "売上税",
-    mSalesTaxV: "レンタル小計の8.5%",
+    mSalesTaxV: "州・地方の売上税4.71〜9.5%（地域プリセット）",
     mVlf: "車両登録費（VLF）",
     mVlfV: "1日 $2.00",
     mEnergy: "エネルギー回収手数料",
     mEnergyV: "1日 $1.00",
     mYoung: "ヤングドライバー割増（21〜24歳）",
-    mYoungV: "1日 $27.00（平均 $20〜37）",
+    mYoungV: "1日 $25〜27、AAA+Hertz・USAA・公務出張は $0",
     mExtraDriver: "追加ドライバー",
     mExtraDriverV: "1人 1日 $14.00（平均 $13〜15）",
     mLdw: "車両損害免責（LDW）",
@@ -1533,7 +1939,7 @@ const I18N = {
     mSli: "補償責任保険（SLI）",
     mSliV: "1日 $12.00（カードCDWまたは無保険）",
     mToll: "有料道路パス",
-    mTollV: "1日 $12.99 乗り放題",
+    mTollV: "通行日1日 $4.95（上限 $34.65）または1日 $11.99〜$33.99 乗り放題",
     mTransfer: "空港↔市内の移動",
     mTransferV: "往復 $35（推定）",
     mMemberDiscount: "会員価格（Costco型）",
@@ -1542,7 +1948,7 @@ const I18N = {
     mDiscountRateV: "基本料金 × 0.87",
     mTuro: "Turo（個人間）",
     mTuroV: "基本料金 × 0.95 ＋ 手数料15% ＋ 空港$35、補償プランは無保険25%・カードCDW15%、ヤングドライバー $20/日",
-    mCapNote: "一部の空港ではCFCに上限があるか契約ごとの定額です。Turoの手数料・補償プランは州・ホスト・プランにより異なります。",
+    mCapNote: "一部の空港はCFCに上限を設けるか契約ごとの定額で、上限は契約全体に対するものです（SFOは交通・施設利用料 $18 を契約ごとに別途請求）。Turoの手数料・補償プランは州・ホスト・プランにより異なります。",
     mSources: "参考資料",
     disclaimerTitle: "免責事項",
     disclaimer: "この推定は米国市場の平均料率に基づく比較用の数値です。実際の料金はレンタカー会社、空港、州・都市、車種、日付、会員資格により異なり、予告なく変わることがあります。当サイトは法律・保険・財務の助言を提供しません。支払い前に予約確認書の最終金額を必ず確認してください。",
@@ -1553,17 +1959,39 @@ const I18N = {
 /* =========================================================================
    계산 모델 — 미국 시장 평균 요율 (2026-12 기준, 공개 자료 반올림)
    ========================================================================= */
+/* =========================================================================
+   지역 프리셋 — 공항·주별 공개 요율 (2026-12 확인, 반올림)
+   conc: 공항 양보회수비율 / cfcPerDay + cfcCapDays + cfcFlat: 고객시설이용료
+   airportFlat: 공항 정액 수수료(SFO 교통·시설이용료)
+   salesTax: 판매세 / rentalTaxPct + rentalTaxPerDay: 주 렌터카세
+   tollPass: 해당 주 PlatePass 무제한 일일 요율 / iata·turoCity: 실시간 가격 딥링크용
+   ========================================================================= */
+const PRESETS = Object.freeze([
+  { id: "avg", labelKey: "presetAvg", conc: 0.1100, cfcPerDay: 6.25, cfcCapDays: 0, cfcFlat: 0, airportFlat: 0, salesTax: 0.0850, rentalTaxPct: 0, rentalTaxPerDay: 0, tollPass: 15.99, iata: "", turoCity: "" },
+  { id: "lax", labelKey: "presetLax", conc: 0.1111, cfcPerDay: 9.00, cfcCapDays: 5, cfcFlat: 0, airportFlat: 0, salesTax: 0.0950, rentalTaxPct: 0, rentalTaxPerDay: 0, tollPass: 15.99, iata: "LAX", turoCity: "Los Angeles, CA" },
+  { id: "sfo", labelKey: "presetSfo", conc: 0.1111, cfcPerDay: 0, cfcCapDays: 0, cfcFlat: 10.00, airportFlat: 18.00, salesTax: 0.0875, rentalTaxPct: 0, rentalTaxPerDay: 0, tollPass: 15.99, iata: "SFO", turoCity: "San Francisco, CA" },
+  { id: "las", labelKey: "presetLas", conc: 0.1000, cfcPerDay: 5.50, cfcCapDays: 0, cfcFlat: 0, airportFlat: 0, salesTax: 0.08375, rentalTaxPct: 0.12, rentalTaxPerDay: 0, tollPass: 11.99, iata: "LAS", turoCity: "Las Vegas, NV" },
+  { id: "mco", labelKey: "presetMco", conc: 0.1100, cfcPerDay: 9.00, cfcCapDays: 7, cfcFlat: 0, airportFlat: 0, salesTax: 0.0650, rentalTaxPct: 0, rentalTaxPerDay: 2.00, tollPass: 14.99, iata: "MCO", turoCity: "Orlando, FL" },
+  { id: "jfk", labelKey: "presetJfk", conc: 0.1429, cfcPerDay: 0, cfcCapDays: 0, cfcFlat: 0, airportFlat: 0, salesTax: 0.08875, rentalTaxPct: 0.12, rentalTaxPerDay: 0, tollPass: 33.99, iata: "JFK", turoCity: "New York, NY" },
+  { id: "ewr", labelKey: "presetEwr", conc: 0.1429, cfcPerDay: 8.04, cfcCapDays: 0, cfcFlat: 0, airportFlat: 0, salesTax: 0.06625, rentalTaxPct: 0, rentalTaxPerDay: 5.00, tollPass: 32.99, iata: "EWR", turoCity: "Newark, NJ" },
+  { id: "mia", labelKey: "presetMia", conc: 0.1000, cfcPerDay: 5.35, cfcCapDays: 0, cfcFlat: 0, airportFlat: 0, salesTax: 0.0700, rentalTaxPct: 0, rentalTaxPerDay: 2.00, tollPass: 14.99, iata: "MIA", turoCity: "Miami, FL" },
+  { id: "hnl", labelKey: "presetHnl", conc: 0.1111, cfcPerDay: 4.50, cfcCapDays: 0, cfcFlat: 0, airportFlat: 0, salesTax: 0.04712, rentalTaxPct: 0, rentalTaxPerDay: 7.50, tollPass: 0, iata: "HNL", turoCity: "Honolulu, HI" }
+]);
+function getPreset(id) {
+  for (let i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
+  return PRESETS[0];
+}
+
 const ASSUMPTIONS = Object.freeze({
-  airportConcessionRate: 0.105,
-  cfcPerDay: 7.00,
-  salesTaxRate: 0.085,
   vlfPerDay: 2.00,
   energyPerDay: 1.00,
   youngDriverPerDay: 27.00,
   extraDriverPerDay: 14.00,
   ldwPerDay: 20.00,
   sliPerDay: 12.00,
-  tollPassPerDay: 12.99,
+  tollUsagePerDay: 4.95,
+  tollUsageCap: 34.65,
+  maxRentalDays: 30,
   cityTransferFlat: 35.00,
   membershipBaseFactor: 0.88,
   membershipFreeExtraDrivers: 1,
@@ -1578,16 +2006,97 @@ const ASSUMPTIONS = Object.freeze({
 });
 const A = ASSUMPTIONS;
 
+/* 주말(금·토·일)·성수기 가중치 — 공개된 주간 요금 차이를 반올림한 값 */
+const DEMAND = Object.freeze({
+  weekday: { 0: 1.08, 1: 1.00, 2: 1.00, 3: 1.00, 4: 1.04, 5: 1.12, 6: 1.12 },
+  seasons: [
+    { from: "06-01", to: "08-31", mult: 1.15 },
+    { from: "11-20", to: "11-30", mult: 1.18 },
+    { from: "12-18", to: "01-03", mult: 1.20 }
+  ]
+});
+
 function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
 function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+
+/* ---------- 날짜 ---------- */
+function parseISODate(value) {
+  const str = String(value || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+  const parts = str.split("-").map(Number);
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  if (dt.getUTCFullYear() !== parts[0] || dt.getUTCMonth() !== parts[1] - 1 || dt.getUTCDate() !== parts[2]) return null;
+  return dt;
+}
+function toISODate(dt) { return dt.toISOString().slice(0, 10); }
+function addDays(iso, n) {
+  const dt = parseISODate(iso);
+  if (!dt) return iso;
+  dt.setUTCDate(dt.getUTCDate() + n);
+  return toISODate(dt);
+}
+function daysBetween(fromISO, toISO) {
+  const a = parseISODate(fromISO), b = parseISODate(toISO);
+  if (!a || !b) return 0;
+  return Math.round((b.getTime() - a.getTime()) / 86400000);
+}
+function todayISO() {
+  const now = new Date();
+  return toISODate(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+}
+function defaultDates() {
+  const pickup = addDays(todayISO(), 7);
+  return { pickupDate: pickup, returnDate: addDays(pickup, 5) };
+}
+function seasonMult(mmdd) {
+  for (let i = 0; i < DEMAND.seasons.length; i++) {
+    const s = DEMAND.seasons[i];
+    const wraps = s.from > s.to;
+    if (wraps ? (mmdd >= s.from || mmdd <= s.to) : (mmdd >= s.from && mmdd <= s.to)) return s.mult;
+  }
+  return 1;
+}
+/* 선택한 날짜 구간의 평균 주말·성수기 가중치 (1 = 할증 없음) */
+function demandFactor(s) {
+  if (!s || s.demandPricing === false) return 1;
+  const start = parseISODate(s.pickupDate);
+  const days = clamp(Number(s.days) || 0, 1, A.maxRentalDays);
+  if (!start) return 1;
+  let sum = 0;
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start.getTime());
+    d.setUTCDate(d.getUTCDate() + i);
+    const mmdd = toISODate(d).slice(5);
+    sum += (DEMAND.weekday[d.getUTCDay()] || 1) * seasonMult(mmdd);
+  }
+  return sum / days;
+}
+function effectiveRate(s) {
+  return round2((Number(s.baseRate) || 0) * demandFactor(s));
+}
+
+/* Toll charge: pay-per-toll-day (Enterprise/Alamo/National style) or the state's unlimited pass. */
+function tollCharge(s, preset) {
+  const days = clamp(Number(s.days) || 0, 1, A.maxRentalDays);
+  if (s.toll === "usage") {
+    const used = clamp(Math.round(Number(s.tollDays) || 0), 0, days);
+    return round2(Math.min(A.tollUsagePerDay * used, A.tollUsageCap));
+  }
+  if (s.toll === "pass") return round2((preset ? preset.tollPass : 0) * days);
+  return 0;
+}
 
 /* Direct/airport-style rental computation. Returns total that equals the sum of its lines. */
 function computeRental(s, opts) {
   const o = Object.assign({ baseFactor: 1, airportFees: true, freeExtraDrivers: 0, includeTransfer: false }, opts || {});
+  const p = getPreset(s.preset);
   const days = s.days;
-  const base = round2(s.baseRate * days * o.baseFactor);
-  const young = s.age === "young" ? round2(A.youngDriverPerDay * days) : 0;
-  const chargedDrivers = Math.max(0, s.extraDrivers - o.freeExtraDrivers);
+  const rate = effectiveRate(s);
+  const base = round2(rate * days * o.baseFactor);
+  const youngWaived = !!s.youngWaiver && s.youngWaiver !== "none";
+  const young = (s.age === "young" && !youngWaived) ? round2(A.youngDriverPerDay * days) : 0;
+  const freeDrivers = Math.max(o.freeExtraDrivers || 0, s.youngWaiver === "aaa" ? 1 : 0);
+  const chargedDrivers = Math.max(0, s.extraDrivers - freeDrivers);
   const extra = round2(A.extraDriverPerDay * chargedDrivers * days);
   let ldw = 0;
   let sli = 0;
@@ -1597,11 +2106,14 @@ function computeRental(s, opts) {
   } else if (s.insurance === "card_cdw") {
     sli = round2(A.sliPerDay * days);
   }
-  const toll = s.toll === "pass" ? round2(A.tollPassPerDay * days) : 0;
+  const toll = tollCharge(s, p);
   const subtotal = round2(base + young + extra + ldw + sli + toll);
-  const concession = o.airportFees ? round2(subtotal * A.airportConcessionRate) : 0;
-  const cfc = o.airportFees ? round2(A.cfcPerDay * days) : 0;
-  const salesTax = round2(subtotal * A.salesTaxRate);
+  const concession = o.airportFees ? round2(subtotal * p.conc) : 0;
+  const cfcDays = p.cfcCapDays ? Math.min(days, p.cfcCapDays) : days;
+  const cfc = o.airportFees ? round2(p.cfcFlat + p.cfcPerDay * cfcDays) : 0;
+  const airportFlat = o.airportFees ? round2(p.airportFlat) : 0;
+  const salesTax = round2(subtotal * p.salesTax);
+  const rentalTax = round2(subtotal * p.rentalTaxPct + p.rentalTaxPerDay * days);
   const vlf = round2(A.vlfPerDay * days);
   const energy = round2(A.energyPerDay * days);
   const transfer = o.includeTransfer ? round2(A.cityTransferFlat) : 0;
@@ -1609,7 +2121,9 @@ function computeRental(s, opts) {
     { key: "bdBase", amount: base },
     { key: "bdConcession", amount: concession },
     { key: "bdCfc", amount: cfc },
+    { key: "bdAirportFlat", amount: airportFlat },
     { key: "bdSalesTax", amount: salesTax },
+    { key: "bdRentalTax", amount: rentalTax },
     { key: "bdVlf", amount: vlf },
     { key: "bdEnergy", amount: energy },
     { key: "bdYoung", amount: young },
@@ -1620,13 +2134,14 @@ function computeRental(s, opts) {
     { key: "bdTransfer", amount: transfer }
   ];
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
-  return { total, lines, subtotal, transfer };
+  return { total, lines, subtotal, transfer, rate, demandFactor: demandFactor(s) };
 }
 
 /* Turo (peer-to-peer) estimate. */
 function computeTuro(s) {
   const days = s.days;
-  const base = round2(s.baseRate * days * A.turoBaseFactor);
+  const p = getPreset(s.preset);
+  const base = round2(effectiveRate(s) * days * A.turoBaseFactor);
   const service = round2(base * A.turoServiceRate);
   const trip = round2(base + service);
   let protectionRate = 0;
@@ -1634,9 +2149,9 @@ function computeTuro(s) {
   else if (s.insurance === "card_cdw") protectionRate = A.turoProtectionCardRate;
   const protection = round2(trip * protectionRate);
   const young = s.age === "young" ? round2(A.turoYoungPerDay * days) : 0;
-  const toll = s.toll === "pass" ? round2(A.turoTollFlat) : 0;
+  const toll = (s.toll === "pass" || s.toll === "usage") ? round2(A.turoTollFlat) : 0;
   const airportFee = round2(A.turoAirportFee);
-  const salesTax = round2((base + service + protection + young) * A.salesTaxRate);
+  const salesTax = round2((base + service + protection + young) * p.salesTax);
   const lines = [
     { key: "bdBase", amount: base },
     { key: "bdService", amount: service },
@@ -1688,10 +2203,16 @@ const DEFAULT_STATE = Object.freeze({
   days: 5,
   baseRate: 59,
   pickup: "airport",
+  preset: "avg",
   age: "25plus",
+  youngWaiver: "none",
   insurance: "card_cdw",
   toll: "none",
-  extraDrivers: 0
+  tollDays: 2,
+  extraDrivers: 0,
+  demandPricing: true,
+  pickupDate: "",
+  returnDate: ""
 });
 const SCRIPTS = [
   { sit: "scInsuranceSit", quote: "scInsuranceQuote", mean: "scInsuranceMean" },
@@ -1758,21 +2279,38 @@ function fmtNum1(n) {
   }
 }
 
+function validPresetId(id) { return PRESETS.some(function (p) { return p.id === id; }); }
+
+/* Clamp and repair a state object, deriving days from the picked dates. */
+function normalizeState(d) {
+  if (!validPresetId(d.preset)) d.preset = DEFAULT_STATE.preset;
+  d.baseRate = clamp(Number(d.baseRate) || 59, 1, 9999);
+  if (d.pickup !== "city") d.pickup = "airport";
+  if (d.age !== "young") d.age = "25plus";
+  if (["none", "aaa", "usaa", "gov"].indexOf(d.youngWaiver) === -1) d.youngWaiver = "none";
+  if (["card_cdw", "personal_us", "none"].indexOf(d.insurance) === -1) d.insurance = "card_cdw";
+  if (d.toll !== "usage" && d.toll !== "pass") d.toll = "none";
+  d.extraDrivers = [0, 1, 2].indexOf(Number(d.extraDrivers)) === -1 ? 0 : Number(d.extraDrivers);
+  d.demandPricing = d.demandPricing !== false;
+  if (!parseISODate(d.pickupDate)) d.pickupDate = defaultDates().pickupDate;
+  if (!parseISODate(d.returnDate)) d.returnDate = addDays(d.pickupDate, 5);
+  let diff = daysBetween(d.pickupDate, d.returnDate);
+  if (diff < 1) { d.returnDate = addDays(d.pickupDate, 1); diff = 1; }
+  if (diff > A.maxRentalDays) { d.returnDate = addDays(d.pickupDate, A.maxRentalDays); diff = A.maxRentalDays; }
+  d.days = diff;
+  d.tollDays = clamp(Math.round(Number(d.tollDays) || 0), 0, d.days);
+  return d;
+}
+
 function loadState() {
-  const d = Object.assign({}, DEFAULT_STATE);
+  const d = Object.assign({}, DEFAULT_STATE, defaultDates());
   try {
     const s = JSON.parse(localStorage.getItem("rtc_state_v1") || "null");
     if (s && typeof s === "object") {
-      if (s.days != null && Number.isFinite(Number(s.days))) d.days = clamp(Math.round(Number(s.days)), 1, 30);
-      if (s.baseRate != null && Number.isFinite(Number(s.baseRate))) d.baseRate = clamp(Number(s.baseRate), 1, 9999);
-      if (s.pickup === "airport" || s.pickup === "city") d.pickup = s.pickup;
-      if (s.age === "25plus" || s.age === "young") d.age = s.age;
-      if (s.insurance === "card_cdw" || s.insurance === "personal_us" || s.insurance === "none") d.insurance = s.insurance;
-      if (s.toll === "none" || s.toll === "pass") d.toll = s.toll;
-      if (s.extraDrivers != null && [0, 1, 2].indexOf(Number(s.extraDrivers)) !== -1) d.extraDrivers = Number(s.extraDrivers);
+      Object.keys(DEFAULT_STATE).forEach(function (k) { if (s[k] != null) d[k] = s[k]; });
     }
   } catch (e) {}
-  return d;
+  return normalizeState(d);
 }
 function saveState() {
   try { localStorage.setItem("rtc_state_v1", JSON.stringify(state)); } catch (e) {}
@@ -1790,11 +2328,17 @@ function saveChecklist() {
 }
 
 function applyStateToForm() {
-  const daysEl = $("#days");
+  const pdEl = $("#pickupDate");
+  const rdEl = $("#returnDate");
   const rateEl = $("#rate");
-  if (daysEl) daysEl.value = String(state.days);
+  const tollDaysEl = $("#tollDays");
+  const demandEl = $("#demandPricing");
+  if (pdEl) pdEl.value = state.pickupDate;
+  if (rdEl) rdEl.value = state.returnDate;
   if (rateEl) rateEl.value = String(state.baseRate);
-  const map = { pickup: state.pickup, age: state.age, insurance: state.insurance, toll: state.toll, extraDrivers: String(state.extraDrivers) };
+  if (tollDaysEl) tollDaysEl.value = String(state.tollDays);
+  if (demandEl) demandEl.checked = state.demandPricing !== false;
+  const map = { pickup: state.pickup, age: state.age, youngWaiver: state.youngWaiver, insurance: state.insurance, toll: state.toll, extraDrivers: String(state.extraDrivers), preset: state.preset };
   Object.keys(map).forEach(function (name) {
     const input = document.querySelector('input[name="' + name + '"][value="' + map[name] + '"]');
     if (input) input.checked = true;
@@ -1826,17 +2370,24 @@ function setLang(next) {
   try { localStorage.setItem("rtc_lang", lang); } catch (e) {}
   applyStaticTexts();
   renderDynamic();
+  syncUrl();
 }
 
 /* ---------- Result panel ---------- */
+function pctLabel(rate) {
+  return (Number(rate || 0) * 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+}
+
 function renderResult() {
   const core = computeCore(state);
-  const base = round2(state.baseRate * state.days);
+  const preset = getPreset(state.preset);
+  let base = 0;
+  core.lines.forEach(function (l) { if (l.key === "bdBase") base = l.amount; });
   const extra = round2(core.total - base);
   const pct = base > 0 ? (extra / base) * 100 : 0;
 
   $("#outBase").textContent = fmtUSD(base);
-  $("#outFormula").textContent = t("baseFormula", { days: state.days, rate: fmtUSD(state.baseRate) });
+  $("#outFormula").textContent = t("baseFormula", { days: state.days, rate: fmtUSD(core.rate) });
   $("#outTotal").textContent = fmtUSD(core.total);
   $("#outExtra").textContent = "+" + fmtUSD(extra);
   $("#outPct").textContent = t("extraPct", { pct: fmtNum1(pct) });
@@ -1851,7 +2402,8 @@ function renderResult() {
 
   const amounts = {};
   core.lines.forEach(function (l) { amounts[l.key] = l.amount; });
-  const rows = ["bdBase", "bdConcession", "bdCfc", "bdSalesTax", "bdVlf", "bdEnergy", "bdYoung", "bdExtra", "bdLdw", "bdSli", "bdToll"];
+  const rows = ["bdBase", "bdConcession", "bdCfc", "bdAirportFlat", "bdSalesTax", "bdRentalTax", "bdVlf", "bdEnergy", "bdYoung", "bdExtra", "bdLdw", "bdSli", "bdToll"];
+  const rates = { bdConcession: preset.conc, bdSalesTax: preset.salesTax, bdRentalTax: preset.rentalTaxPct };
   const body = $("#bdBody");
   body.textContent = "";
   rows.forEach(function (key) {
@@ -1860,7 +2412,7 @@ function renderResult() {
     if (amt === 0) tr.className = "is-zero";
     const th = document.createElement("th");
     th.scope = "row";
-    th.textContent = t(key);
+    th.textContent = rates[key] > 0 ? t(key) + " (" + pctLabel(rates[key]) + "%)" : t(key);
     const td = document.createElement("td");
     td.textContent = fmtUSD(amt);
     tr.appendChild(th);
@@ -1880,6 +2432,206 @@ function renderResult() {
     memo.textContent = "";
   }
 }
+
+/* ---------- Region presets, dates, demand note ---------- */
+function renderPresets() {
+  const wrap = $("#presetGrid");
+  if (!wrap) return;
+  wrap.textContent = "";
+  PRESETS.forEach(function (p) {
+    const label = document.createElement("label");
+    label.className = "opt";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "preset";
+    input.value = p.id;
+    input.checked = state.preset === p.id;
+    const body = document.createElement("span");
+    body.className = "opt-body";
+    const strong = document.createElement("strong");
+    strong.textContent = t(p.labelKey);
+    const small = document.createElement("small");
+    small.className = "preset-sub";
+    small.textContent = pctLabel(p.conc) + "% + " + pctLabel(p.salesTax) + "%";
+    body.appendChild(strong);
+    body.appendChild(small);
+    label.appendChild(input);
+    label.appendChild(body);
+    wrap.appendChild(label);
+  });
+}
+
+function renderDays() {
+  const node = $("#daysSummary");
+  if (node) node.textContent = t("daysCount", { days: state.days });
+  const warn = $("#dateWarn");
+  if (warn) {
+    warn.hidden = !dateWarnActive;
+    warn.textContent = dateWarnActive ? t("dateWarn") : "";
+  }
+  const tollWrap = $("#tollDaysWrap");
+  if (tollWrap) tollWrap.hidden = state.toll !== "usage";
+  const tollDays = $("#tollDays");
+  if (tollDays) {
+    tollDays.max = String(state.days);
+    tollDays.value = String(state.tollDays);
+  }
+  const preset = getPreset(state.preset);
+  const passHint = $("#tollPassHint");
+  if (passHint) passHint.textContent = preset.tollPass > 0 ? t("tollPassHint", { rate: fmtUSD(preset.tollPass) }) : t("tollNoneHint");
+  const drvNote = $("#drvNote");
+  if (drvNote) {
+    const key = (preset.id === "lax" || preset.id === "sfo") ? "drvNoteCA" : (preset.id === "jfk" ? "drvNoteNY" : "");
+    drvNote.hidden = !key;
+    drvNote.textContent = key ? t(key) : "";
+  }
+}
+
+function renderDemand() {
+  const node = $("#demandNote");
+  if (!node) return;
+  if (state.demandPricing === false) {
+    node.hidden = true;
+    node.textContent = "";
+    return;
+  }
+  node.hidden = false;
+  const factor = demandFactor(state);
+  if (factor <= 1.0001) {
+    node.className = "demand-note flat";
+    node.textContent = t("demandNone", { rate: fmtUSD(state.baseRate) });
+  } else {
+    node.className = "demand-note";
+    node.textContent = t("demandNote", {
+      pct: fmtNum1((factor - 1) * 100),
+      rate: fmtUSD(round2(state.baseRate * factor)),
+      base: fmtUSD(state.baseRate)
+    });
+  }
+}
+
+/* ---------- Honest live-price deep links (airport + dates only; no API) ---------- */
+function liveLinks(s) {
+  const preset = getPreset(s.preset);
+  if (!preset.iata || !parseISODate(s.pickupDate) || !parseISODate(s.returnDate)) return [];
+  const pickup = s.pickupDate;
+  const ret = s.returnDate;
+  return [
+    { partner: "Kayak", url: "https://www.kayak.com/cars/" + preset.iata + "/" + pickup + "/" + ret },
+    { partner: "Turo", url: "https://turo.com/us/en/search?country=US&searchType=city&location=" + encodeURIComponent(preset.turoCity) + "&startDate=" + pickup + "&endDate=" + ret }
+  ];
+}
+function renderLive() {
+  const wrap = $("#liveActions");
+  if (!wrap) return;
+  wrap.textContent = "";
+  const links = liveLinks(state);
+  if (!links.length) {
+    wrap.appendChild(el("span", "hint", t("liveNoPreset")));
+    return;
+  }
+  links.forEach(function (l) {
+    const a = document.createElement("a");
+    a.className = "live-btn";
+    a.href = l.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = t("liveOpen", { partner: l.partner });
+    a.setAttribute("aria-label", a.textContent + " — " + t("ctaAria"));
+    wrap.appendChild(a);
+  });
+}
+
+/* ---------- Shareable URL & summary ---------- */
+const URL_PARAMS = [
+  ["preset", "p"], ["pickupDate", "pd"], ["returnDate", "rd"], ["baseRate", "r"],
+  ["pickup", "k"], ["age", "a"], ["youngWaiver", "w"], ["insurance", "i"],
+  ["toll", "t"], ["tollDays", "td"], ["extraDrivers", "x"], ["demandPricing", "dm"]
+];
+function buildShareUrl() {
+  try {
+    const u = new URL(window.location.href);
+    u.hash = "";
+    u.search = "";
+    URL_PARAMS.forEach(function (pair) {
+      const v = state[pair[0]];
+      u.searchParams.set(pair[1], typeof v === "boolean" ? (v ? "1" : "0") : String(v));
+    });
+    u.searchParams.set("l", lang);
+    return u.toString();
+  } catch (e) {
+    return window.location.href;
+  }
+}
+function parseQuery(search) {
+  const out = {};
+  try {
+    const params = new URLSearchParams(search || window.location.search);
+    const get = function (k) { return params.get(k); };
+    if (validPresetId(get("p"))) out.preset = get("p");
+    if (parseISODate(get("pd"))) out.pickupDate = get("pd");
+    if (parseISODate(get("rd"))) out.returnDate = get("rd");
+    if (get("r") !== null && Number.isFinite(Number(get("r")))) out.baseRate = Number(get("r"));
+    if (get("k") === "city" || get("k") === "airport") out.pickup = get("k");
+    if (get("a") === "young" || get("a") === "25plus") out.age = get("a");
+    if (["none", "aaa", "usaa", "gov"].indexOf(get("w")) !== -1) out.youngWaiver = get("w");
+    if (["card_cdw", "personal_us", "none"].indexOf(get("i")) !== -1) out.insurance = get("i");
+    if (["none", "usage", "pass"].indexOf(get("t")) !== -1) out.toll = get("t");
+    if (get("td") !== null && Number.isFinite(Number(get("td")))) out.tollDays = Number(get("td"));
+    if (get("x") !== null && [0, 1, 2].indexOf(Number(get("x"))) !== -1) out.extraDrivers = Number(get("x"));
+    if (get("dm") === "0") out.demandPricing = false;
+    else if (get("dm") === "1") out.demandPricing = true;
+    if (get("l") && I18N[get("l")]) out.lang = get("l");
+  } catch (e) {}
+  return out;
+}
+function syncUrl() {
+  try {
+    if (window.history && typeof window.history.replaceState === "function") {
+      window.history.replaceState(null, "", buildShareUrl());
+    }
+  } catch (e) {}
+}
+function summaryText() {
+  const core = computeCore(state);
+  const paths = getPathways(state);
+  let best = paths[0];
+  paths.forEach(function (p) { if (p.total < best.total) best = p; });
+  let base = 0;
+  core.lines.forEach(function (l) { if (l.key === "bdBase") base = l.amount; });
+  const extra = round2(core.total - base);
+  const pct = base > 0 ? (extra / base) * 100 : 0;
+  const rows = [
+    t("summaryTitle"),
+    t(getPreset(state.preset).labelKey) + " · " + t(state.pickup === "city" ? "pickupCity" : "pickupAirport"),
+    state.pickupDate + " → " + state.returnDate + " · " + t("daysCount", { days: state.days }),
+    t("baseFormula", { days: state.days, rate: fmtUSD(core.rate) }),
+    t("displayedBase") + ": " + fmtUSD(base),
+    t("counterTotal") + ": " + fmtUSD(core.total),
+    t("extraAdded") + ": +" + fmtUSD(extra) + " (" + t("extraPct", { pct: fmtNum1(pct) }) + ")",
+    t("pathsTitle") + " — " + t(best.meta.nameKey) + ": " + fmtUSD(best.total),
+    buildShareUrl(),
+    t("summaryFooter")
+  ];
+  return rows.join("\n");
+}
+function copyText(text, okMsg) {
+  const ok = function () { showToast(okMsg); };
+  const fail = function () { showToast(t("copyFail")); };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      const p = navigator.clipboard.writeText(text);
+      if (p && typeof p.then === "function") p.then(ok, function () { if (fallbackCopy(text)) ok(); else fail(); });
+      else ok();
+    } catch (e) { if (fallbackCopy(text)) ok(); else fail(); }
+  } else if (fallbackCopy(text)) {
+    ok();
+  } else {
+    fail();
+  }
+}
+function copySummary() { copyText(summaryText(), t("shareCopied")); }
+function copyShareLink() { copyText(buildShareUrl(), t("shareCopied")); }
 
 /* ---------- Affiliate CTAs ---------- */
 function buildAffiliateUrl(url, campaign) {
@@ -2007,8 +2759,12 @@ function renderGuide() {
 }
 
 function renderDynamic() {
+  renderPresets();
+  renderDays();
   renderResult();
+  renderDemand();
   renderPaths();
+  renderLive();
   renderGuide();
 }
 
@@ -2142,26 +2898,57 @@ function initTheme() {
 }
 
 /* ---------- Form handling ---------- */
+let dateWarnActive = false;
+function applyDateInputs(pickupValue, returnValue) {
+  const pd = parseISODate(pickupValue) ? pickupValue : state.pickupDate;
+  let rd = parseISODate(returnValue) ? returnValue : state.returnDate;
+  let diff = daysBetween(pd, rd);
+  dateWarnActive = false;
+  if (diff < 1) {
+    rd = addDays(pd, 1);
+    diff = 1;
+    dateWarnActive = true;
+  } else if (diff > A.maxRentalDays) {
+    rd = addDays(pd, A.maxRentalDays);
+    diff = A.maxRentalDays;
+    dateWarnActive = true;
+  }
+  state.pickupDate = pd;
+  state.returnDate = rd;
+  state.days = diff;
+  if (state.tollDays > diff) state.tollDays = diff;
+  const pdEl = $("#pickupDate");
+  if (pdEl) pdEl.value = state.pickupDate;
+  const rdEl = $("#returnDate");
+  if (rdEl) rdEl.value = state.returnDate;
+}
+
 function handleFormChange(e) {
   const tgt = e.target;
   if (!tgt) return;
-  if (tgt.id === "days" || tgt.id === "rate") {
+  if (tgt.id === "pickupDate") {
+    if (!parseISODate(tgt.value)) return;
+    applyDateInputs(tgt.value, state.returnDate);
+  } else if (tgt.id === "returnDate") {
+    if (!parseISODate(tgt.value)) return;
+    applyDateInputs(state.pickupDate, tgt.value);
+  } else if (tgt.id === "rate") {
     const raw = String(tgt.value).trim();
     if (raw === "") return; /* wait for blur */
-    let v = Number(raw);
+    const v = Number(raw);
     if (!Number.isFinite(v)) return;
-    let clamped;
-    if (tgt.id === "days") {
-      v = Math.round(v);
-      clamped = clamp(v, 1, 30);
-      if (clamped !== Number(raw)) tgt.value = String(clamped);
-      state.days = clamped;
-    } else {
-      clamped = clamp(v, 1, 9999);
-      if (clamped !== Number(raw)) tgt.value = String(clamped);
-      state.baseRate = clamped;
-    }
-  } else if (tgt.name === "pickup" || tgt.name === "age" || tgt.name === "insurance" || tgt.name === "toll" || tgt.name === "extraDrivers") {
+    const clamped = clamp(v, 1, 9999);
+    if (clamped !== Number(raw)) tgt.value = String(clamped);
+    state.baseRate = clamped;
+  } else if (tgt.id === "demandPricing") {
+    state.demandPricing = !!tgt.checked;
+  } else if (tgt.id === "tollDays") {
+    const raw = String(tgt.value).trim();
+    if (raw === "") return;
+    const v = Math.round(Number(raw));
+    if (!Number.isFinite(v)) return;
+    state.tollDays = clamp(v, 1, state.days);
+  } else if (tgt.name === "pickup" || tgt.name === "age" || tgt.name === "youngWaiver" || tgt.name === "insurance" || tgt.name === "toll" || tgt.name === "extraDrivers" || tgt.name === "preset") {
     if (!tgt.checked) return;
     if (tgt.name === "extraDrivers") state.extraDrivers = Number(tgt.value);
     else state[tgt.name] = tgt.value;
@@ -2170,13 +2957,16 @@ function handleFormChange(e) {
   }
   saveState();
   renderDynamic();
+  syncUrl();
 }
 
 function resetState() {
-  state = Object.assign({}, DEFAULT_STATE);
+  state = normalizeState(Object.assign({}, DEFAULT_STATE, defaultDates()));
+  dateWarnActive = false;
   saveState();
   applyStateToForm();
   renderDynamic();
+  syncUrl();
 }
 
 function init() {
@@ -2184,7 +2974,15 @@ function init() {
   state = loadState();
   checklist = loadChecklist();
 
+  /* A shared link carries the whole quote: restore it over saved state. */
+  const q = parseQuery();
+  if (Object.keys(q).length) {
+    if (q.lang) { lang = q.lang; delete q.lang; }
+    state = normalizeState(Object.assign({}, state, q));
+  }
+
   initTheme();
+  renderPresets();
   applyStateToForm();
   renderChecklist();
   applyStaticTexts();
@@ -2196,8 +2994,11 @@ function init() {
     form.addEventListener("input", handleFormChange);
     form.addEventListener("change", handleFormChange);
     form.addEventListener("focusout", function (e) {
-      if (e.target && e.target.id === "days") e.target.value = String(state.days);
-      if (e.target && e.target.id === "rate") e.target.value = String(state.baseRate);
+      if (!e.target) return;
+      if (e.target.id === "pickupDate") e.target.value = state.pickupDate;
+      if (e.target.id === "returnDate") e.target.value = state.returnDate;
+      if (e.target.id === "rate") e.target.value = String(state.baseRate);
+      if (e.target.id === "tollDays") e.target.value = String(state.tollDays);
     });
   }
   const resetBtn = $("#resetBtn");
@@ -2209,6 +3010,11 @@ function init() {
 
   const copyBtn = $("#copyScriptsBtn");
   if (copyBtn) copyBtn.addEventListener("click", copyAllScripts);
+
+  const summaryBtn = $("#shareSummaryBtn");
+  if (summaryBtn) summaryBtn.addEventListener("click", copySummary);
+  const linkBtn = $("#shareLinkBtn");
+  if (linkBtn) linkBtn.addEventListener("click", copyShareLink);
 
   $all("input[data-ck]").forEach(function (box) {
     box.addEventListener("change", function () {
@@ -2232,6 +3038,8 @@ function init() {
     LANGS: LANGS,
     NATIVE: NATIVE,
     ASSUMPTIONS: ASSUMPTIONS,
+    PRESETS: PRESETS,
+    DEMAND: DEMAND,
     AFFILIATE_CONFIG: AFFILIATE_CONFIG,
     DEFAULT_STATE: DEFAULT_STATE,
     SCRIPTS: SCRIPTS,
@@ -2241,10 +3049,20 @@ function init() {
     fmtNum1: function (n) { return fmtNum1(n); },
     getLang: function () { return lang; },
     getState: function () { return state; },
+    getPreset: getPreset,
     computeRental: computeRental,
     computeTuro: computeTuro,
     computeCore: computeCore,
     getPathways: getPathways,
+    demandFactor: demandFactor,
+    effectiveRate: effectiveRate,
+    tollCharge: tollCharge,
+    liveLinks: liveLinks,
+    buildShareUrl: buildShareUrl,
+    parseQuery: parseQuery,
+    summaryText: summaryText,
+    normalizeState: normalizeState,
+    defaultDates: defaultDates,
     round2: round2,
     setLang: setLang,
     render: renderDynamic,

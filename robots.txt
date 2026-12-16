@@ -1,0 +1,5 @@
+# Rental True Cost — https://odongho132.github.io/rental-true-cost/
+User-agent: *
+Allow: /
+
+Sitemap: https://odongho132.github.io/rental-true-cost/sitemap.xml
