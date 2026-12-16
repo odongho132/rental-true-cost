@@ -5,7 +5,7 @@ GitHub Pages / Cloudflare Pages / Vercel 어디에나 그대로 올릴 수 있�
 
 - **라이브**: https://odongho132.github.io/rental-true-cost/
 - **소스**: `index.html` (HTML + CSS + JS + 5개국어 사전 전부 포함)
-- **검색 노출**: `robots.txt`, `sitemap.xml`, Open Graph/Twitter 카드, `og.png`(1200×630), JSON-LD `WebApplication`
+- **검색 노출**: `robots.txt`, `sitemap.xml`, Open Graph/Twitter 카드, `og.png`(1200×630), 정적 meta description, hreflang 6종(x-default + 5개 언어), JSON-LD `WebApplication`, 테마별 `theme-color`
 
 ## 기능
 
@@ -151,7 +151,7 @@ const AFFILIATE_CONFIG = {
 /workspace/.tools/node/bin/node products/rental-true-cost/tests/run-tests.mjs
 ```
 
-검증 항목(총 442개 체크):
+검증 항목(총 482개 체크):
 - 5개국어 사전 237키 완전성·플레이스홀더 일치·미사용 키 없음·영어 원문 유지
 - 브라우저 언어 자동 감지, 저장값·URL `l` 파라미터 우선순위
 - 지역 프리셋 9종의 공항세·CFC 상한·SFO 정액·주 렌터카세 수기 검산값과 5개 경로 총액
@@ -162,7 +162,8 @@ const AFFILIATE_CONFIG = {
 - 언어 전환 시 정적·동적 텍스트 일치, 플레이스홀더 누출 없음
 - 통행료 힌트(주별 패스 요율·무료도로 지역)
 - 제휴 CTA 빈 상태 토스트 → URL 설정 시 링크·UTM·`rel=sponsored`
-- 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml
+- 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·hreflang·정적 description·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml
+- `AFFILIATE_CONFIG` 기본값 청결성(빈 URL·pathPartner 유효성·UTM)·모바일 16px 날짜 입력·버튼 대비(WCAG AA) 가드
 
 ## 배포
 

@@ -719,17 +719,49 @@ section("9. Affiliate CTAs (empty state → configured)");
 }
 
 /* ================================================================
+   9b. AFFILIATE_CONFIG readiness — clean defaults, no invented URLs
+   ================================================================ */
+section("9b. AFFILIATE_CONFIG readiness");
+{
+  const { window, document, errors } = boot();
+  const R = window.__RTC__;
+  const cfg = R.AFFILIATE_CONFIG;
+  ok(window.AFFILIATE_CONFIG === cfg, "AFFILIATE_CONFIG is exposed on window for quick editing/verification");
+  ["discoverCars", "rentalCars", "turo", "gumroad"].forEach((key) => {
+    ok(typeof cfg[key] === "string" && cfg[key] === "", key + " starts as a clean empty string (no invented URL)");
+  });
+  ok(Object.keys(cfg.pathPartner || {}).length === 5, "pathPartner maps all 5 booking paths");
+  const pathIds = R.getPathways(R.getState()).map((p) => p.id);
+  ok(pathIds.every((id) => ["discoverCars", "rentalCars", "turo", "gumroad"].indexOf(cfg.pathPartner[id]) !== -1), "every pathPartner target is a real AFFILIATE_CONFIG key");
+  ok(cfg.utm && cfg.utm.source === "rental_true_cost" && cfg.utm.medium === "affiliate", "UTM defaults are ready (source=rental_true_cost, medium=affiliate)");
+  eq(document.querySelectorAll("#pathCards a.cta").length, 0, "no affiliate anchors render while AFFILIATE_CONFIG is blank");
+  const liveBoot = boot({ url: "https://rental-true-cost.test/?p=lax&pd=2026-03-02&rd=2026-03-07&l=en" });
+  const liveAnchors = Array.from(liveBoot.document.querySelectorAll("#liveActions a"));
+  eq(liveAnchors.length, 2, "the 2 honest Kayak/Turo deep links remain available without affiliate URLs");
+  ok(liveAnchors.every((a) => !/\bsponsored\b/.test(a.rel)), "unaffiliated deep links are not marked sponsored");
+  liveBoot.window.close();
+  ok(errors.length === 0, "no errors in AFFILIATE_CONFIG readiness checks", errors.join(" | "));
+  window.close();
+}
+
+/* ================================================================
    10. Theme, checklist, persistence, accessibility, static + SEO
    ================================================================ */
 section("10. Theme, checklist, persistence, a11y, static & SEO");
 {
   const { window, document, errors } = boot();
   eq(document.documentElement.getAttribute("data-theme"), "light", "default theme light when OS is light");
+  const themeBtn = document.getElementById("themeBtn");
+  eq(themeBtn.getAttribute("aria-pressed"), "false", "theme toggle aria-pressed=false in light mode");
+  eq(document.getElementById("themeColor").getAttribute("content"), "#0d9488", "theme-color meta is teal in light mode");
   document.getElementById("themeBtn").click();
   eq(document.documentElement.getAttribute("data-theme"), "dark", "theme toggles to dark");
+  eq(themeBtn.getAttribute("aria-pressed"), "true", "theme toggle aria-pressed=true in dark mode");
+  eq(document.getElementById("themeColor").getAttribute("content"), "#080f1c", "theme-color meta is dark in dark mode");
   eq(window.localStorage.getItem("rtc_theme"), "dark", "theme persisted");
   document.getElementById("themeBtn").click();
   eq(document.documentElement.getAttribute("data-theme"), "light", "theme toggles back to light");
+  eq(themeBtn.getAttribute("aria-pressed"), "false", "theme toggle aria-pressed returns to false");
 
   const boxes = Array.from(document.querySelectorAll("input[data-ck]"));
   eq(boxes.length, 8, "8 checklist items");
@@ -805,6 +837,7 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
     ok(buttons.every((b) => b.textContent.trim().length > 0 || b.getAttribute("aria-label")), "all buttons have accessible names");
     const dateType = document.querySelectorAll('input[type="date"]');
     eq(dateType.length, 2, "two native date inputs");
+    ok(document.querySelector(".table-scroll").getAttribute("tabindex") === "0", "horizontal scroll table wrapper is keyboard-focusable");
     window.close();
   }
   /* static / single-file / SEO checks */
@@ -824,9 +857,21 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
 
     /* SEO */
     ok(/<link rel="canonical" href="https:\/\/odongho132\.github\.io\/rental-true-cost\/">/.test(html), "canonical URL present");
+    const staticDesc = (html.match(/<meta name="description" id="metaDesc" content="([^"]*)">/) || [])[1] || "";
+    ok(staticDesc.length >= 80 && staticDesc.length <= 170, "static meta description is filled before JS runs", staticDesc.length);
+    eq(staticDesc, boot().window.__RTC__.I18N.en.metaDesc, "static meta description matches the EN dictionary value");
+    const hreflangTags = Array.from(html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)).map((m) => [m[1], m[2]]);
+    const hreflangMap = Object.fromEntries(hreflangTags);
+    eq(Object.keys(hreflangMap).length, 6, "head declares 6 hreflang alternates (x-default + 5 languages)");
+    ["x-default", "en", "ko", "zh-CN", "vi", "ja"].forEach((code) => {
+      ok(!!hreflangMap[code], "head hreflang " + code + " present");
+    });
+    eq(hreflangMap["ko"], "https://odongho132.github.io/rental-true-cost/?l=ko", "ko hreflang points at the ?l=ko URL");
     ok(/<meta property="og:title"/.test(html), "Open Graph title present");
     ok(/<meta property="og:description"/.test(html), "Open Graph description present");
     ok(/<meta property="og:image" content="https:\/\/odongho132\.github\.io\/rental-true-cost\/og\.png">/.test(html), "Open Graph image present");
+    ok(/<meta property="og:image:type" content="image\/png">/.test(html), "Open Graph image type present");
+    ok(/<meta name="twitter:image:alt" content="[^"]+">/.test(html), "Twitter image alt text present");
     ok(/<meta property="og:url"/.test(html), "Open Graph url present");
     ok(/<meta property="og:locale" content="en_US">/.test(html) && /og:locale:alternate/.test(html), "Open Graph locales present");
     ok(/<meta name="twitter:card" content="summary_large_image">/.test(html), "Twitter card meta present");
@@ -841,6 +886,8 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
       eq(ldData.url, "https://odongho132.github.io/rental-true-cost/", "JSON-LD url matches the live site");
       eq(ldData.offers.price, "0", "JSON-LD marks the app free");
       ok(Array.isArray(ldData.inLanguage) && ldData.inLanguage.length === 5, "JSON-LD lists all 5 languages");
+      eq(ldData.image, "https://odongho132.github.io/rental-true-cost/og.png", "JSON-LD declares the share image");
+      ok(/^\d{4}-\d{2}-\d{2}$/.test(ldData.dateModified || ""), "JSON-LD carries an ISO dateModified");
     }
     ok(/<meta name="robots" content="index,follow/.test(html), "robots meta allows indexing");
 
@@ -859,7 +906,29 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
       ok(/<urlset[^>]+sitemap/.test(sm), "sitemap has a urlset");
       ok(sm.includes("https://odongho132.github.io/rental-true-cost/"), "sitemap lists the live URL");
       ok(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm), "sitemap entry has a lastmod date");
+      const smHreflang = {};
+      for (const m of sm.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)) smHreflang[m[1]] = m[2];
+      eq(Object.keys(smHreflang).length, 6, "sitemap declares 6 hreflang alternates");
+      let allMatch = true;
+      for (const code of ["x-default", "en", "ko", "zh-CN", "vi", "ja"]) {
+        if (smHreflang[code] !== hreflangMap[code]) allMatch = false;
+      }
+      ok(allMatch, "sitemap hreflang URLs match the head link alternates", JSON.stringify(smHreflang));
     }
+
+    /* mobile UX + contrast guards */
+    const mobileBlock = (html.match(/@media \(max-width:700px\)\{[\s\S]*?\n\}/) || [""])[0];
+    ok(/input\[type="date"\]\{font-size:16px\}/.test(mobileBlock), "mobile media query keeps date inputs at 16px (no iOS zoom)");
+    ok(/\.cta\{[^}]*background:var\(--accent-strong\)/.test(html), "CTA buttons use the higher-contrast accent-strong fill");
+    ok(/\.lang-btn\[aria-pressed="true"\]\{background:var\(--accent-strong\)/.test(html), "pressed language button uses the higher-contrast accent-strong fill");
+    ok(/\.live-btn\{[^}]*background:var\(--accent-strong\)/.test(html), "live-price buttons use the higher-contrast accent-strong fill");
+    const relLum = (hex) => {
+      const c = hex.replace("#", "").match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const contrast = (a, b) => { const la = relLum(a), lb = relLum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+    ok(contrast("#0f766e", "#ffffff") >= 4.5, "light theme accent-strong button text meets WCAG AA 4.5:1", contrast("#0f766e", "#ffffff").toFixed(2));
+    ok(contrast("#04221f", "#5eead4") >= 4.5, "dark theme accent-strong button text meets WCAG AA 4.5:1", contrast("#04221f", "#5eead4").toFixed(2));
 
     const sizeKB = Math.round(Buffer.byteLength(html, "utf8") / 1024);
     ok(sizeKB < 260, `single file size reasonable (${sizeKB} KB)`);
