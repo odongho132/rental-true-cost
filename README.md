@@ -152,7 +152,7 @@ const AFFILIATE_CONFIG = {
 /workspace/.tools/node/bin/node products/rental-true-cost/tests/run-tests.mjs
 ```
 
-검증 항목(총 529개 체크):
+검증 항목(총 530개 체크):
 - 5개국어 사전 243키 완전성·플레이스홀더 일치·미사용 키 없음·영어 원문 유지
 - 브라우저 언어 자동 감지, 저장값·URL `l` 파라미터 우선순위
 - 지역 프리셋 9종의 공항세·CFC 상한·SFO 정액·주 렌터카세 수기 검산값과 5개 경로 총액
@@ -165,7 +165,7 @@ const AFFILIATE_CONFIG = {
 - 제휴 CTA 빈 상태 토스트 → URL 설정 시 링크·UTM·`rel=sponsored`
 - 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·hreflang·정적 description·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml
 - `AFFILIATE_CONFIG` 기본값 청결성(빈 URL·pathPartner 유효성·UTM)·모바일 16px 날짜 입력·버튼 대비(WCAG AA) 가드
-- **정적 HTML 기본값**: JS 없이 파싱해도 가정표 17행·34칸과 비제휴 고지가 비어 있지 않고 영어 기본값과 일치, 5개국어 전환 시 셀·고지·딥링크 aria 라벨이 모두 번역되는지, 비제휴 상태에서 링크를 제휴사(partner/affiliate)로 부르지 않는지
+- **정적 HTML 기본값**: JS 없이 파싱해도 가정표 17행·34칸과 비제휴 고지가 비어 있지 않고 영어 기본값과 일치, 5개국어 전환 시 셀·고지·딥링크 aria 라벨이 모두 번역되는지, 비제휴 상태에서 링크를 제휴사(partner/affiliate)로 부르지 않는지, JS 이전 정적 문구가 사전 값과 어긋나지 않는지
 
 ## 배포
 

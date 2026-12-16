@@ -961,6 +961,10 @@ section("11. Static HTML defaults (assumption table & no-commission notice)");
   ok(unknownKeys.length === 0, "every static assumption cell carries a dictionary key");
   const cellMismatch = rawCells.filter((td) => td.textContent.trim() !== EN[td.getAttribute("data-i18n")]);
   ok(cellMismatch.length === 0, "static assumption cells hold the English default text", cellMismatch.slice(0, 3).map((td) => td.getAttribute("data-i18n")).join(","));
+  const staleStatic = Array.from(rawDoc.querySelectorAll("[data-i18n]"))
+    .filter((n) => n.textContent.trim() !== "" && n.textContent.trim() !== EN[n.getAttribute("data-i18n")])
+    .map((n) => n.getAttribute("data-i18n"));
+  ok(staleStatic.length === 0, "every static default text matches the English dictionary (no stale pre-JS copy)", staleStatic.join(","));
   const rawIntro = rawDoc.querySelector('[data-i18n="methodIntro"]');
   ok(rawIntro && rawIntro.textContent.trim() === EN.methodIntro, "static method intro is filled with the English default");
   const rawCap = rawDoc.querySelector('[data-i18n="mCapNote"]');
