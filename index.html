@@ -71,6 +71,48 @@
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://odongho132.github.io/rental-true-cost/#faq",
+  "inLanguage": "en",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What are rental car hidden fees?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "At US airports the posted daily rate is only part of the bill. Expect an airport concession recovery fee (10–14.29% of the rental subtotal in our presets), a customer facility charge (CFC, $0–$9/day, capped at 5–7 days at some airports), sales tax (4.71–9.5% in our presets) and state rental car taxes (12% in Nevada and New York, $2/day in Florida, $7.50/day in Hawaii, $5/day in New Jersey). A vehicle license fee ($2/day) and energy recovery fee ($1/day) are also common. These estimates use public rate schedules and are not a quote."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is airport vs off-airport car rental cheaper?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Airport pickups usually include the concession recovery fee and CFC, which can add 40–60% to a short rental. An off-airport (city) location often avoids those airport fees but adds a transfer cost — our comparison assumes about $35 round trip — and may have fewer cars or shorter hours. Compare the 5 booking routes with your dates and rate; no savings are guaranteed."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does a rental car toll pass cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Two models are common. Pay-per-toll-day (Enterprise, Alamo and National style) charges about $4.95 per day you use a toll road, capped at $34.65 per rental. An unlimited state pass (Hertz, Dollar and Thrifty PlatePass style) costs about $11.99–$33.99 per day depending on the state. If you use toll roads on only one or two days, the per-day option can be far cheaper than an unlimited pass; if you plan no tolls, decline both. Rates and availability vary by company and state."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does my credit card cover rental car damage or insurance?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Many credit cards offer a collision damage waiver (CDW) for damage to the rental car, but not liability. Check whether your card's coverage is primary or secondary, and whether you still need supplemental liability insurance (SLI). If you decline the loss damage waiver (LDW) and rely on your card, pay with that card and make sure the cardholder is the driver. This site provides comparison estimates only — not legal, insurance or financial advice."
+      }
+    }
+  ]
+}
+</script>
 <script>
 /* Early theme + language attribute to avoid a flash on load. */
 (function () {
@@ -363,6 +405,12 @@ table.method-table thead th{font-size:11px;text-transform:uppercase;letter-spaci
 table.method-table td:first-child{font-weight:650;width:36%}
 .sources{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.65;color:var(--muted)}
 .cap-note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.55}
+
+/* FAQ */
+.faq-list{display:grid;gap:10px;margin-top:12px}
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;box-shadow:var(--shadow)}
+details.faq>summary{cursor:pointer;font-weight:650;font-size:14px;padding:14px 0;line-height:1.45}
+details.faq>p{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted)}
 
 /* Footer */
 .footer{margin-top:38px;padding-bottom:48px}
@@ -716,13 +764,24 @@ html[lang="ko"] body,html[lang="ja"] body{word-break:keep-all}
     </details>
   </section>
 
+  <section class="container block" id="faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle" data-i18n="faqTitle">Frequently asked questions about US car rental costs</h2>
+    <div class="faq-list">
+      <details class="faq"><summary data-i18n="faqQ1">What are rental car hidden fees?</summary><p data-i18n="faqA1">At US airports the posted daily rate is only part of the bill. Expect an airport concession recovery fee (10–14.29% of the rental subtotal in our presets), a customer facility charge (CFC, $0–$9/day, capped at 5–7 days at some airports), sales tax (4.71–9.5% in our presets) and state rental car taxes (12% in Nevada and New York, $2/day in Florida, $7.50/day in Hawaii, $5/day in New Jersey). A vehicle license fee ($2/day) and energy recovery fee ($1/day) are also common. These estimates use public rate schedules and are not a quote.</p></details>
+      <details class="faq"><summary data-i18n="faqQ2">Is airport vs off-airport car rental cheaper?</summary><p data-i18n="faqA2">Airport pickups usually include the concession recovery fee and CFC, which can add 40–60% to a short rental. An off-airport (city) location often avoids those airport fees but adds a transfer cost — our comparison assumes about $35 round trip — and may have fewer cars or shorter hours. Compare the 5 booking routes with your dates and rate; no savings are guaranteed.</p></details>
+      <details class="faq"><summary data-i18n="faqQ3">How much does a rental car toll pass cost?</summary><p data-i18n="faqA3">Two models are common. Pay-per-toll-day (Enterprise, Alamo and National style) charges about $4.95 per day you use a toll road, capped at $34.65 per rental. An unlimited state pass (Hertz, Dollar and Thrifty PlatePass style) costs about $11.99–$33.99 per day depending on the state. If you use toll roads on only one or two days, the per-day option can be far cheaper than an unlimited pass; if you plan no tolls, decline both. Rates and availability vary by company and state.</p></details>
+      <details class="faq"><summary data-i18n="faqQ4">Does my credit card cover rental car damage or insurance?</summary><p data-i18n="faqA4">Many credit cards offer a collision damage waiver (CDW) for damage to the rental car, but not liability. Check whether your card's coverage is primary or secondary, and whether you still need supplemental liability insurance (SLI). If you decline the loss damage waiver (LDW) and rely on your card, pay with that card and make sure the cardholder is the driver. This site provides comparison estimates only — not legal, insurance or financial advice.</p></details>
+    </div>
+  </section>
+
   <footer class="container footer">
     <div class="disclaimer-box">
       <h2 data-i18n="disclaimerTitle">Disclaimer</h2>
       <p data-i18n="disclaimer"></p>
     </div>
     <p class="small" data-i18n="footerNote"></p>
-    <p class="small footer-tools"><a href="https://odongho132.github.io/" data-i18n="footerToolsLead">More free tools from Dongho Digital</a> — <a href="https://odongho132.github.io/aeo-checker/" data-i18n="footerToolsAeo">AEO Readiness Checker</a> · <a href="https://odongho132.github.io/creator-tax-hub/" data-i18n="footerToolsTax">Creator Tax Hub (1099 set-aside)</a></p>
+    <p class="small footer-privacy" data-i18n="footerPrivacy">Your inputs stay in your browser and are never sent to a server.</p>
+    <p class="small footer-tools"><a href="https://odongho132.github.io/" data-i18n="footerToolsLead">More free tools from Dongho Digital</a> — <a href="https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&amp;utm_medium=footer" data-i18n="footerToolsAeo">AEO Readiness Checker</a> · <a href="https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&amp;utm_medium=footer" data-i18n="footerToolsTax">Creator Tax Hub (1099 set-aside)</a></p>
   </footer>
 </main>
 
@@ -1014,7 +1073,17 @@ const I18N = {
     footerNote: "No sign-up · No personal data collected · Estimates only",
     footerToolsLead: "More free tools from Dongho Digital",
     footerToolsAeo: "AEO Readiness Checker",
-    footerToolsTax: "Creator Tax Hub (1099 set-aside)"
+    footerToolsTax: "Creator Tax Hub (1099 set-aside)",
+    footerPrivacy: "Your inputs stay in your browser and are never sent to a server.",
+    faqTitle: "Frequently asked questions about US car rental costs",
+    faqQ1: "What are rental car hidden fees?",
+    faqA1: "At US airports the posted daily rate is only part of the bill. Expect an airport concession recovery fee (10–14.29% of the rental subtotal in our presets), a customer facility charge (CFC, $0–$9/day, capped at 5–7 days at some airports), sales tax (4.71–9.5% in our presets) and state rental car taxes (12% in Nevada and New York, $2/day in Florida, $7.50/day in Hawaii, $5/day in New Jersey). A vehicle license fee ($2/day) and energy recovery fee ($1/day) are also common. These estimates use public rate schedules and are not a quote.",
+    faqQ2: "Is airport vs off-airport car rental cheaper?",
+    faqA2: "Airport pickups usually include the concession recovery fee and CFC, which can add 40–60% to a short rental. An off-airport (city) location often avoids those airport fees but adds a transfer cost — our comparison assumes about $35 round trip — and may have fewer cars or shorter hours. Compare the 5 booking routes with your dates and rate; no savings are guaranteed.",
+    faqQ3: "How much does a rental car toll pass cost?",
+    faqA3: "Two models are common. Pay-per-toll-day (Enterprise, Alamo and National style) charges about $4.95 per day you use a toll road, capped at $34.65 per rental. An unlimited state pass (Hertz, Dollar and Thrifty PlatePass style) costs about $11.99–$33.99 per day depending on the state. If you use toll roads on only one or two days, the per-day option can be far cheaper than an unlimited pass; if you plan no tolls, decline both. Rates and availability vary by company and state.",
+    faqQ4: "Does my credit card cover rental car damage or insurance?",
+    faqA4: "Many credit cards offer a collision damage waiver (CDW) for damage to the rental car, but not liability. Check whether your card's coverage is primary or secondary, and whether you still need supplemental liability insurance (SLI). If you decline the loss damage waiver (LDW) and rely on your card, pay with that card and make sure the cardholder is the driver. This site provides comparison estimates only — not legal, insurance or financial advice."
   },
   ko: {
     metaTitle: "렌터카 진짜 총액 — 미국 렌터카 숨은 비용 계산기",
@@ -1260,7 +1329,17 @@ const I18N = {
     footerNote: "가입 없음 · 개인정보 수집 없음 · 추정치입니다",
     footerToolsLead: "Dongho Digital의 다른 무료 도구",
     footerToolsAeo: "AEO 진단기",
-    footerToolsTax: "프리랜서 세무 허브"
+    footerToolsTax: "프리랜서 세무 허브",
+    footerPrivacy: "입력한 값은 브라우저에만 남고 서버로 전송되지 않습니다.",
+    faqTitle: "미국 렌터카 비용 자주 묻는 질문",
+    faqQ1: "렌터카 숨은 비용에는 어떤 것이 있나요?",
+    faqA1: "미국 공항 렌터카 청구서에는 표시된 일일 요금 외에 공항 양보회수비(저희 프리셋 기준 렌트 소계의 10–14.29%), 고객시설이용료(CFC, 하루 $0–$9, 일부 공항은 5–7일 상한), 판매세(프리셋 기준 4.71–9.5%), 주 렌터카세(네바다·뉴욕 12%, 플로리다 하루 $2, 하와이 하루 $7.50, 뉴저지 하루 $5)가 붙습니다. 차량 등록세(하루 $2)와 에너지 회수 수수료(하루 $1)도 흔합니다. 이 추정치는 공개 요율표를 바탕으로 한 것이며 실제 견적이 아닙니다.",
+    faqQ2: "공항 픽업과 공항 밖 픽업 중 어디가 더 저렴한가요?",
+    faqA2: "공항 픽업에는 보통 양보회수비와 CFC가 붙어 짧은 렌트 요금을 40–60%까지 올릴 수 있습니다. 시내(공항 밖) 지점은 이런 공항 수수료를 피하는 경우가 많지만 이동 비용이 늘고(저희 비교는 왕복 약 $35 가정), 차량이 적거나 영업시간이 짧을 수 있습니다. 날짜와 요금을 입력해 5가지 예약 경로를 비교해 보세요. 절감을 보장하지는 않습니다.",
+    faqQ3: "렌터카 통행료 패스는 얼마인가요?",
+    faqA3: "두 가지 방식이 흔합니다. 통행일만 후불(Enterprise·Alamo·National 방식)은 통행료 도로를 쓴 날 하루 약 $4.95, 렌트당 최대 $34.65입니다. 주별 무제한 패스(Hertz·Dollar·Thrifty PlatePass 방식)는 주에 따라 하루 약 $11.99–$33.99입니다. 통행료 도로를 하루나 이틀만 쓴다면 통행일만 후불이 무제한 패스보다 훨씬 쌀 수 있고, 통행료를 낼 일이 없다면 둘 다 거절하세요. 요율과 제공 여부는 업체·주마다 다릅니다.",
+    faqQ4: "신용카드로 렌터카 손상이나 보험이 보장되나요?",
+    faqA4: "많은 신용카드가 렌터카 손상에 대한 차량 손해 면책(CDW)을 제공하지만 책임 보험은 아닙니다. 카드 보장이 1차인지 2차인지, 별도로 추가 책임 보험(SLI)이 필요한지 확인하세요. 차량 손해 면책(LDW)을 거절하고 카드 보장에 의존한다면 그 카드로 결제하고 카드 명의자가 운전자인지 확인하세요. 이 사이트는 비교용 추정치만 제공하며 법률·보험·재무 조언이 아닙니다."
   },
   zh: {
     metaTitle: "租车真实总价 — 美国租车隐藏费用计算器",
@@ -1506,7 +1585,17 @@ const I18N = {
     footerNote: "无需注册 · 不收集个人数据 · 仅供参考",
     footerToolsLead: "Dongho Digital 的其他免费工具",
     footerToolsAeo: "AEO 就绪度检测器",
-    footerToolsTax: "自由职业者税务中心"
+    footerToolsTax: "自由职业者税务中心",
+    footerPrivacy: "您的输入只保存在浏览器中，不会发送到服务器。",
+    faqTitle: "美国租车费用常见问题",
+    faqQ1: "租车隐藏费用有哪些？",
+    faqA1: "在美国机场租车，标出的日租金只是账单的一部分。还要加上机场特许经营回收费（本站预设为租车小计的 10–14.29%）、客户设施费（CFC，每天 $0–$9，部分机场设 5–7 天上限）、销售税（预设 4.71–9.5%）和州租车税（内华达州和纽约州 12%、佛罗里达州每天 $2、夏威夷州每天 $7.50、新泽西州每天 $5）。车辆牌照费（每天 $2）和能源回收费（每天 $1）也很常见。这些估算基于公开费率表，并非报价。",
+    faqQ2: "机场取车和机场外取车哪个更便宜？",
+    faqA2: "机场取车通常要加收特许经营回收费和 CFC，可能让短租费用增加 40–60%。机场外的市区门店往往能避开这些机场费用，但会增加往返交通成本（本站比较按往返约 $35 假设），车辆也可能更少或营业时间更短。请用您的日期和租金比较 5 种预订方式；本站不保证一定省钱。",
+    faqQ3: "租车通行费套餐要多少钱？",
+    faqA3: "常见的有两种模式。按通行日计费（Enterprise、Alamo、National 一类）：使用收费公路的每一天约 $4.95，每次租车最多 $34.65。州内无限通行卡（Hertz、Dollar、Thrifty 的 PlatePass 一类）：视州而定，每天约 $11.99–$33.99。如果只在一两天走收费公路，按通行日计费可能比无限通行卡便宜得多；如果不打算走收费公路，两种都拒绝即可。费率和是否提供因公司和州而异。",
+    faqQ4: "信用卡能覆盖租车损坏或保险吗？",
+    faqA4: "许多信用卡提供车辆碰撞损害豁免（CDW），但只保租车本身的损坏，不保第三方责任。请确认您的卡是主保险还是次要保险，以及是否仍需要补充责任险（SLI）。如果您拒绝损失损害豁免（LDW）并依赖信用卡，请用该卡付款，并确保持卡人就是驾驶人。本站只提供比较用的估算，不构成法律、保险或财务建议。"
   },
   vi: {
     metaTitle: "Tổng Chi Phí Thuê Xe Thật — Máy tính phí ẩn thuê xe tại Mỹ",
@@ -1752,7 +1841,17 @@ const I18N = {
     footerNote: "Không cần đăng ký · Không thu thập dữ liệu cá nhân · Chỉ là ước tính",
     footerToolsLead: "Các công cụ miễn phí khác từ Dongho Digital",
     footerToolsAeo: "Công cụ kiểm tra AEO",
-    footerToolsTax: "Trung tâm thuế cho freelancer"
+    footerToolsTax: "Trung tâm thuế cho freelancer",
+    footerPrivacy: "Dữ liệu bạn nhập chỉ lưu trong trình duyệt và không được gửi đến máy chủ.",
+    faqTitle: "Câu hỏi thường gặp về chi phí thuê xe ở Mỹ",
+    faqQ1: "Phí ẩn khi thuê xe gồm những gì?",
+    faqA1: "Tại các sân bay Mỹ, giá thuê theo ngày niêm yết chỉ là một phần hóa đơn. Bạn còn phải trả phí hoàn trả nhượng quyền sân bay (10–14,29% tiền thuê phụ trong các mức cài sẵn của chúng tôi), phí cơ sở phục vụ khách hàng (CFC, $0–$9/ngày, một số sân bay giới hạn 5–7 ngày), thuế bán hàng (4,71–9,5% trong các mức cài sẵn) và thuế thuê xe của bang (Nevada và New York 12%, Florida $2/ngày, Hawaii $7,50/ngày, New Jersey $5/ngày). Phí giấy phép xe ($2/ngày) và phí thu hồi năng lượng ($1/ngày) cũng thường gặp. Các ước tính này dựa trên biểu phí công khai và không phải báo giá.",
+    faqQ2: "Thuê xe tại sân bay hay ngoài sân bay rẻ hơn?",
+    faqA2: "Nhận xe tại sân bay thường gồm phí hoàn trả nhượng quyền và CFC, có thể cộng thêm 40–60% cho thuê ngắn ngày. Điểm nhận xe ngoài sân bay (trong thành phố) thường tránh được các phí sân bay này nhưng phát sinh chi phí đi lại — bảng so sánh của chúng tôi giả định khoảng $35 khứ hồi — và có thể có ít xe hơn hoặc giờ mở cửa ngắn hơn. Hãy so sánh 5 cách đặt xe với ngày và giá của bạn; không đảm bảo tiết kiệm.",
+    faqQ3: "Gói phí đường bộ khi thuê xe giá bao nhiêu?",
+    faqA3: "Có hai hình thức phổ biến. Trả theo ngày dùng đường thu phí (kiểu Enterprise, Alamo, National): khoảng $4,95 cho mỗi ngày dùng đường thu phí, tối đa $34,65 mỗi lần thuê. Gói không giới hạn theo bang (kiểu Hertz, Dollar, Thrifty PlatePass): khoảng $11,99–$33,99 mỗi ngày tùy bang. Nếu chỉ dùng đường thu phí một hoặc hai ngày, trả theo ngày có thể rẻ hơn nhiều so với gói không giới hạn; nếu không định đi đường thu phí, hãy từ chối cả hai. Giá và việc có gói hay không tùy công ty và bang.",
+    faqQ4: "Thẻ tín dụng có bảo hiểm thiệt hại hay bảo hiểm thuê xe không?",
+    faqA4: "Nhiều thẻ tín dụng cung cấp bảo hiểm miễn trừ thiệt hại va chạm (CDW) cho thiệt hại của xe thuê, nhưng không bảo hiểm trách nhiệm dân sự. Hãy kiểm tra bảo hiểm của thẻ là chính hay phụ, và bạn có còn cần bảo hiểm trách nhiệm bổ sung (SLI) hay không. Nếu bạn từ chối bảo hiểm miễn trừ thiệt hại (LDW) và dựa vào thẻ, hãy thanh toán bằng thẻ đó và bảo đảm chủ thẻ là người lái. Trang này chỉ cung cấp ước tính để so sánh — không phải tư vấn pháp lý, bảo hiểm hay tài chính."
   },
   ja: {
     metaTitle: "レンタカー真の総額 — 米国レンタカーの隠れ費用計算機",
@@ -1998,7 +2097,17 @@ const I18N = {
     footerNote: "登録不要・個人情報の収集なし・あくまで推定値",
     footerToolsLead: "Dongho Digital の他の無料ツール",
     footerToolsAeo: "AEO 対応チェッカー",
-    footerToolsTax: "フリーランス税務ハブ"
+    footerToolsTax: "フリーランス税務ハブ",
+    footerPrivacy: "入力内容はブラウザ内にとどまり、サーバーには送信されません。",
+    faqTitle: "米国レンタカー費用のよくある質問",
+    faqQ1: "レンタカーの隠れた費用には何がありますか？",
+    faqA1: "米国の空港でレンタカーを借りると、表示の1日料金は請求額の一部にすぎません。空港のコンセッション回収手数料（本サイトのプリセットではレンタル小計の10–14.29%）、顧客施設利用料（CFC、1日$0–$9、一部空港は5–7日が上限）、売上税（プリセットでは4.71–9.5%）、州のレンタカー税（ネバダ州・ニューヨーク州は12%、フロリダ州は1日$2、ハワイ州は1日$7.50、ニュージャージー州は1日$5）が加わります。車両登録費（1日$2）やエネルギー回収費（1日$1）も一般的です。これらは公開料金表に基づく推定であり、見積もりではありません。",
+    faqQ2: "空港と空港外ではどちらが安く借りられますか？",
+    faqA2: "空港でのピックアップには通常コンセッション回収手数料とCFCが含まれ、短期レンタルでは40–60%ほど高くなる場合があります。空港外（市内）の店舗はこうした空港手数料を避けられますが、移動費がかかり（本サイトの比較では往復約$35を想定）、車両数が少なかったり営業時間が短かったりします。日付と料金を入れて5つの予約ルートを比較してください。節約は保証されません。",
+    faqQ3: "レンタカーの有料道路パスはいくらですか？",
+    faqA3: "一般的に2つの方式があります。通行日ごとの後払い（Enterprise・Alamo・National 方式）は、有料道路を使った1日につき約$4.95、1回のレンタルで最大$34.65です。州ごとの乗り放題パス（Hertz・Dollar・Thrifty の PlatePass 方式）は州に応じて1日約$11.99–$33.99です。有料道路を1〜2日だけ使うなら、通行日ごとの方式が乗り放題パスよりずっと安く済むことがあります。有料道路を使う予定がなければどちらも断りましょう。料金と提供状況は会社・州によって異なります。",
+    faqQ4: "クレジットカードでレンタカーの損害や保険はカバーされますか？",
+    faqA4: "多くのクレジットカードはレンタカー本体の損害に対する車両損害免責（CDW）を提供しますが、対人・対物賠償は含みません。カードの補償が一次か二次か、追加の賠償責任保険（SLI）が必要かを確認してください。車両損害免責（LDW）を断ってカード補償に頼る場合は、そのカードで支払い、カード名義人本人が運転するようにしてください。本サイトは比較用の推定のみを提供し、法律・保険・財務の助言ではありません。"
   }
 };
 

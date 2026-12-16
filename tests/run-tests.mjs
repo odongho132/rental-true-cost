@@ -14,6 +14,7 @@
  *   7. DOM interactions, shareable URL, quote summary copy, live-price deep links
  *   8. Affiliate CTAs, theme, checklist, accessibility, single-file + SEO checks
  *   9. Static HTML defaults: 17-row assumption table + no-commission notice before JS runs
+ *  12. Footer cross-links (UTM), browser-only privacy notice, visible FAQ + FAQPage JSON-LD
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -1047,6 +1048,119 @@ section("11. Static HTML defaults (assumption table & no-commission notice)");
   }
   ok(live.errors.length === 0, "no runtime errors in static-default checks", live.errors.join(" | "));
   live.window.close();
+}
+
+/* ================================================================
+   12. Footer cross-links, privacy notice, FAQ + FAQPage JSON-LD
+   (Muse row 197 / Gemini row 198 QA — crawlers must see it before JS runs)
+   ================================================================ */
+section("12. Footer cross-links, privacy notice & FAQ schema");
+{
+  const { window } = boot();
+  const R = window.__RTC__;
+  const EN = R.I18N.en;
+  window.close();
+
+  const raw = new JSDOM(html, { url: "https://rental-true-cost.test/" });
+  const rawDoc = raw.window.document;
+
+  /* --- footer: More free tools cross-links with UTM --- */
+  const toolsP = rawDoc.querySelector("footer .footer-tools");
+  ok(toolsP != null, "footer has a .footer-tools paragraph in static HTML");
+  const toolsLinks = toolsP ? Array.from(toolsP.querySelectorAll("a")) : [];
+  eq(toolsLinks.length, 3, "footer tools paragraph has exactly 3 cross-links");
+  const hrefs = toolsLinks.map((a) => a.getAttribute("href"));
+  ok(hrefs.includes("https://odongho132.github.io/"), "footer links to the root hub", hrefs.join(" | "));
+  ok(hrefs.includes("https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the AEO checker with rental_true_cost/footer UTM", hrefs.join(" | "));
+  ok(hrefs.includes("https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the tax hub with rental_true_cost/footer UTM", hrefs.join(" | "));
+  ok(toolsP && /More free tools/i.test(toolsP.textContent), "footer carries the 'More free tools' label");
+  ok(toolsLinks.every((a) => (a.getAttribute("href") || "").startsWith("https://odongho132.github.io/")), "every footer tool link is an absolute https link");
+  ok(toolsLinks.every((a) => a.getAttribute("target") == null || a.getAttribute("rel") != null), "any target=_blank footer link carries rel");
+  eq(toolsLinks[0] && toolsLinks[0].textContent.trim(), EN.footerToolsLead, "static footer lead text matches the EN dictionary");
+
+  /* --- footer: browser-only privacy notice --- */
+  const privacy = rawDoc.querySelector('footer [data-i18n="footerPrivacy"]');
+  ok(privacy != null, "footer privacy notice element exists in static HTML");
+  ok(privacy && privacy.textContent.trim() === EN.footerPrivacy, "static privacy notice matches the EN dictionary value");
+  ok(privacy && /browser/i.test(privacy.textContent) && /server/i.test(privacy.textContent), "EN privacy notice says inputs stay in the browser and are not sent to a server");
+  ok(privacy && privacy.textContent.trim() !== "" && !/\{[A-Za-z0-9_]+\}/.test(privacy.textContent), "static privacy notice has no unresolved placeholders");
+  ok(privacy && !/umami|cookie|analytics/i.test(privacy.textContent), "privacy notice makes no analytics claim the page does not implement");
+
+  /* --- FAQ section: visible, static, 4 questions --- */
+  const faqSec = rawDoc.querySelector("section#faq");
+  ok(faqSec != null, "FAQ section exists in static HTML");
+  const faqTitle = faqSec ? faqSec.querySelector("h2") : null;
+  ok(faqTitle != null && faqTitle.getAttribute("data-i18n") === "faqTitle", "FAQ has a translated h2 heading");
+  eq(faqTitle && faqTitle.textContent.trim(), EN.faqTitle, "FAQ heading static text matches the EN dictionary");
+  const faqItems = faqSec ? Array.from(faqSec.querySelectorAll("details.faq")) : [];
+  eq(faqItems.length, 4, "FAQ has 4 visible question entries");
+  for (let i = 0; i < 4; i++) {
+    const n = i + 1;
+    const item = faqItems[i];
+    const sum = item ? item.querySelector("summary") : null;
+    const ans = item ? item.querySelector("p") : null;
+    ok(sum != null && sum.getAttribute("data-i18n") === "faqQ" + n, `FAQ Q${n} summary bound to faqQ${n}`);
+    ok(ans != null && ans.getAttribute("data-i18n") === "faqA" + n, `FAQ A${n} bound to faqA${n}`);
+    eq(sum && sum.textContent.trim(), EN["faqQ" + n], `FAQ Q${n} static text matches the EN dictionary`);
+    eq(ans && ans.textContent.trim(), EN["faqA" + n], `FAQ A${n} static text matches the EN dictionary`);
+    ok(ans && ans.textContent.trim().length >= 80, `FAQ A${n} is a substantive answer`, ans ? ans.textContent.trim().length : 0);
+  }
+  const faqText = faqSec ? faqSec.textContent : "";
+  ok(/hidden fees/i.test(EN.faqQ1), "FAQ covers the 'rental hidden fees' topic");
+  ok(/airport vs off-airport/i.test(EN.faqQ2), "FAQ covers the 'airport vs off-airport car rental' topic");
+  ok(/not a quote/i.test(EN.faqA1) && /no savings are guaranteed/i.test(EN.faqA2), "FAQ keeps no-quote / no-guarantee wording");
+  ok(!/guarantee[sd]?\s+(the\s+)?(lowest|cheapest|savings|price|quote)/i.test(faqText), "FAQ makes no price or savings guarantee");
+  ok(!/best price|lowest price guaranteed/i.test(faqText), "FAQ makes no superlative price claim");
+
+  /* --- FAQPage JSON-LD matches the visible English FAQ --- */
+  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  eq(ldBlocks.length, 2, "page has two JSON-LD blocks (WebApplication + FAQPage)");
+  let faqLd = null;
+  try { faqLd = JSON.parse(ldBlocks[1]); } catch (e) {}
+  ok(faqLd != null, "FAQPage JSON-LD parses as JSON");
+  if (faqLd) {
+    eq(faqLd["@context"], "https://schema.org", "FAQPage JSON-LD has schema.org context");
+    eq(faqLd["@type"], "FAQPage", "second JSON-LD block is FAQPage");
+    eq(faqLd["@id"], "https://odongho132.github.io/rental-true-cost/#faq", "FAQPage @id targets the live FAQ section");
+    eq(faqLd.inLanguage, "en", "FAQPage inLanguage is en (matches the static HTML language)");
+    const qs = Array.isArray(faqLd.mainEntity) ? faqLd.mainEntity : [];
+    eq(qs.length, 4, "FAQPage lists 4 questions");
+    for (let i = 0; i < qs.length; i++) {
+      const n = i + 1;
+      eq(qs[i]["@type"], "Question", `FAQPage entry ${n} is a Question`);
+      eq(qs[i].name, EN["faqQ" + n], `FAQPage Q${n} matches the visible EN dictionary question`);
+      eq(qs[i].acceptedAnswer && qs[i].acceptedAnswer["@type"], "Answer", `FAQPage entry ${n} has an Answer`);
+      eq(qs[i].acceptedAnswer && qs[i].acceptedAnswer.text, EN["faqA" + n], `FAQPage A${n} matches the visible EN dictionary answer`);
+    }
+    const seenQ = new Set(qs.map((q) => q.name));
+    eq(seenQ.size, qs.length, "FAQPage questions are unique");
+    ok(!/guarantee[sd]?\s+(the\s+)?(lowest|cheapest|savings|price|quote)/i.test(JSON.stringify(faqLd)), "FAQPage schema makes no price or savings guarantee");
+  }
+
+  /* --- every language: footer links keep UTM, privacy + FAQ translate --- */
+  const live = boot({ language: "en-US", url: "https://rental-true-cost.test/?p=lax&pd=2026-03-02&rd=2026-03-07&l=en" });
+  const doc = live.document;
+  const lan = live.window.__RTC__.LANGS;
+  eq(lan.join(","), "en,ko,zh,vi,ja", "same 5 languages cover footer, privacy and FAQ");
+  for (const l of lan) {
+    doc.querySelector(`.lang-btn[data-lang="${l}"]`).click();
+    const D = live.window.__RTC__.I18N[l];
+    const hrefAfter = Array.from(doc.querySelectorAll("footer .footer-tools a")).map((a) => a.getAttribute("href"));
+    ok(hrefAfter.includes("https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&utm_medium=footer") && hrefAfter.includes("https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&utm_medium=footer"), `[${l}] footer cross-links keep UTM after language switch`, hrefAfter.join(" | "));
+    eq(text(doc, 'footer [data-i18n="footerPrivacy"]'), D.footerPrivacy, `[${l}] privacy notice translated`);
+    eq(text(doc, "#faq h2"), D.faqTitle, `[${l}] FAQ heading translated`);
+    for (let i = 1; i <= 4; i++) {
+      const q = doc.querySelector(`#faq details.faq:nth-child(${i}) summary`);
+      const a = doc.querySelector(`#faq details.faq:nth-child(${i}) p`);
+      eq(q && q.textContent, D["faqQ" + i], `[${l}] FAQ Q${i} translated`);
+      eq(a && a.textContent, D["faqA" + i], `[${l}] FAQ A${i} translated`);
+    }
+    const faqShown = doc.querySelector("#faq");
+    ok(faqShown && faqShown.offsetParent !== undefined, `[${l}] FAQ section is present in the rendered DOM`);
+  }
+  ok(live.errors.length === 0, "no runtime errors in footer/privacy/FAQ checks", live.errors.join(" | "));
+  live.window.close();
+  raw.window.close();
 }
 
 /* ---------------- summary ---------------- */
