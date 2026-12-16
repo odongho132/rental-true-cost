@@ -983,10 +983,11 @@ section("11. Static HTML defaults (assumption table & no-commission notice)");
   for (const l of R.LANGS) {
     const copy = R.I18N[l].liveNote + " " + R.I18N[l].liveDisclosure;
     ok(!affiliateWords.test(copy), `[${l}] live-price copy does not call the booking site a partner/affiliate`, copy.slice(0, 60));
+    ok(!affiliateWords.test(R.I18N[l].liveAria), `[${l}] live link aria label does not call the site a partner/affiliate`, R.I18N[l].liveAria);
   }
 
   /* After JS boots, defaults stay in place and language switching overwrites them. */
-  const live = boot({ language: "en-US" });
+  const live = boot({ language: "en-US", url: "https://rental-true-cost.test/?p=lax&pd=2026-03-02&rd=2026-03-07&l=en" });
   const doc = live.document;
   const renderedCells = Array.from(doc.querySelectorAll(".method-table tbody td"));
   eq(renderedCells.length, 34, "rendered assumption table keeps all 34 cells");
@@ -999,6 +1000,8 @@ section("11. Static HTML defaults (assumption table & no-commission notice)");
     ok(bad.length === 0, `[${l}] assumption table cells all translated`, bad.slice(0, 3).map((td) => td.getAttribute("data-i18n")).join(","));
     ok(text(doc, '[data-i18n="liveDisclosure"]') === D.liveDisclosure, `[${l}] disclosure translated`);
     ok(D.liveDisclosure.trim() !== "" && text(doc, '[data-i18n="liveDisclosure"]').trim() !== "", `[${l}] disclosure is not empty`);
+    const liveAria = Array.from(doc.querySelectorAll("#liveActions a")).map((a) => a.getAttribute("aria-label") || "");
+    ok(liveAria.length > 0 && liveAria.every((label) => label.includes(D.liveAria)), `[${l}] live deep links announce the neutral aria label`, liveAria.join(" | "));
   }
   ok(live.errors.length === 0, "no runtime errors in static-default checks", live.errors.join(" | "));
   live.window.close();
