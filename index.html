@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" id="metaDesc" content="">
+<meta name="theme-color" content="#0d9488">
+<meta name="color-scheme" content="light dark">
+<title data-i18n="metaTitle">Rental True Cost — US car rental hidden-fee calculator</title>
+<script>
+/* Early theme + language attribute to avoid a flash on load. */
+(function () {
+  try {
+    var th = localStorage.getItem("rtc_theme");
+    if (!th) {
+      th = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", th);
+    var lg = localStorage.getItem("rtc_lang");
+    if (lg) {
+      document.documentElement.setAttribute("lang", lg === "zh" ? "zh-CN" : lg === "vi" ? "vi" : lg);
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+[hidden]{display:none!important}
+:root{
+  color-scheme:light;
+  --bg:#f2f5fa;--bg2:#dcf2ef;
+  --card:#ffffff;--card2:#f7f9fc;
+  --text:#0c1a2e;--muted:#566982;
+  --line:#dfe6f0;--line-strong:#c7d3e3;
+  --accent:#0d9488;--accent-strong:#0f766e;--accent-soft:#ccfbf1;--accent-ink:#0a5c52;
+  --indigo:#4f46e5;--indigo-soft:#e3e8ff;
+  --warn:#a3530a;--warn-soft:#fdf0cf;
+  --best:#047857;--best-soft:#d5f7e8;--best-line:#10b981;
+  --reserve:#e4eaf3;
+  --base-color:#93a4bc;--extra-color:#0d9488;
+  --shadow:0 1px 2px rgba(12,26,46,.05),0 16px 36px -20px rgba(12,26,46,.28);
+  --header:rgba(255,255,255,.84);
+  --focus:#0d9488;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#080f1c;--bg2:#0b2026;
+  --card:#0f1a2c;--card2:#142238;
+  --text:#e7eef9;--muted:#93a4bc;
+  --line:#1e3048;--line-strong:#2c4463;
+  --accent:#2dd4bf;--accent-strong:#5eead4;--accent-soft:#0c3a36;--accent-ink:#99f6e4;
+  --indigo:#a5b4fc;--indigo-soft:#252c63;
+  --warn:#fbbf24;--warn-soft:#382b0c;
+  --best:#34d399;--best-soft:#0b3a2b;--best-line:#34d399;
+  --reserve:#1e3048;
+  --base-color:#5c708c;--extra-color:#2dd4bf;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 20px 44px -22px rgba(0,0,0,.8);
+  --header:rgba(8,15,28,.84);
+  --focus:#2dd4bf;
+}
+html,body{margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic","PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  background:radial-gradient(1200px 520px at 12% -8%,var(--bg2),transparent 68%),var(--bg);
+  color:var(--text);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;
+}
+.container{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.25;margin:0}
+h2{font-size:clamp(21px,2.4vw,27px)}
+h3{font-size:16px}
+p{margin:0}
+a{color:var(--accent-strong)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:30;background:var(--header);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,#0d9488,#0f766e);color:#fff;flex:0 0 auto;box-shadow:0 6px 16px -8px rgba(13,148,136,.85)}
+.logo svg{width:23px;height:23px;display:block}
+.brand-text{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand-text strong{font-size:15.5px;letter-spacing:-.01em}
+.brand-text small{color:var(--muted);font-size:11.5px}
+.header-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang-switch{display:flex;padding:3px;background:var(--card2);border:1px solid var(--line);border-radius:999px;gap:2px}
+.lang-btn{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.lang-btn:hover{color:var(--text)}
+.lang-btn[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 4px 10px -6px var(--accent)}
+:root[data-theme="dark"] .lang-btn[aria-pressed="true"]{color:#04221f}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.icon-btn:hover{border-color:var(--line-strong)}
+.icon-btn svg{width:18px;height:18px}
+#iconSun{display:none}
+:root[data-theme="dark"] #iconSun{display:block}
+:root[data-theme="dark"] #iconMoon{display:none}
+
+/* Hero */
+.hero{padding:52px 20px 30px}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:700;letter-spacing:.01em}
+.hero h1{font-size:clamp(28px,4.5vw,45px);letter-spacing:-.03em;margin:16px 0 12px;max-width:880px;line-height:1.16}
+.hero-sub{color:var(--muted);font-size:clamp(15px,1.7vw,17.5px);max-width:780px;line-height:1.55}
+
+/* Panels & sections */
+.block{margin-top:38px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.sub{color:var(--muted);font-size:13.5px;margin:.35em 0 1.1em;line-height:1.5}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 16px;flex-wrap:wrap}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:18px;align-items:start;padding-top:6px}
+@media (max-width:940px){.calc-grid{grid-template-columns:1fr}}
+
+/* Inputs */
+.field{margin:0 0 14px;border:0;padding:0;min-width:0}
+.field>label,.field>legend{display:block;font-size:13px;font-weight:650;margin-bottom:6px;padding:0}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type="number"]{width:100%;min-width:0;font:inherit;font-size:16px;font-weight:650;padding:10px 12px;border-radius:11px;border:1px solid var(--line-strong);background:var(--card2);color:var(--text);appearance:textfield;-moz-appearance:textfield}
+input[type="number"]:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.money-input{position:relative}
+.money-input>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:650;pointer-events:none}
+.money-input input{padding-left:26px}
+.hint{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;line-height:1.35}
+.opt-grid{display:grid;gap:8px}
+.opt-grid.two{grid-template-columns:1fr 1fr}
+.opt-grid.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:420px){.opt-grid.two{grid-template-columns:1fr}}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.opt-body{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);transition:border-color .15s,background .15s;height:100%}
+.opt-body strong{font-size:13.5px;font-weight:650;line-height:1.3}
+.opt-body small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.opt:hover .opt-body{border-color:var(--line-strong)}
+.opt input:checked+.opt-body{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.opt input:checked+.opt-body strong{color:var(--accent-ink)}
+.opt input:focus-visible+.opt-body{outline:2px solid var(--focus);outline-offset:2px}
+.opt-grid.compact .opt-body{align-items:center;padding:8px 6px;text-align:center}
+.form-actions{display:flex;justify-content:flex-start;margin-top:2px}
+.btn-ghost{font:inherit;font-size:13px;font-weight:650;color:var(--muted);background:transparent;border:1px solid var(--line-strong);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn-ghost:hover{color:var(--text);background:var(--card2)}
+
+/* Result */
+.result{position:relative;overflow:hidden}
+.result::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--accent),#6366f1)}
+.result-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tag-est{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--card2);border:1px solid var(--line);color:var(--muted);padding:3px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.result-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:18px 0 10px}
+.rc-block{min-width:0}
+.mini{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.rc-amount{font-size:23px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
+.rc-amount.big{font-size:clamp(30px,4vw,40px);color:var(--accent-strong);line-height:1.1}
+:root[data-theme="dark"] .rc-amount.big{color:var(--accent)}
+.rc-total{text-align:right}
+.rc-arrow{font-size:22px;color:var(--muted)}
+.extra-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
+.extra-row strong{font-size:15px;font-variant-numeric:tabular-nums;color:var(--warn)}
+.extra-pill{margin-left:auto;font-weight:700;background:var(--card);color:var(--warn);border:1px solid var(--line);padding:2px 9px;border-radius:999px;font-size:12px;white-space:nowrap}
+.stack{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--reserve);margin:14px 0 8px}
+.seg{display:block;height:100%;transition:width .35s ease}
+.seg-base{background:var(--base-color)}
+.seg-extra{background:var(--extra-color)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted)}
+.legend b{color:var(--text);font-variant-numeric:tabular-nums;margin-left:3px;font-weight:650}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.dot-base{background:var(--base-color)}
+.dot-extra{background:var(--extra-color)}
+.bd-title{font-size:13px;color:var(--muted);font-weight:650;margin:18px 0 4px;letter-spacing:0}
+table.bd{width:100%;border-collapse:collapse;font-size:13px}
+table.bd th{text-align:left;font-weight:450;color:var(--text);padding:7px 0;border-bottom:1px dashed var(--line);vertical-align:top}
+table.bd td{text-align:right;padding:7px 0 7px 12px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650}
+table.bd tr:last-child th,table.bd tr:last-child td{border-bottom:0}
+table.bd tr.is-zero th,table.bd tr.is-zero td{color:var(--muted);font-weight:400;opacity:.72}
+.city-memo{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:var(--indigo-soft);color:var(--text);font-size:12px;line-height:1.5}
+
+/* Paths */
+.best-banner{margin:14px 0 16px;padding:12px 16px;border-radius:14px;background:var(--best-soft);border:1px solid var(--best-line);color:var(--text);font-size:14px;font-weight:650;line-height:1.5}
+.paths-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.path-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 14px 14px;box-shadow:var(--shadow);min-width:0}
+.path-card.is-best{border-color:var(--best-line);box-shadow:0 0 0 1px var(--best-line) inset,var(--shadow)}
+.path-card.is-pick{border-color:var(--indigo)}
+.path-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.path-rank{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.path-tag{font-size:10.5px;font-weight:700;letter-spacing:.02em;color:var(--accent-ink);background:var(--accent-soft);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.path-name{font-size:14.5px;line-height:1.3;letter-spacing:-.01em;margin:0 0 6px}
+.path-desc{font-size:11.5px;line-height:1.45;color:var(--muted);margin:0 0 10px}
+.path-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.badge-best{background:var(--best-soft);color:var(--best);border:1px solid var(--best-line)}
+.badge-pick{background:var(--indigo-soft);color:var(--indigo);border:1px solid var(--indigo)}
+.path-total{display:flex;flex-direction:column}
+.path-total .label{font-size:11px;color:var(--muted)}
+.path-total strong{font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.path-card.is-best .path-total strong{color:var(--best)}
+.path-perday{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.path-bar{height:6px;border-radius:999px;background:var(--reserve);margin:10px 0 8px;overflow:hidden}
+.path-bar i{display:block;height:100%;border-radius:999px;background:var(--base-color)}
+.path-card.is-best .path-bar i{background:var(--best-line)}
+.path-diff{font-size:11px;font-weight:650;margin:0 0 8px;line-height:1.35}
+.path-diff.save{color:var(--best)}
+.path-diff.more{color:var(--muted)}
+.path-details{font-size:11.5px;margin:0 0 10px}
+.path-details summary{cursor:pointer;color:var(--muted);font-weight:650;list-style:none;display:flex;align-items:center;gap:4px}
+.path-details summary::-webkit-details-marker{display:none}
+.path-details summary::before{content:"\25B8";font-size:10px}
+.path-details[open] summary::before{content:"\25BE"}
+.path-details ul{list-style:none;margin:6px 0 0;padding:0}
+.path-details li{display:flex;justify-content:space-between;gap:8px;padding:2.5px 0;color:var(--muted)}
+.path-details li span:first-child{min-width:0}
+.path-details li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+.cta{margin-top:auto;display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-size:12.5px;font-weight:700;padding:9px 10px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;line-height:1.3}
+.cta:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+:root[data-theme="dark"] .cta{color:#04221f}
+.cta.is-empty{background:var(--card2);color:var(--muted);border-color:var(--line-strong);font-weight:600}
+.cta.is-empty:hover{background:var(--reserve);color:var(--text)}
+.footnote{font-size:11.5px;color:var(--muted);margin:12px 0 0;line-height:1.55}
+
+/* Scripts */
+.scripts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.script-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.script-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.script-num{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.script-sit{font-size:12px;font-weight:650;color:var(--muted)}
+.script-quote{margin:0 0 10px;font-size:16px;font-weight:650;line-height:1.45;letter-spacing:-.01em;color:var(--text)}
+.script-quote::before{content:"\201C"}
+.script-quote::after{content:"\201D"}
+.script-mean{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.mean-label{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:1px 6px;margin-right:4px}
+.script-other{margin-top:8px;font-size:12px}
+.script-other summary{cursor:pointer;color:var(--muted);font-weight:650}
+.script-other ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.script-other li{display:grid;grid-template-columns:62px 1fr;gap:8px;line-height:1.45;color:var(--muted)}
+.script-other b{color:var(--text);font-weight:650;font-size:11.5px}
+
+/* Checklist & tips */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.two-col{grid-template-columns:1fr}}
+.ck-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ck-progress{font-size:12px;font-weight:650;color:var(--accent-ink);background:var(--accent-soft);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.ck-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ck-item{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.45;cursor:pointer}
+.ck-item:last-child{border-bottom:0}
+.ck-item input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+.ck-item input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.tips-list{list-style:none;margin:8px 0 0;padding:0;counter-reset:tip;display:grid;gap:11px}
+.tips-list li{counter-increment:tip;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:13.5px;line-height:1.5}
+.tips-list li::before{content:counter(tip);width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+
+/* Guide banner */
+.guide-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px;border-radius:18px;background:linear-gradient(120deg,#0f766e,#0d9488 55%,#4f46e5);color:#fff;box-shadow:var(--shadow)}
+.guide-banner h2{color:#fff}
+.guide-banner p{margin:6px 0 0;font-size:13.5px;opacity:.94;max-width:660px;line-height:1.5}
+.guide-banner .cta{width:auto;min-width:180px;margin:0;background:#fff;color:#0f766e;border-color:#fff;flex:0 0 auto}
+.guide-banner .cta:hover{background:#effefb}
+.guide-banner .cta.is-empty{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.55)}
+.guide-banner .cta.is-empty:hover{background:rgba(255,255,255,.26)}
+
+/* Method */
+details.method{padding:0;overflow:hidden}
+details.method>summary{cursor:pointer;padding:18px 22px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+details.method>summary::-webkit-details-marker{display:none}
+details.method>summary::after{content:"+";font-weight:400;color:var(--muted);font-size:18px;line-height:1}
+details.method[open]>summary::after{content:"\2212"}
+.method-body{padding:0 22px 20px}
+.table-scroll{overflow-x:auto}
+table.method-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:540px}
+table.method-table th,table.method-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.method-table thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.method-table td:first-child{font-weight:650;width:36%}
+.sources{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.65;color:var(--muted)}
+.cap-note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.55}
+
+/* Footer */
+.footer{margin-top:38px;padding-bottom:48px}
+.disclaimer-box{background:var(--card);border:1px dashed var(--line-strong);border-radius:16px;padding:18px 20px;font-size:12.5px;color:var(--muted);line-height:1.65}
+.disclaimer-box h2{font-size:14px;color:var(--text);margin-bottom:4px}
+.footer .small{font-size:11.5px;color:var(--muted);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0c1a2e;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px -8px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+:root[data-theme="dark"] .toast{background:#e7eef9;color:#0c1a2e}
+
+@media (max-width:700px){
+  .container{padding:0 14px}
+  .hero{padding:34px 14px 22px}
+  .panel{padding:18px 16px;border-radius:16px}
+  .result-compare{grid-template-columns:1fr;gap:8px}
+  .rc-total{text-align:left}
+  .rc-arrow{display:none}
+  .paths-grid{grid-template-columns:1fr;gap:12px}
+  .scripts-grid{grid-template-columns:1fr}
+  .lang-btn{padding:6px 8px;font-size:12px}
+  .guide-banner{padding:20px 18px}
+  .guide-banner .cta{width:100%}
+}
+@media (max-width:420px){
+  .lang-btn{padding:6px 7px;font-size:11.5px}
+  .brand-text small{display:none}
+  .extra-pill{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  .site-header,.inputs,.hero,.cta,.toast,.btn-ghost{display:none!important}
+  body{background:#fff;color:#000}
+  .panel,.path-card,.script-card,.guide-banner{box-shadow:none;border-color:#bbb;break-inside:avoid}
+  details.method{display:block}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5V19a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1v-1.5h7V19a1 1 0 0 0 1 1H18a1 1 0 0 0 1-1v-2.5"/><path d="M4 16.5v-4l1.8-4.6A2 2 0 0 1 7.7 6.6h8.6a2 2 0 0 1 1.9 1.3L20 12.5v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M4.6 12.5h14.8"/><circle cx="7.5" cy="14.5" r=".9" fill="currentColor"/><circle cx="16.5" cy="14.5" r=".9" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong data-i18n="brand">Rental True Cost</strong>
+        <small data-i18n="tagline">Hidden-fee rental calculator for the US</small>
+      </span>
+    </a>
+    <div class="header-controls">
+      <nav class="lang-switch" data-i18n-aria="langAria" aria-label="Choose language">
+        <button type="button" class="lang-btn" data-lang="en" lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ko" lang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-lang="zh" lang="zh-CN">中文</button>
+        <button type="button" class="lang-btn" data-lang="vi" lang="vi">Tiếng Việt</button>
+        <button type="button" class="lang-btn" data-lang="ja" lang="ja">日本語</button>
+      </nav>
+      <button type="button" class="icon-btn" id="themeBtn" data-i18n-aria="themeAria" aria-label="Toggle dark or light mode">
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero container">
+    <span class="pill" data-i18n="heroBadge">US rental car hidden-fee calculator</span>
+    <h1 data-i18n="heroTitle">Don't compare the daily rate. Compare what you'll actually pay at the counter.</h1>
+    <p class="hero-sub" data-i18n="heroSub">Add airport fees, taxes, insurance, young-driver and extra-driver charges, and toll passes — then compare 5 booking routes side by side.</p>
+  </section>
+
+  <section class="container calc-grid" aria-labelledby="inputTitle">
+    <form class="panel inputs" id="calcForm" novalidate>
+      <h2 id="inputTitle" data-i18n="inputTitle">Your rental details</h2>
+      <p class="sub" data-i18n="inputSub">Most US rental quotes hide these extras until you reach the counter.</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="days" data-i18n="lblDays">Rental days</label>
+          <input type="number" id="days" name="days" min="1" max="30" step="1" inputmode="numeric" value="5">
+          <span class="hint" data-i18n="hintDays">1–30 days</span>
+        </div>
+        <div class="field">
+          <label for="rate" data-i18n="lblRate">Base daily rate ($/day)</label>
+          <div class="money-input"><span aria-hidden="true">$</span><input type="number" id="rate" name="rate" min="1" max="9999" step="1" inputmode="decimal" value="59"></div>
+          <span class="hint" data-i18n="hintRate">As advertised before fees and taxes</span>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend data-i18n="lblPickup">Pickup location</legend>
+        <div class="opt-grid two">
+          <label class="opt"><input type="radio" name="pickup" value="airport" checked><span class="opt-body"><strong data-i18n="pickupAirport">Airport pickup</strong><small data-i18n="pickupAirportHint">Concession fee + CFC apply</small></span></label>
+          <label class="opt"><input type="radio" name="pickup" value="city"><span class="opt-body"><strong data-i18n="pickupCity">City / off-airport location</strong><small data-i18n="pickupCityHint">No airport fees, but add transfer cost</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend data-i18n="lblAge">Driver age</legend>
+        <div class="opt-grid two">
+          <label class="opt"><input type="radio" name="age" value="25plus" checked><span class="opt-body"><strong data-i18n="age25">25 or older</strong><small data-i18n="age25Hint">Standard rates</small></span></label>
+          <label class="opt"><input type="radio" name="age" value="young"><span class="opt-body"><strong data-i18n="ageYoung">21–24 (young driver)</strong><small data-i18n="ageYoungHint">+$27/day surcharge</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend data-i18n="lblInsurance">Insurance coverage</legend>
+        <div class="opt-grid">
+          <label class="opt"><input type="radio" name="insurance" value="card_cdw" checked><span class="opt-body"><strong data-i18n="insCard">Credit card CDW</strong><small data-i18n="insCardHint">Damage covered (check it's primary); SLI still recommended</small></span></label>
+          <label class="opt"><input type="radio" name="insurance" value="personal_us"><span class="opt-body"><strong data-i18n="insPersonal">US personal auto insurance</strong><small data-i18n="insPersonalHint">Usually extends to rentals (check your policy)</small></span></label>
+          <label class="opt"><input type="radio" name="insurance" value="none"><span class="opt-body"><strong data-i18n="insNone">No coverage</strong><small data-i18n="insNoneHint">You'll likely need LDW + SLI at the counter</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend data-i18n="lblToll">Toll pass</legend>
+        <div class="opt-grid two">
+          <label class="opt"><input type="radio" name="toll" value="none" checked><span class="opt-body"><strong data-i18n="tollNone">Not needed</strong><small data-i18n="tollNoneHint">No toll pass charge</small></span></label>
+          <label class="opt"><input type="radio" name="toll" value="pass"><span class="opt-body"><strong data-i18n="tollPass">Daily flat pass</strong><small data-i18n="tollPassHint">~$12.99/day unlimited pass</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend data-i18n="lblExtraDrivers">Additional drivers</legend>
+        <div class="opt-grid three compact">
+          <label class="opt"><input type="radio" name="extraDrivers" value="0" checked><span class="opt-body"><strong data-i18n="extraDrv0">0</strong></span></label>
+          <label class="opt"><input type="radio" name="extraDrivers" value="1"><span class="opt-body"><strong data-i18n="extraDrv1">1</strong></span></label>
+          <label class="opt"><input type="radio" name="extraDrivers" value="2"><span class="opt-body"><strong data-i18n="extraDrv2">2</strong></span></label>
+        </div>
+        <span class="hint" data-i18n="hintExtraDrivers">~$14/day each</span>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" id="resetBtn" data-i18n="resetBtn">Reset to defaults</button>
+      </div>
+    </form>
+
+    <aside class="panel result" id="resultPanel" aria-live="polite">
+      <div class="result-head">
+        <div>
+          <h2 data-i18n="resultTitle">Estimated true total</h2>
+          <p class="sub" data-i18n="resultSub">What the counter bill is likely to add on top of the advertised rate.</p>
+        </div>
+        <span class="tag-est" data-i18n="estimateTag">Estimate</span>
+      </div>
+      <div class="result-compare">
+        <div class="rc-block">
+          <span class="mini" data-i18n="displayedBase">Displayed base rate</span>
+          <div class="rc-amount" id="outBase">$0.00</div>
+          <div class="mini" id="outFormula"></div>
+        </div>
+        <div class="rc-arrow" aria-hidden="true">&#8594;</div>
+        <div class="rc-block rc-total">
+          <span class="mini" data-i18n="counterTotal">Estimated counter total</span>
+          <div class="rc-amount big" id="outTotal">$0.00</div>
+          <div class="mini" data-i18n="counterTotalSub">Including taxes, fees and selected add-ons</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <span data-i18n="extraAdded">Extra on top of the base</span>
+        <strong id="outExtra">+$0.00</strong>
+        <span class="extra-pill" id="outPct">+0%</span>
+      </div>
+      <div class="stack" id="stackBar" role="img" aria-label="">
+        <span class="seg seg-base" id="segBase"></span><span class="seg seg-extra" id="segExtra"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot dot-base"></i><span data-i18n="pieLegendBase">Base rental</span><b id="legBase"></b></span>
+        <span><i class="dot dot-extra"></i><span data-i18n="pieLegendExtra">Taxes, fees &amp; add-ons</span><b id="legExtra"></b></span>
+      </div>
+      <h3 class="bd-title" data-i18n="breakdownTitle">Estimated bill breakdown</h3>
+      <table class="bd"><tbody id="bdBody"></tbody></table>
+      <p class="city-memo" id="cityMemo" hidden></p>
+    </aside>
+  </section>
+
+  <section class="container block" id="pathsSection">
+    <h2 data-i18n="pathsTitle">Compare 5 booking routes</h2>
+    <p class="sub" data-i18n="pathsSub">Same rental, different booking channel — the all-in total can differ by a lot.</p>
+    <p class="best-banner" id="bestBanner"></p>
+    <div class="paths-grid" id="pathCards"></div>
+    <p class="footnote" data-i18n="pathsPickupNote">Pickup basis: routes ①③④⑤ use airport pickup; ② uses city pickup. The card matching your selected pickup is marked “Your pick”.</p>
+  </section>
+
+  <section class="container block" id="scriptsSection">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="scriptsTitle">Counter upsell defense script</h2>
+        <p class="sub" data-i18n="scriptsSub">Say the English line as written; decline firmly if you don't need it.</p>
+      </div>
+      <button type="button" class="btn-ghost" id="copyScriptsBtn" data-i18n="copyScripts">Copy all English lines</button>
+    </div>
+    <div class="scripts-grid" id="scriptCards"></div>
+  </section>
+
+  <section class="container block two-col">
+    <div class="panel" id="checklistPanel">
+      <div class="ck-head">
+        <h2 data-i18n="checklistTitle">Pickup checklist</h2>
+        <span class="ck-progress" id="ckProgress"></span>
+      </div>
+      <ul class="ck-list">
+        <li><label class="ck-item"><input type="checkbox" data-ck="0"><span data-i18n="ck1"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="1"><span data-i18n="ck2"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="2"><span data-i18n="ck3"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="3"><span data-i18n="ck4"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="4"><span data-i18n="ck5"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="5"><span data-i18n="ck6"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="6"><span data-i18n="ck7"></span></label></li>
+        <li><label class="ck-item"><input type="checkbox" data-ck="7"><span data-i18n="ck8"></span></label></li>
+      </ul>
+    </div>
+    <div class="panel" id="tipsPanel">
+      <h2 data-i18n="tipsTitle">Money-saving tips</h2>
+      <ol class="tips-list">
+        <li><span data-i18n="tip1"></span></li>
+        <li><span data-i18n="tip2"></span></li>
+        <li><span data-i18n="tip3"></span></li>
+        <li><span data-i18n="tip4"></span></li>
+        <li><span data-i18n="tip5"></span></li>
+        <li><span data-i18n="tip6"></span></li>
+        <li><span data-i18n="tip7"></span></li>
+        <li><span data-i18n="tip8"></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="container block">
+    <div class="guide-banner">
+      <div>
+        <h2 data-i18n="guideTitle">Printable counter script &amp; checklist</h2>
+        <p data-i18n="guideDesc">Take the English lines and the full checklist with you as a pocket-size PDF.</p>
+      </div>
+      <div id="guideCta"></div>
+    </div>
+  </section>
+
+  <section class="container block">
+    <details class="panel method">
+      <summary data-i18n="methodTitle">How we estimate &amp; limits</summary>
+      <div class="method-body">
+        <p class="sub" data-i18n="methodIntro"></p>
+        <div class="table-scroll">
+          <table class="method-table">
+            <thead>
+              <tr><th data-i18n="methodColItem">Item</th><th data-i18n="methodColRate">Assumption used</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="mConcession"></td><td data-i18n="mConcessionV"></td></tr>
+              <tr><td data-i18n="mCfc"></td><td data-i18n="mCfcV"></td></tr>
+              <tr><td data-i18n="mSalesTax"></td><td data-i18n="mSalesTaxV"></td></tr>
+              <tr><td data-i18n="mVlf"></td><td data-i18n="mVlfV"></td></tr>
+              <tr><td data-i18n="mEnergy"></td><td data-i18n="mEnergyV"></td></tr>
+              <tr><td data-i18n="mYoung"></td><td data-i18n="mYoungV"></td></tr>
+              <tr><td data-i18n="mExtraDriver"></td><td data-i18n="mExtraDriverV"></td></tr>
+              <tr><td data-i18n="mLdw"></td><td data-i18n="mLdwV"></td></tr>
+              <tr><td data-i18n="mSli"></td><td data-i18n="mSliV"></td></tr>
+              <tr><td data-i18n="mToll"></td><td data-i18n="mTollV"></td></tr>
+              <tr><td data-i18n="mTransfer"></td><td data-i18n="mTransferV"></td></tr>
+              <tr><td data-i18n="mMemberDiscount"></td><td data-i18n="mMemberDiscountV"></td></tr>
+              <tr><td data-i18n="mDiscountRate"></td><td data-i18n="mDiscountRateV"></td></tr>
+              <tr><td data-i18n="mTuro"></td><td data-i18n="mTuroV"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cap-note" data-i18n="mCapNote"></p>
+        <p class="cap-note"><strong data-i18n="mSources">Sources</strong></p>
+        <ul class="sources">
+          <li><a href="https://dwuconsulting.com/info/data/cfc" target="_blank" rel="noopener noreferrer">DWU Consulting — Customer Facility Charges at U.S. airports</a></li>
+          <li><a href="https://rentalverdict.com/tips/airport-surcharge-rental-car/" target="_blank" rel="noopener noreferrer">RentalVerdict — Airport surcharge on rental cars</a></li>
+          <li><a href="https://www.kayak.com/news/car-rental-age-restrictions/" target="_blank" rel="noopener noreferrer">KAYAK — Car rental under 25: age requirements and fees</a></li>
+          <li><a href="https://options.platepass.com/" target="_blank" rel="noopener noreferrer">PlatePass — Toll payment pricing by state</a></li>
+          <li><a href="https://www.avis.com/en/products-and-services/services/avis-e-toll" target="_blank" rel="noopener noreferrer">Avis — e-Toll fees and terms</a></li>
+          <li><a href="https://myrentright.com/glossary" target="_blank" rel="noopener noreferrer">RentRight — Rental car terms glossary (add-on fees)</a></li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <footer class="container footer">
+    <div class="disclaimer-box">
+      <h2 data-i18n="disclaimerTitle">Disclaimer</h2>
+      <p data-i18n="disclaimer"></p>
+    </div>
+    <p class="small" data-i18n="footerNote"></p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   수익화 설정 (AFFILIATE_CONFIG)
+   -------------------------------------------------------------------------
+   제휴 링크가 생기면 아래 빈 문자열에 URL을 그대로 넣기만 하면 됩니다.
+   - discoverCars : DiscoverCars 제휴 URL
+   - rentalCars   : Rentalcars.com 제휴 URL
+   - turo         : Turo 제휴/추천 URL
+   - gumroad      : Gumroad 가이드 상품 URL
+   - pathPartner  : 예약 경로별 CTA에 붙일 파트너 키
+   비어 있으면 해당 CTA는 "제휴 링크 준비 중" 안내 버튼으로 표시됩니다.
+   utm.source / utm.medium 이 있으면 링크에 UTM을 자동으로 붙입니다.
+   ========================================================================= */
+const AFFILIATE_CONFIG = {
+  discoverCars: "",
+  rentalCars: "",
+  turo: "",
+  gumroad: "",
+  pathPartner: {
+    airport: "rentalCars",
+    city: "discoverCars",
+    membership: "rentalCars",
+    turo: "turo",
+    discount: "discoverCars"
+  },
+  utm: { source: "rental_true_cost", medium: "affiliate" }
+};
+const PARTNER_NAMES = {
+  discoverCars: "DiscoverCars",
+  rentalCars: "Rentalcars.com",
+  turo: "Turo",
+  gumroad: "Gumroad"
+};
+
+const LANGS = ["en", "ko", "zh", "vi", "ja"];
+const NATIVE = { en: "English", ko: "한국어", zh: "中文", vi: "Tiếng Việt", ja: "日本語" };
+const HTML_LANG = { en: "en", ko: "ko", zh: "zh-CN", vi: "vi", ja: "ja" };
+const LOCALES = { en: "en-US", ko: "ko-KR", zh: "zh-CN", vi: "vi-VN", ja: "ja-JP" };
+
+/* =========================================================================
+   번역 사전 — 5개 언어(en, ko, zh, vi, ja)의 키가 1:1로 일치해야 합니다.
+   ========================================================================= */
+const I18N = {
+  en: {
+    metaTitle: "Rental True Cost — US car rental hidden-fee calculator",
+    metaDesc: "Estimate the real total of a US rental car: airport fees, taxes, insurance, young-driver and extra-driver charges, toll passes — and compare 5 booking routes side by side.",
+    brand: "Rental True Cost",
+    tagline: "Hidden-fee rental calculator for the US",
+    heroBadge: "US rental car hidden-fee calculator",
+    heroTitle: "Don't compare the daily rate. Compare what you'll actually pay at the counter.",
+    heroSub: "Add airport fees, taxes, insurance, young-driver and extra-driver charges, and toll passes — then compare 5 booking routes side by side.",
+    themeAria: "Toggle dark or light mode",
+    langAria: "Choose language",
+    inputTitle: "Your rental details",
+    inputSub: "Most US rental quotes hide these extras until you reach the counter.",
+    lblDays: "Rental days",
+    hintDays: "1–30 days",
+    lblRate: "Base daily rate ($/day)",
+    hintRate: "As advertised before fees and taxes",
+    lblPickup: "Pickup location",
+    pickupAirport: "Airport pickup",
+    pickupAirportHint: "Concession fee + CFC apply",
+    pickupCity: "City / off-airport location",
+    pickupCityHint: "No airport fees, but add transfer cost",
+    lblAge: "Driver age",
+    age25: "25 or older",
+    age25Hint: "Standard rates",
+    ageYoung: "21–24 (young driver)",
+    ageYoungHint: "+$27/day surcharge",
+    lblInsurance: "Insurance coverage",
+    insCard: "Credit card CDW",
+    insCardHint: "Damage covered (check it's primary); SLI still recommended",
+    insPersonal: "US personal auto insurance",
+    insPersonalHint: "Usually extends to rentals (check your policy)",
+    insNone: "No coverage",
+    insNoneHint: "You'll likely need LDW + SLI at the counter",
+    lblToll: "Toll pass",
+    tollNone: "Not needed",
+    tollNoneHint: "No toll pass charge",
+    tollPass: "Daily flat pass",
+    tollPassHint: "~$12.99/day unlimited pass",
+    lblExtraDrivers: "Additional drivers",
+    extraDrv0: "0",
+    extraDrv1: "1",
+    extraDrv2: "2",
+    hintExtraDrivers: "~$14/day each",
+    resetBtn: "Reset to defaults",
+    resultTitle: "Estimated true total",
+    resultSub: "What the counter bill is likely to add on top of the advertised rate.",
+    displayedBase: "Displayed base rate",
+    baseFormula: "{days} days × {rate}/day",
+    counterTotal: "Estimated counter total",
+    counterTotalSub: "Including taxes, fees and selected add-ons",
+    extraAdded: "Extra on top of the base",
+    extraPct: "+{pct}% vs base",
+    breakdownTitle: "Estimated bill breakdown",
+    bdBase: "Base rental",
+    bdConcession: "Airport concession recovery fee (10.5%)",
+    bdCfc: "Customer facility charge (CFC)",
+    bdSalesTax: "Sales tax (8.5%)",
+    bdVlf: "Vehicle license fee",
+    bdEnergy: "Energy recovery fee",
+    bdYoung: "Young driver surcharge",
+    bdExtra: "Additional driver fee",
+    bdLdw: "Loss damage waiver (LDW)",
+    bdSli: "Supplemental liability insurance (SLI)",
+    bdToll: "Toll pass",
+    bdTransfer: "Airport ↔ city transfer (round trip est.)",
+    bdService: "Turo guest service fee (15%)",
+    bdProtection: "Turo protection plan (est.)",
+    bdTuroAirport: "Turo airport / delivery fee (est.)",
+    bdTuroToll: "Tolls settled with host (est.)",
+    cityMemo: "Add ~{transfer} round-trip airport ↔ city transfer — total with transfer: {total}.",
+    pieLegendBase: "Base rental",
+    pieLegendExtra: "Taxes, fees & add-ons",
+    estimateTag: "Estimate",
+    pathsTitle: "Compare 5 booking routes",
+    pathsSub: "Same rental, different booking channel — the all-in total can differ by a lot.",
+    pathsPickupNote: "Pickup basis: routes ①③④⑤ use airport pickup; ② uses city pickup. The card matching your selected pickup is marked “Your pick”.",
+    pathAirportName: "① Airport direct booking",
+    pathAirportDesc: "Book at the airport counter. Full airport fees, taxes and add-ons apply.",
+    pathAirportTag: "Baseline",
+    pathCityName: "② City / off-airport pickup",
+    pathCityDesc: "Skip the airport concession fee and CFC. We added an estimated round-trip transfer.",
+    pathCityTag: "Airport-fee saver",
+    pathMembershipName: "③ Membership rate (Costco Travel style)",
+    pathMembershipDesc: "Member-negotiated rate (~12% off) with 1 free additional driver. Annual membership fee is separate.",
+    pathMembershipTag: "Member rate",
+    pathTuroName: "④ Turo (peer-to-peer)",
+    pathTuroDesc: "Rent a host's car. 15% platform fee; protection plan depends on your insurance; $35 airport/delivery estimate.",
+    pathTuroTag: "P2P",
+    pathDiscountName: "⑤ Coupon & price tracking (AutoSlash style)",
+    pathDiscountDesc: "Coupons plus free rebooking when the price drops — assuming ~13% off the base rate.",
+    pathDiscountTag: "Rebooking",
+    bestBadge: "Cheapest",
+    yourPickBadge: "Your pick",
+    cardTotal: "Estimated total",
+    cardPerDay: "/day",
+    cardBreakdown: "Breakdown",
+    bestSummary: "{name} is the cheapest at about {amount} — {saving} less than airport direct.",
+    bestSummarySame: "Airport direct is already the cheapest at about {amount}.",
+    savingVsAirport: "{amount} less than airport direct",
+    moreVsAirport: "{amount} more than airport direct",
+    ctaSearch: "Search on {partner}",
+    ctaEmpty: "Affiliate link coming soon",
+    ctaEmptyToast: "No affiliate link is set for this card yet.",
+    ctaAria: "Opens a partner site in a new tab",
+    scriptsTitle: "Counter upsell defense script",
+    scriptsSub: "Say the English line as written; decline firmly if you don't need it.",
+    scInsuranceSit: "Declining LDW / SLI",
+    scInsuranceQuote: "I'm covered by my own insurance, so I'll decline the LDW and SLI. Please note that on the contract.",
+    scInsuranceMean: "Declines the damage waiver and liability coverage because your own insurance already covers you.",
+    scFuelSit: "Declining prepaid fuel",
+    scFuelQuote: "I don't need the prepaid fuel option. I'll return the car with a full tank.",
+    scFuelMean: "Declines prepaid fuel and promises to return the car with a full tank.",
+    scTollSit: "Declining the toll pass",
+    scTollQuote: "I'll skip the toll pass. I'll pay the tolls directly myself.",
+    scTollMean: "Declines the toll pass and says you will pay tolls directly.",
+    scAddonSit: "Declining extras (GPS, roadside, child seat, extra driver)",
+    scAddonQuote: "No, thank you — I don't need any of those extras. Just the car I booked, please.",
+    scAddonMean: "Politely declines GPS, roadside assistance, child seat or extra driver.",
+    scTotalSit: "Asking for the final total in writing",
+    scTotalQuote: "Before I sign, please show me the final total with all fees and taxes in writing.",
+    scTotalMean: "Asks for the final all-in total in writing before signing.",
+    scUpgradeSit: "Declining a car upgrade",
+    scUpgradeQuote: "I'm happy with the car class I booked. No upgrade, thank you.",
+    scUpgradeMean: "Declines an upgrade and sticks with the booked car class.",
+    scriptMeaningLabel: "Meaning",
+    scriptOtherLangs: "Meanings in other languages",
+    copyScripts: "Copy all English lines",
+    copyDone: "Copied!",
+    copyFail: "Copy failed — select the text manually.",
+    checklistTitle: "Pickup checklist",
+    checklistProgress: "{done} of {total} checked",
+    ck1: "Compare the all-in total, not the daily rate.",
+    ck2: "Book a rate with free cancellation so you can rebook if the price drops.",
+    ck3: "Confirm your credit card CDW is primary coverage (not secondary).",
+    ck4: "Bring your personal auto insurance declarations page (or proof of coverage).",
+    ck5: "Decide on tolls in advance: daily pass vs. pay-by-plate fees.",
+    ck6: "Choose 'full-to-full' fuel and skip prepaid fuel.",
+    ck7: "Photograph or film the car (exterior, interior, fuel gauge, odometer) before driving off.",
+    ck8: "Keep the signed contract and check the final receipt after return.",
+    tipsTitle: "Money-saving tips",
+    tip1: "Airport taxes can add 40–60% to a short rental. Compare an off-airport pickup before you book.",
+    tip2: "Credit card CDW covers the car's damage, not liability. Ask whether your card is primary and whether you still need SLI.",
+    tip3: "If you use toll roads on just a day or two, per-day toll administration fees can be far cheaper than a daily unlimited pass.",
+    tip4: "Membership programs (Costco Travel, AAA, USAA) often waive one additional driver and the young-driver fee for eligible members.",
+    tip5: "Book early, then use a free price-tracking or rebooking service — you can rebook at the lower rate and cancel the old reservation.",
+    tip6: "Decline the prepaid fuel option. Returning the car full is almost always cheaper.",
+    tip7: "Prices at the counter add up faster with add-ons: the airport concession fee is charged on top of add-ons too.",
+    tip8: "If you decline LDW and rely on your card, put the rental on that card and make sure the cardholder is the driver.",
+    guideTitle: "Printable counter script & checklist",
+    guideDesc: "Take the English lines and the full checklist with you as a pocket-size PDF.",
+    guideBtn: "Get the guide",
+    methodTitle: "How we estimate & limits",
+    methodIntro: "All figures are rounded averages from US public airport and rental-company rate schedules (checked Dec 2026). Use them for comparison, not as a quote.",
+    methodColItem: "Item",
+    methodColRate: "Assumption used",
+    mConcession: "Airport concession recovery fee",
+    mConcessionV: "10.5% of rental subtotal",
+    mCfc: "Customer facility charge (CFC)",
+    mCfcV: "$7.00/day (airport only)",
+    mSalesTax: "Sales tax",
+    mSalesTaxV: "8.5% of rental subtotal",
+    mVlf: "Vehicle license fee",
+    mVlfV: "$2.00/day",
+    mEnergy: "Energy recovery fee",
+    mEnergyV: "$1.00/day",
+    mYoung: "Young driver surcharge (21–24)",
+    mYoungV: "$27.00/day (avg. $20–37)",
+    mExtraDriver: "Additional driver",
+    mExtraDriverV: "$14.00/day each (avg. $13–15)",
+    mLdw: "Loss damage waiver (LDW)",
+    mLdwV: "$20.00/day when uninsured",
+    mSli: "Supplemental liability insurance (SLI)",
+    mSliV: "$12.00/day (card CDW or no insurance)",
+    mToll: "Toll pass",
+    mTollV: "$12.99/day unlimited pass",
+    mTransfer: "Airport ↔ city transfer",
+    mTransferV: "$35 round trip (est.)",
+    mMemberDiscount: "Membership rate (Costco style)",
+    mMemberDiscountV: "Base × 0.88 + 1 free extra driver",
+    mDiscountRate: "Coupon / tracking rate (AutoSlash style)",
+    mDiscountRateV: "Base × 0.87",
+    mTuro: "Turo (peer-to-peer)",
+    mTuroV: "Base × 0.95 + 15% fee + $35 airport; protection 25% (no insurance) or 15% (card CDW); young driver $20/day",
+    mCapNote: "Some airports cap CFC or charge per contract; Turo fees and protection plans vary by state, host and plan.",
+    mSources: "Sources",
+    disclaimerTitle: "Disclaimer",
+    disclaimer: "Estimates are based on average US market rates and are for comparison only. Actual charges vary by rental company, airport, state and city, car class, dates and membership, and may change without notice. This site does not provide legal, insurance or financial advice. Always check the final total on your booking confirmation before paying.",
+    footerNote: "No sign-up · No personal data collected · Estimates only"
+  },
+  ko: {
+    metaTitle: "렌터카 진짜 총액 — 미국 렌터카 숨은 비용 계산기",
+    metaDesc: "미국 렌터카의 공항 수수료·세금·보험·영 드라이버·추가 운전자·통행료까지 더한 진짜 총액을 계산하고 5가지 예약 경로를 비교하세요.",
+    brand: "렌터카 진짜 총액",
+    tagline: "미국 렌터카 숨은 비용 계산기",
+    heroBadge: "미국 렌터카 숨은 비용 계산기",
+    heroTitle: "보이는 일일 요금 말고, 카운터에서 실제로 낼 총액을 비교하세요.",
+    heroSub: "공항 수수료·세금·보험·연령·추가 운전자·통행료까지 더해 5가지 예약 경로의 총액을 한눈에 비교합니다.",
+    themeAria: "다크/라이트 모드 전환",
+    langAria: "언어 선택",
+    inputTitle: "내 렌트 조건",
+    inputSub: "미국 렌터카 견적 대부분은 카운터에 도착해야 이런 비용이 드러납니다.",
+    lblDays: "대여 일수",
+    hintDays: "1~30일",
+    lblRate: "기본 일일 요금($/일)",
+    hintRate: "세금·수수료 전 광고 요금",
+    lblPickup: "픽업 유형",
+    pickupAirport: "공항 픽업",
+    pickupAirportHint: "공항 양보회수비 + 시설이용료 부과",
+    pickupCity: "시내 지점 픽업",
+    pickupCityHint: "공항세 없음, 대신 이동비 추가",
+    lblAge: "운전자 나이",
+    age25: "만 25세 이상",
+    age25Hint: "일반 요금",
+    ageYoung: "만 21~24세(영 드라이버)",
+    ageYoungHint: "+$27/일 할증",
+    lblInsurance: "보험 상태",
+    insCard: "신용카드 CDW 보유",
+    insCardHint: "차량 손상 커버(주(主) 보장인지 확인) · SLI는 권장",
+    insPersonal: "미국 개인 자동차 보험",
+    insPersonalHint: "보통 렌터카에도 적용(보험사 확인)",
+    insNone: "보험 없음",
+    insNoneHint: "카운터에서 LDW·SLI 가입 필요",
+    lblToll: "유료도로 패스",
+    tollNone: "필요 없음",
+    tollNoneHint: "통행료 패스 비용 없음",
+    tollPass: "일일 정액 패스",
+    tollPassHint: "약 $12.99/일 무제한",
+    lblExtraDrivers: "추가 운전자",
+    extraDrv0: "0명",
+    extraDrv1: "1명",
+    extraDrv2: "2명",
+    hintExtraDrivers: "1인당 약 $14/일",
+    resetBtn: "기본값으로 초기화",
+    resultTitle: "진짜 총액 예상",
+    resultSub: "광고된 요금 위에 카운터 청구서에 얼마나 더 붙는지 보여줍니다.",
+    displayedBase: "표시된 기본 요금",
+    baseFormula: "{days}일 × {rate}/일",
+    counterTotal: "카운터 예상 총액",
+    counterTotalSub: "세금·수수료·선택한 부가옵션 포함",
+    extraAdded: "기본 요금에 더 붙는 금액",
+    extraPct: "기본가 대비 +{pct}%",
+    breakdownTitle: "청구서 예상 내역",
+    bdBase: "기본 대여료",
+    bdConcession: "공항 양보회수비(10.5%)",
+    bdCfc: "고객시설이용료(CFC)",
+    bdSalesTax: "판매세(8.5%)",
+    bdVlf: "차량 등록비(VLF)",
+    bdEnergy: "에너지 회수 수수료",
+    bdYoung: "영 드라이버 할증",
+    bdExtra: "추가 운전자 요금",
+    bdLdw: "차량 손상 면책(LDW)",
+    bdSli: "추가 책임보험(SLI)",
+    bdToll: "통행료 패스",
+    bdTransfer: "공항↔시내 이동비(왕복 추정)",
+    bdService: "Turo 플랫폼 이용료(15%)",
+    bdProtection: "Turo 보호 플랜(추정)",
+    bdTuroAirport: "Turo 공항·인도 수수료(추정)",
+    bdTuroToll: "호스트 정산 통행료(추정)",
+    cityMemo: "공항↔시내 왕복 이동비 약 {transfer} 별도 — 포함 시 총액 {total}.",
+    pieLegendBase: "기본 요금",
+    pieLegendExtra: "세금·수수료·부가옵션",
+    estimateTag: "추정",
+    pathsTitle: "5가지 예약 경로 비교",
+    pathsSub: "같은 렌트라도 어디서 예약하느냐에 따라 총액이 크게 달라집니다.",
+    pathsPickupNote: "픽업 기준: ①③④⑤은 공항 픽업, ②는 시내 픽업입니다. 선택하신 픽업 유형과 일치하는 카드에 ‘내 선택’ 표시가 붙습니다.",
+    pathAirportName: "① 공항 직예약",
+    pathAirportDesc: "공항 카운터에서 직접 예약. 공항 수수료·세금·부가옵션이 모두 붙습니다.",
+    pathAirportTag: "기준",
+    pathCityName: "② 시내 지점 픽업",
+    pathCityDesc: "공항 양보회수비와 CFC를 아낍니다. 공항↔시내 왕복 이동비를 추정해 더했습니다.",
+    pathCityTag: "공항세 절약",
+    pathMembershipName: "③ 멤버십 할인(Costco Travel형)",
+    pathMembershipDesc: "회원 협상 요금(약 12% 할인) + 추가 운전자 1인 무료. 연회비는 별도입니다.",
+    pathMembershipTag: "회원가",
+    pathTuroName: "④ Turo(피어투피어)",
+    pathTuroDesc: "호스트 차량 대여. 플랫폼 이용료 15%, 보호 플랜은 보험 상태에 따라, 공항·인도 수수료 약 $35를 가정합니다.",
+    pathTuroTag: "P2P",
+    pathDiscountName: "⑤ 할인코드·가격추적(AutoSlash형)",
+    pathDiscountDesc: "쿠폰과 가격 하락 시 무료 재예약을 활용 — 기본료 약 13% 절감을 가정합니다.",
+    pathDiscountTag: "재예약",
+    bestBadge: "가장 저렴",
+    yourPickBadge: "내 선택",
+    cardTotal: "예상 총액",
+    cardPerDay: "/일",
+    cardBreakdown: "내역 보기",
+    bestSummary: "{name} 경로가 약 {amount}로 가장 저렴합니다 — 공항 직예약보다 {saving} 절약.",
+    bestSummarySame: "공항 직예약이 약 {amount}로 가장 저렴합니다.",
+    savingVsAirport: "공항 직예약보다 {amount} 절약",
+    moreVsAirport: "공항 직예약보다 {amount} 비쌈",
+    ctaSearch: "{partner}에서 검색",
+    ctaEmpty: "제휴 링크 준비 중",
+    ctaEmptyToast: "이 카드의 제휴 링크가 아직 설정되지 않았습니다.",
+    ctaAria: "새 탭에서 제휴 사이트를 엽니다",
+    scriptsTitle: "카운터 업셀링 방어 대본",
+    scriptsSub: "영어 원문을 그대로 말하고, 필요 없다면 단호하게 거절하세요.",
+    scInsuranceSit: "LDW·SLI 보험 거절",
+    scInsuranceQuote: "I'm covered by my own insurance, so I'll decline the LDW and SLI. Please note that on the contract.",
+    scInsuranceMean: "제 보험으로 커버가 되니 LDW와 SLI는 가입하지 않겠습니다. 계약서에 그렇게 적어 주세요.",
+    scFuelSit: "선불 연료 옵션 거절",
+    scFuelQuote: "I don't need the prepaid fuel option. I'll return the car with a full tank.",
+    scFuelMean: "선불 연료 옵션은 필요 없습니다. 연료를 가득 채워서 반납하겠습니다.",
+    scTollSit: "통행료 패스 거절",
+    scTollQuote: "I'll skip the toll pass. I'll pay the tolls directly myself.",
+    scTollMean: "통행료 패스는 가입하지 않겠습니다. 통행료는 제가 직접 낼게요.",
+    scAddonSit: "기타 옵션 거절(GPS·로드사이드·카시트·추가 운전자)",
+    scAddonQuote: "No, thank you — I don't need any of those extras. Just the car I booked, please.",
+    scAddonMean: "괜찮습니다, 그런 옵션은 필요 없어요. 예약한 차량만 주세요.",
+    scTotalSit: "서명 전 최종 금액 서면 확인",
+    scTotalQuote: "Before I sign, please show me the final total with all fees and taxes in writing.",
+    scTotalMean: "서명하기 전에 모든 수수료와 세금이 포함된 최종 금액을 서면으로 보여 주세요.",
+    scUpgradeSit: "차량 업그레이드 권유 거절",
+    scUpgradeQuote: "I'm happy with the car class I booked. No upgrade, thank you.",
+    scUpgradeMean: "예약한 차종으로 충분합니다. 업그레이드는 괜찮습니다.",
+    scriptMeaningLabel: "뜻",
+    scriptOtherLangs: "다른 언어 뜻 보기",
+    copyScripts: "영어 대본 전체 복사",
+    copyDone: "복사되었습니다",
+    copyFail: "복사에 실패했습니다. 직접 선택해 주세요.",
+    checklistTitle: "픽업 전 체크리스트",
+    checklistProgress: "{done}/{total} 확인함",
+    ck1: "일일 요금이 아니라 총액으로 비교하세요.",
+    ck2: "무료 취소 요금으로 예약해 가격이 내려가면 다시 잡으세요.",
+    ck3: "신용카드 CDW가 '기본 주(主) 보장'인지 확인하세요(보조 보장은 별도).",
+    ck4: "개인 자동차보험 증명서(보장 내역)를 지참하세요.",
+    ck5: "통행료는 미리 결정하세요: 일일 패스 vs 후불 정산 수수료.",
+    ck6: "'만차 인수·만차 반납' 연료 옵션을 선택하고 선불 연료는 거절하세요.",
+    ck7: "출발 전 차량 외관·내부·연료계·주행거리를 사진·영상으로 남기세요.",
+    ck8: "서명한 계약서를 보관하고, 반납 후 최종 영수증을 대조하세요.",
+    tipsTitle: "절약 팁",
+    tip1: "공항세는 짧은 렌트에 40~60%를 더할 수 있습니다. 예약 전 시내 지점 픽업도 비교하세요.",
+    tip2: "신용카드 CDW는 차량 손상만 보장하고 책임 보험은 아닙니다. '주(主) 보장' 여부와 SLI 필요성을 확인하세요.",
+    tip3: "유료도로를 하루 이틀만 쓰면 일일 무제한 패스보다 사용일만 부과되는 후불 정산이 훨씬 저렴할 수 있습니다.",
+    tip4: "멤버십 프로그램(Costco Travel·AAA·USAA)은 추가 운전자 1인이나 영 드라이버 할증을 면제해 주는 경우가 있습니다.",
+    tip5: "미리 예약한 뒤 무료 가격 추적·재예약 서비스를 이용하세요. 가격이 내려가면 다시 예약하고 기존 예약은 취소하면 됩니다.",
+    tip6: "선불 연료 옵션은 거절하세요. 만차 반납이 거의 항상 더 저렴합니다.",
+    tip7: "카운터 부가옵션은 요금이 더 빨리 불어납니다. 공항 양보회수비가 부가옵션에도 함께 붙기 때문입니다.",
+    tip8: "LDW를 거절하고 카드 보장을 받으려면 그 카드로 결제하고, 카드 명의자가 운전자여야 합니다.",
+    guideTitle: "카운터 방어 대본·체크리스트(프린트용)",
+    guideDesc: "영어 대본과 전체 체크리스트를 휴대용 PDF로 받아가세요.",
+    guideBtn: "가이드 받기",
+    methodTitle: "계산 기준과 한계",
+    methodIntro: "모든 수치는 미국 공항·렌터카 업체의 공개 요율에서 반올림한 평균값입니다(2026년 12월 확인). 비교용으로만 쓰고, 실제 견적으로 보시면 안 됩니다.",
+    methodColItem: "항목",
+    methodColRate: "적용 가정",
+    mConcession: "공항 양보회수비",
+    mConcessionV: "대여료 소계의 10.5%",
+    mCfc: "고객시설이용료(CFC)",
+    mCfcV: "$7.00/일(공항만)",
+    mSalesTax: "판매세",
+    mSalesTaxV: "대여료 소계의 8.5%",
+    mVlf: "차량 등록비(VLF)",
+    mVlfV: "$2.00/일",
+    mEnergy: "에너지 회수 수수료",
+    mEnergyV: "$1.00/일",
+    mYoung: "영 드라이버 할증(21~24세)",
+    mYoungV: "$27.00/일(평균 $20~37)",
+    mExtraDriver: "추가 운전자",
+    mExtraDriverV: "1인당 $14.00/일(평균 $13~15)",
+    mLdw: "차량 손상 면책(LDW)",
+    mLdwV: "무보험 시 $20.00/일",
+    mSli: "추가 책임보험(SLI)",
+    mSliV: "$12.00/일(카드 CDW 또는 무보험)",
+    mToll: "통행료 패스",
+    mTollV: "$12.99/일 무제한 패스",
+    mTransfer: "공항↔시내 이동비",
+    mTransferV: "왕복 $35(추정)",
+    mMemberDiscount: "멤버십 요금(Costco형)",
+    mMemberDiscountV: "기본료 × 0.88 + 추가 운전자 1인 무료",
+    mDiscountRate: "할인코드·추적 요금(AutoSlash형)",
+    mDiscountRateV: "기본료 × 0.87",
+    mTuro: "Turo(피어투피어)",
+    mTuroV: "기본료 × 0.95 + 이용료 15% + 공항비 $35; 보호 플랜은 무보험 25%, 카드 CDW 15%; 영 드라이버 $20/일",
+    mCapNote: "일부 공항은 CFC에 상한이 있거나 계약당 정액으로 받습니다. Turo 수수료·보호 플랜은 주·호스트·플랜에 따라 다릅니다.",
+    mSources: "참고 자료",
+    disclaimerTitle: "면책 조항",
+    disclaimer: "이 계산 결과는 미국 시장 평균 요율에 기반한 추정치이며 비교 목적으로만 제공됩니다. 실제 요금은 렌터카 업체, 공항, 주(州)·도시, 차량 등급, 예약 시점, 멤버십에 따라 달라질 수 있고 예고 없이 바뀔 수 있습니다. 이 사이트는 법률·보험·재무 자문을 제공하지 않습니다. 결제 전에 예약 확인서의 최종 금액을 반드시 확인하세요.",
+    footerNote: "가입 없음 · 개인정보 수집 없음 · 추정치입니다"
+  },
+  zh: {
+    metaTitle: "租车真实总价 — 美国租车隐藏费用计算器",
+    metaDesc: "估算美国租车的真实总价：机场费、税费、保险、年轻驾驶者费、额外驾驶者和通行费套餐，并排比较 5 种预订渠道。",
+    brand: "租车真实总价",
+    tagline: "美国租车隐藏费用计算器",
+    heroBadge: "美国租车隐藏费用计算器",
+    heroTitle: "别只看日租金，要看你最后在柜台实际要付多少。",
+    heroSub: "把机场费、税费、保险、年轻驾驶者费、额外驾驶者和通行证费用都算进去，一目了然地比较 5 种预订渠道。",
+    themeAria: "切换深色/浅色模式",
+    langAria: "选择语言",
+    inputTitle: "您的租车信息",
+    inputSub: "美国租车报价大多要到柜台才会显示这些额外费用。",
+    lblDays: "租车天数",
+    hintDays: "1–30 天",
+    lblRate: "基础日租金（美元/天）",
+    hintRate: "未含税费的广告价",
+    lblPickup: "取车地点",
+    pickupAirport: "机场取车",
+    pickupAirportHint: "需加机场特许费 + 设施费",
+    pickupCity: "市区/非机场门店",
+    pickupCityHint: "无机场费，但要加上交通费",
+    lblAge: "驾驶者年龄",
+    age25: "25 岁及以上",
+    age25Hint: "标准费率",
+    ageYoung: "21–24 岁（年轻驾驶者）",
+    ageYoungHint: "每日加收 $27",
+    lblInsurance: "保险情况",
+    insCard: "信用卡 CDW",
+    insCardHint: "车损有保障（请确认是否为主险）；仍建议 SLI",
+    insPersonal: "美国个人汽车保险",
+    insPersonalHint: "通常适用于租车（请向保险公司确认）",
+    insNone: "没有保险",
+    insNoneHint: "柜台很可能需要购买 LDW + SLI",
+    lblToll: "通行费套餐",
+    tollNone: "不需要",
+    tollNoneHint: "不收取通行证费用",
+    tollPass: "每日定额套餐",
+    tollPassHint: "约 $12.99/天不限次",
+    lblExtraDrivers: "额外驾驶者",
+    extraDrv0: "0 人",
+    extraDrv1: "1 人",
+    extraDrv2: "2 人",
+    hintExtraDrivers: "每人约 $14/天",
+    resetBtn: "恢复默认值",
+    resultTitle: "真实总价预估",
+    resultSub: "看看柜台账单会在广告价之上多收多少。",
+    displayedBase: "标示的基础租金",
+    baseFormula: "{days} 天 × {rate}/天",
+    counterTotal: "柜台预估总价",
+    counterTotalSub: "含税费及所选附加项",
+    extraAdded: "基础租金之外多出的金额",
+    extraPct: "比基础价 +{pct}%",
+    breakdownTitle: "账单预估明细",
+    bdBase: "基础租金",
+    bdConcession: "机场特许经营回收费（10.5%）",
+    bdCfc: "客户设施费（CFC）",
+    bdSalesTax: "销售税（8.5%）",
+    bdVlf: "车辆牌照费",
+    bdEnergy: "能源回收费",
+    bdYoung: "年轻驾驶者附加费",
+    bdExtra: "额外驾驶者费用",
+    bdLdw: "车辆损失豁免（LDW）",
+    bdSli: "补充责任险（SLI）",
+    bdToll: "通行费套餐",
+    bdTransfer: "机场↔市区交通费（往返估算）",
+    bdService: "Turo 平台服务费（15%）",
+    bdProtection: "Turo 保障计划（估算）",
+    bdTuroAirport: "Turo 机场/交付费（估算）",
+    bdTuroToll: "与车主结算的通行费（估算）",
+    cityMemo: "另需机场↔市区往返交通费约 {transfer} — 含交通费总价 {total}。",
+    pieLegendBase: "基础租金",
+    pieLegendExtra: "税费及附加项",
+    estimateTag: "估算",
+    pathsTitle: "比较 5 种预订渠道",
+    pathsSub: "同样的租车，换一种预订渠道，总价可能差很多。",
+    pathsPickupNote: "取车基准：①③④⑤ 为机场取车，② 为市区取车。与您所选取车类型一致的卡片会标注“您的选择”。",
+    pathAirportName: "① 机场直订",
+    pathAirportDesc: "直接在机场柜台预订，机场费、税费和附加项全部计入。",
+    pathAirportTag: "基准",
+    pathCityName: "② 市区/非机场取车",
+    pathCityDesc: "省去机场特许费和 CFC，但加上了估算的往返交通费。",
+    pathCityTag: "省机场费",
+    pathMembershipName: "③ 会员价（Costco Travel 式）",
+    pathMembershipDesc: "会员协议价（约 12% 折扣）+ 1 名额外驾驶者免费。年度会员费另计。",
+    pathMembershipTag: "会员价",
+    pathTuroName: "④ Turo（个人车主共享）",
+    pathTuroDesc: "租用个人车主的车。平台费 15%；保障计划取决于您的保险；估算机场/交付费 $35。",
+    pathTuroTag: "P2P",
+    pathDiscountName: "⑤ 优惠码与价格追踪（AutoSlash 式）",
+    pathDiscountDesc: "使用优惠码并在降价时免费重新预订——按基础租金约 13% 折扣估算。",
+    pathDiscountTag: "重新预订",
+    bestBadge: "最便宜",
+    yourPickBadge: "您的选择",
+    cardTotal: "预估总价",
+    cardPerDay: "/天",
+    cardBreakdown: "查看明细",
+    bestSummary: "{name} 最便宜，约 {amount} — 比机场直订省 {saving}。",
+    bestSummarySame: "机场直订已是最便宜，约 {amount}。",
+    savingVsAirport: "比机场直订省 {amount}",
+    moreVsAirport: "比机场直订贵 {amount}",
+    ctaSearch: "在 {partner} 搜索",
+    ctaEmpty: "联盟链接准备中",
+    ctaEmptyToast: "此卡片的联盟链接尚未设置。",
+    ctaAria: "在新标签页打开合作网站",
+    scriptsTitle: "柜台推销应对话术",
+    scriptsSub: "照着英文原句说；不需要就坚定拒绝。",
+    scInsuranceSit: "拒绝 LDW / SLI 保险",
+    scInsuranceQuote: "I'm covered by my own insurance, so I'll decline the LDW and SLI. Please note that on the contract.",
+    scInsuranceMean: "我已经有自己的保险，所以不需要 LDW 和 SLI。请在合同上注明。",
+    scFuelSit: "拒绝预付油费",
+    scFuelQuote: "I don't need the prepaid fuel option. I'll return the car with a full tank.",
+    scFuelMean: "我不需要预付油费选项。还车时我会加满油。",
+    scTollSit: "拒绝通行费套餐",
+    scTollQuote: "I'll skip the toll pass. I'll pay the tolls directly myself.",
+    scTollMean: "我不买通行费套餐，通行费我自己直接付。",
+    scAddonSit: "拒绝其他附加项（GPS、道路救援、儿童座椅、额外驾驶者）",
+    scAddonQuote: "No, thank you — I don't need any of those extras. Just the car I booked, please.",
+    scAddonMean: "不用了，谢谢——这些附加项我都不需要，只要我预订的那辆车。",
+    scTotalSit: "签字前索要书面最终金额",
+    scTotalQuote: "Before I sign, please show me the final total with all fees and taxes in writing.",
+    scTotalMean: "在签字之前，请把含所有费用和税的最终总价写给我看。",
+    scUpgradeSit: "拒绝升级车型",
+    scUpgradeQuote: "I'm happy with the car class I booked. No upgrade, thank you.",
+    scUpgradeMean: "我预订的车型就够了，不需要升级，谢谢。",
+    scriptMeaningLabel: "意思",
+    scriptOtherLangs: "查看其他语言意思",
+    copyScripts: "复制全部英文句子",
+    copyDone: "已复制",
+    copyFail: "复制失败，请手动选择文本。",
+    checklistTitle: "取车检查清单",
+    checklistProgress: "已确认 {done}/{total}",
+    ck1: "比较含税总价，而不是日租金。",
+    ck2: "预订可免费取消的价格，降价时可以重新预订。",
+    ck3: "确认信用卡 CDW 是主保险（primary）而非次要（secondary）保障。",
+    ck4: "带上个人汽车保险的保单证明页。",
+    ck5: "提前决定通行费方案：每日套餐还是按车牌后付。",
+    ck6: "选择“满油取车、满油还车”，不要预付油费。",
+    ck7: "出发前拍照或录像记录车辆外观、内饰、油表和里程。",
+    ck8: "保留签字合同，还车后核对最终收据。",
+    tipsTitle: "省钱技巧",
+    tip1: "机场税费可能让短期租车贵 40–60%。预订前先比较非机场门店取车。",
+    tip2: "信用卡 CDW 只保车损，不保第三方责任。请确认是否为 primary 以及是否仍需要 SLI。",
+    tip3: "如果只在一两天走收费公路，按使用天数收取的管理费可能比每日不限次套餐便宜得多。",
+    tip4: "会员项目（Costco Travel、AAA、USAA）常为符合条件的会员免除 1 名额外驾驶者费用或年轻驾驶者附加费。",
+    tip5: "先提前预订，再用免费价格追踪或重新预订服务——降价时重新预订并取消旧订单即可。",
+    tip6: "拒绝预付油费。还车时加满油几乎总是更划算。",
+    tip7: "柜台的附加项会让账单涨得更快：机场特许费也会按附加项一起加收。",
+    tip8: "如果拒绝 LDW 并依靠信用卡保障，请用那张卡付款，并确保持卡人就是驾驶者。",
+    guideTitle: "可打印的柜台话术与清单",
+    guideDesc: "把英文话术和完整清单做成口袋 PDF 带走。",
+    guideBtn: "获取指南",
+    methodTitle: "估算方法与局限",
+    methodIntro: "所有数字均为美国机场和租车公司公开费率表的四舍五入平均值（2026 年 12 月核对）。仅用于比较，不能当作正式报价。",
+    methodColItem: "项目",
+    methodColRate: "采用假设",
+    mConcession: "机场特许经营回收费",
+    mConcessionV: "租金小计的 10.5%",
+    mCfc: "客户设施费（CFC）",
+    mCfcV: "每天 $7.00（仅机场）",
+    mSalesTax: "销售税",
+    mSalesTaxV: "租金小计的 8.5%",
+    mVlf: "车辆牌照费",
+    mVlfV: "每天 $2.00",
+    mEnergy: "能源回收费",
+    mEnergyV: "每天 $1.00",
+    mYoung: "年轻驾驶者附加费（21–24 岁）",
+    mYoungV: "每天 $27.00（平均 $20–37）",
+    mExtraDriver: "额外驾驶者",
+    mExtraDriverV: "每人每天 $14.00（平均 $13–15）",
+    mLdw: "车辆损失豁免（LDW）",
+    mLdwV: "无保险时每天 $20.00",
+    mSli: "补充责任险（SLI）",
+    mSliV: "每天 $12.00（信用卡 CDW 或无保险）",
+    mToll: "通行费套餐",
+    mTollV: "每天 $12.99 不限次",
+    mTransfer: "机场↔市区交通",
+    mTransferV: "往返 $35（估算）",
+    mMemberDiscount: "会员价（Costco 式）",
+    mMemberDiscountV: "基础租金 × 0.88 + 1 名额外驾驶者免费",
+    mDiscountRate: "优惠码/追踪价（AutoSlash 式）",
+    mDiscountRateV: "基础租金 × 0.87",
+    mTuro: "Turo（个人车主）",
+    mTuroV: "基础租金 × 0.95 + 15% 服务费 + $35 机场费；保障计划：无保险 25%、信用卡 CDW 15%；年轻驾驶者每天 $20",
+    mCapNote: "部分机场对 CFC 设有上限或按单收取；Turo 的费用和保障计划因州、车主和计划而异。",
+    mSources: "资料来源",
+    disclaimerTitle: "免责声明",
+    disclaimer: "本估算基于美国市场平均费率，仅供比较参考。实际费用因租车公司、机场、州和城市、车型、日期和会员资格而异，且可能随时变更。本站不提供法律、保险或财务建议。付款前请务必核对预订确认书上的最终总价。",
+    footerNote: "无需注册 · 不收集个人数据 · 仅供参考"
+  },
+  vi: {
+    metaTitle: "Tổng Chi Phí Thuê Xe Thật — Máy tính phí ẩn thuê xe tại Mỹ",
+    metaDesc: "Ước tính tổng chi phí thật khi thuê xe tại Mỹ: phí sân bay, thuế, bảo hiểm, phụ phí người lái trẻ, người lái thêm và gói phí đường bộ — rồi so sánh 5 cách đặt xe.",
+    brand: "Tổng Chi Phí Thuê Xe Thật",
+    tagline: "Máy tính phí ẩn thuê xe tại Mỹ",
+    heroBadge: "Máy tính phí ẩn thuê xe tại Mỹ",
+    heroTitle: "Đừng chỉ nhìn giá thuê theo ngày. Hãy xem bạn thực sự trả bao nhiêu ở quầy.",
+    heroSub: "Cộng phí sân bay, thuế, bảo hiểm, phụ phí tuổi trẻ, người lái thêm và gói phí đường bộ — rồi so sánh 5 cách đặt xe.",
+    themeAria: "Chuyển chế độ tối/sáng",
+    langAria: "Chọn ngôn ngữ",
+    inputTitle: "Thông tin thuê xe của bạn",
+    inputSub: "Hầu hết báo giá thuê xe tại Mỹ đều giấu các khoản này đến khi bạn ra quầy.",
+    lblDays: "Số ngày thuê",
+    hintDays: "1–30 ngày",
+    lblRate: "Giá cơ bản mỗi ngày (USD/ngày)",
+    hintRate: "Giá quảng cáo trước thuế và phí",
+    lblPickup: "Nơi nhận xe",
+    pickupAirport: "Nhận tại sân bay",
+    pickupAirportHint: "Có phí nhượng quyền sân bay + phí cơ sở",
+    pickupCity: "Nhận tại trung tâm / ngoài sân bay",
+    pickupCityHint: "Không có phí sân bay, nhưng cộng thêm chi phí di chuyển",
+    lblAge: "Độ tuổi người lái",
+    age25: "Từ 25 tuổi trở lên",
+    age25Hint: "Giá tiêu chuẩn",
+    ageYoung: "21–24 tuổi (lái xe trẻ)",
+    ageYoungHint: "Phụ phí +$27/ngày",
+    lblInsurance: "Tình trạng bảo hiểm",
+    insCard: "Có CDW của thẻ tín dụng",
+    insCardHint: "Đã bảo hiểm hư hỏng xe (kiểm tra quyền lợi chính); vẫn nên mua SLI",
+    insPersonal: "Bảo hiểm xe cá nhân tại Mỹ",
+    insPersonalHint: "Thường áp dụng cho xe thuê (hãy kiểm tra hợp đồng)",
+    insNone: "Không có bảo hiểm",
+    insNoneHint: "Nhiều khả năng phải mua LDW + SLI tại quầy",
+    lblToll: "Gói phí đường bộ",
+    tollNone: "Không cần",
+    tollNoneHint: "Không tính phí gói đường bộ",
+    tollPass: "Gói cố định mỗi ngày",
+    tollPassHint: "Khoảng $12,99/ngày không giới hạn",
+    lblExtraDrivers: "Người lái thêm",
+    extraDrv0: "0 người",
+    extraDrv1: "1 người",
+    extraDrv2: "2 người",
+    hintExtraDrivers: "Khoảng $14/ngày mỗi người",
+    resetBtn: "Đặt lại mặc định",
+    resultTitle: "Tổng chi phí thực tế ước tính",
+    resultSub: "Xem hóa đơn ở quầy sẽ cộng thêm bao nhiêu so với giá quảng cáo.",
+    displayedBase: "Giá cơ bản hiển thị",
+    baseFormula: "{days} ngày × {rate}/ngày",
+    counterTotal: "Tổng ước tính tại quầy",
+    counterTotalSub: "Đã gồm thuế, phí và dịch vụ thêm đã chọn",
+    extraAdded: "Phần cộng thêm ngoài giá cơ bản",
+    extraPct: "+{pct}% so với giá gốc",
+    breakdownTitle: "Chi tiết hóa đơn ước tính",
+    bdBase: "Tiền thuê cơ bản",
+    bdConcession: "Phí thu hồi nhượng quyền sân bay (10,5%)",
+    bdCfc: "Phí cơ sở phục vụ khách hàng (CFC)",
+    bdSalesTax: "Thuế bán hàng (8,5%)",
+    bdVlf: "Phí giấy phép xe (VLF)",
+    bdEnergy: "Phí thu hồi năng lượng",
+    bdYoung: "Phụ phí người lái trẻ",
+    bdExtra: "Phí người lái thêm",
+    bdLdw: "Miễn trừ hư hỏng xe (LDW)",
+    bdSli: "Bảo hiểm trách nhiệm bổ sung (SLI)",
+    bdToll: "Gói phí đường bộ",
+    bdTransfer: "Chi phí đi lại sân bay ↔ trung tâm (khứ hồi ước tính)",
+    bdService: "Phí dịch vụ Turo (15%)",
+    bdProtection: "Gói bảo vệ Turo (ước tính)",
+    bdTuroAirport: "Phí sân bay / giao xe Turo (ước tính)",
+    bdTuroToll: "Phí đường bộ thanh toán với chủ xe (ước tính)",
+    cityMemo: "Cộng thêm khoảng {transfer} tiền đi lại khứ hồi sân bay ↔ trung tâm — tổng nếu tính cả: {total}.",
+    pieLegendBase: "Tiền thuê cơ bản",
+    pieLegendExtra: "Thuế, phí & dịch vụ thêm",
+    estimateTag: "Ước tính",
+    pathsTitle: "So sánh 5 cách đặt xe",
+    pathsSub: "Cùng một chuyến thuê nhưng đặt theo cách khác có thể chênh lệch rất nhiều.",
+    pathsPickupNote: "Cơ sở nhận xe: cách ①③④⑤ nhận tại sân bay; ② nhận tại trung tâm. Thẻ khớp với lựa chọn của bạn được gắn nhãn “Bạn chọn”.",
+    pathAirportName: "① Đặt trực tiếp tại sân bay",
+    pathAirportDesc: "Đặt tại quầy sân bay. Áp dụng đầy đủ phí sân bay, thuế và dịch vụ thêm.",
+    pathAirportTag: "Chuẩn",
+    pathCityName: "② Nhận tại trung tâm (ngoài sân bay)",
+    pathCityDesc: "Bỏ được phí nhượng quyền sân bay và CFC, nhưng cộng thêm chi phí đi lại khứ hồi ước tính.",
+    pathCityTag: "Tiết kiệm phí sân bay",
+    pathMembershipName: "③ Giá thành viên (kiểu Costco Travel)",
+    pathMembershipDesc: "Giá thương lượng cho thành viên (giảm ~12%) + miễn phí 1 người lái thêm. Phí thường niên tính riêng.",
+    pathMembershipTag: "Giá thành viên",
+    pathTuroName: "④ Turo (thuê xe giữa cá nhân)",
+    pathTuroDesc: "Thuê xe của chủ xe cá nhân. Phí nền tảng 15%; gói bảo vệ tùy theo bảo hiểm của bạn; ước tính phí sân bay/giao xe $35.",
+    pathTuroTag: "P2P",
+    pathDiscountName: "⑤ Mã giảm giá & theo dõi giá (kiểu AutoSlash)",
+    pathDiscountDesc: "Dùng mã giảm giá và đặt lại miễn phí khi giá giảm — giả định giảm ~13% giá cơ bản.",
+    pathDiscountTag: "Đặt lại",
+    bestBadge: "Rẻ nhất",
+    yourPickBadge: "Bạn chọn",
+    cardTotal: "Tổng ước tính",
+    cardPerDay: "/ngày",
+    cardBreakdown: "Xem chi tiết",
+    bestSummary: "{name} rẻ nhất với khoảng {amount} — tiết kiệm {saving} so với đặt trực tiếp ở sân bay.",
+    bestSummarySame: "Đặt trực tiếp tại sân bay đã rẻ nhất, khoảng {amount}.",
+    savingVsAirport: "Tiết kiệm {amount} so với sân bay trực tiếp",
+    moreVsAirport: "Đắt hơn {amount} so với sân bay trực tiếp",
+    ctaSearch: "Tìm trên {partner}",
+    ctaEmpty: "Liên kết tiếp thị sắp có",
+    ctaEmptyToast: "Thẻ này chưa được thiết lập liên kết tiếp thị.",
+    ctaAria: "Mở trang đối tác trong tab mới",
+    scriptsTitle: "Kịch bản đối phó chào bán thêm tại quầy",
+    scriptsSub: "Hãy nói đúng câu tiếng Anh; nếu không cần hãy từ chối dứt khoát.",
+    scInsuranceSit: "Từ chối bảo hiểm LDW / SLI",
+    scInsuranceQuote: "I'm covered by my own insurance, so I'll decline the LDW and SLI. Please note that on the contract.",
+    scInsuranceMean: "Tôi đã có bảo hiểm riêng, nên tôi không mua LDW và SLI. Vui lòng ghi rõ điều đó vào hợp đồng.",
+    scFuelSit: "Từ chối gói xăng trả trước",
+    scFuelQuote: "I don't need the prepaid fuel option. I'll return the car with a full tank.",
+    scFuelMean: "Tôi không cần gói xăng trả trước. Tôi sẽ trả xe với bình xăng đầy.",
+    scTollSit: "Từ chối gói phí đường bộ",
+    scTollQuote: "I'll skip the toll pass. I'll pay the tolls directly myself.",
+    scTollMean: "Tôi không mua gói phí đường bộ. Tôi sẽ tự trả phí đường bộ.",
+    scAddonSit: "Từ chối dịch vụ thêm (GPS, cứu hộ, ghế trẻ em, người lái thêm)",
+    scAddonQuote: "No, thank you — I don't need any of those extras. Just the car I booked, please.",
+    scAddonMean: "Không, cảm ơn — tôi không cần các dịch vụ thêm đó. Chỉ cần xe tôi đã đặt thôi.",
+    scTotalSit: "Yêu cầu tổng cuối cùng bằng văn bản trước khi ký",
+    scTotalQuote: "Before I sign, please show me the final total with all fees and taxes in writing.",
+    scTotalMean: "Trước khi ký, vui lòng cho tôi xem tổng số tiền cuối cùng đã gồm mọi phí và thuế bằng văn bản.",
+    scUpgradeSit: "Từ chối nâng hạng xe",
+    scUpgradeQuote: "I'm happy with the car class I booked. No upgrade, thank you.",
+    scUpgradeMean: "Tôi hài lòng với hạng xe đã đặt. Không cần nâng hạng, cảm ơn.",
+    scriptMeaningLabel: "Nghĩa",
+    scriptOtherLangs: "Xem nghĩa bằng ngôn ngữ khác",
+    copyScripts: "Sao chép tất cả câu tiếng Anh",
+    copyDone: "Đã sao chép",
+    copyFail: "Sao chép thất bại — hãy chọn văn bản thủ công.",
+    checklistTitle: "Danh sách kiểm tra khi nhận xe",
+    checklistProgress: "Đã kiểm tra {done}/{total}",
+    ck1: "So sánh tổng chi phí, không chỉ giá theo ngày.",
+    ck2: "Đặt giá hủy miễn phí để có thể đặt lại nếu giá giảm.",
+    ck3: "Xác nhận CDW của thẻ tín dụng là quyền lợi chính (primary), không phải phụ (secondary).",
+    ck4: "Mang theo trang khai báo bảo hiểm xe cá nhân (hoặc giấy chứng nhận bảo hiểm).",
+    ck5: "Quyết định trước về phí đường bộ: gói mỗi ngày hay trả sau theo biển số.",
+    ck6: "Chọn xăng 'đầy bình trả đầy bình' và bỏ qua gói xăng trả trước.",
+    ck7: "Chụp ảnh hoặc quay phim xe (ngoại thất, nội thất, đồng hồ xăng, đồng hồ km) trước khi đi.",
+    ck8: "Giữ hợp đồng đã ký và kiểm tra hóa đơn cuối sau khi trả xe.",
+    tipsTitle: "Mẹo tiết kiệm tiền",
+    tip1: "Thuế sân bay có thể làm chuyến thuê ngắn đắt thêm 40–60%. Hãy so sánh nhận xe ngoài sân bay trước khi đặt.",
+    tip2: "CDW của thẻ tín dụng chỉ bảo hiểm hư hỏng xe, không gồm trách nhiệm dân sự. Hãy hỏi thẻ có phải quyền lợi chính và có cần SLI không.",
+    tip3: "Nếu chỉ đi đường thu phí vài ngày, phí quản lý theo ngày sử dụng có thể rẻ hơn nhiều so với gói không giới hạn mỗi ngày.",
+    tip4: "Các chương trình thành viên (Costco Travel, AAA, USAA) thường miễn phí 1 người lái thêm hoặc phụ phí người lái trẻ cho thành viên đủ điều kiện.",
+    tip5: "Đặt sớm, rồi dùng dịch vụ theo dõi giá hoặc đặt lại miễn phí — khi giá giảm, đặt lại và hủy đơn cũ.",
+    tip6: "Từ chối gói xăng trả trước. Trả xe đầy bình hầu như luôn rẻ hơn.",
+    tip7: "Các dịch vụ thêm tại quầy làm hóa đơn tăng nhanh hơn: phí nhượng quyền sân bay cũng tính trên dịch vụ thêm.",
+    tip8: "Nếu từ chối LDW và dựa vào thẻ, hãy thanh toán bằng thẻ đó và bảo đảm chủ thẻ là người lái.",
+    guideTitle: "Kịch bản & danh sách kiểm tra (bản in)",
+    guideDesc: "Mang theo các câu tiếng Anh và danh sách kiểm tra đầy đủ dưới dạng PDF bỏ túi.",
+    guideBtn: "Nhận cẩm nang",
+    methodTitle: "Cách chúng tôi ước tính & giới hạn",
+    methodIntro: "Mọi con số là mức trung bình được làm tròn từ biểu phí công khai của sân bay và hãng thuê xe tại Mỹ (đã kiểm tra tháng 12/2026). Chỉ dùng để so sánh, không phải báo giá chính thức.",
+    methodColItem: "Mục",
+    methodColRate: "Giả định áp dụng",
+    mConcession: "Phí thu hồi nhượng quyền sân bay",
+    mConcessionV: "10,5% tiền thuê trước thuế",
+    mCfc: "Phí cơ sở phục vụ khách hàng (CFC)",
+    mCfcV: "$7,00/ngày (chỉ sân bay)",
+    mSalesTax: "Thuế bán hàng",
+    mSalesTaxV: "8,5% tiền thuê trước thuế",
+    mVlf: "Phí giấy phép xe (VLF)",
+    mVlfV: "$2,00/ngày",
+    mEnergy: "Phí thu hồi năng lượng",
+    mEnergyV: "$1,00/ngày",
+    mYoung: "Phụ phí người lái trẻ (21–24 tuổi)",
+    mYoungV: "$27,00/ngày (trung bình $20–37)",
+    mExtraDriver: "Người lái thêm",
+    mExtraDriverV: "$14,00/ngày mỗi người (trung bình $13–15)",
+    mLdw: "Miễn trừ hư hỏng xe (LDW)",
+    mLdwV: "$20,00/ngày khi không có bảo hiểm",
+    mSli: "Bảo hiểm trách nhiệm bổ sung (SLI)",
+    mSliV: "$12,00/ngày (CDW thẻ hoặc không bảo hiểm)",
+    mToll: "Gói phí đường bộ",
+    mTollV: "$12,99/ngày không giới hạn",
+    mTransfer: "Đi lại sân bay ↔ trung tâm",
+    mTransferV: "Khứ hồi $35 (ước tính)",
+    mMemberDiscount: "Giá thành viên (kiểu Costco)",
+    mMemberDiscountV: "Giá cơ bản × 0,88 + miễn phí 1 người lái thêm",
+    mDiscountRate: "Giá mã giảm/tracking (kiểu AutoSlash)",
+    mDiscountRateV: "Giá cơ bản × 0,87",
+    mTuro: "Turo (cá nhân)",
+    mTuroV: "Giá cơ bản × 0,95 + phí 15% + $35 sân bay; gói bảo vệ 25% (không bảo hiểm) hoặc 15% (CDW thẻ); lái xe trẻ $20/ngày",
+    mCapNote: "Một số sân bay giới hạn CFC hoặc thu theo hợp đồng; phí và gói bảo vệ Turo khác nhau theo bang, chủ xe và gói.",
+    mSources: "Nguồn tham khảo",
+    disclaimerTitle: "Tuyên bố miễn trừ trách nhiệm",
+    disclaimer: "Ước tính dựa trên mức giá trung bình thị trường Mỹ và chỉ để so sánh. Chi phí thực tế khác nhau theo hãng thuê xe, sân bay, bang và thành phố, hạng xe, ngày thuê và thành viên, và có thể thay đổi mà không báo trước. Trang này không cung cấp tư vấn pháp lý, bảo hiểm hay tài chính. Hãy luôn kiểm tra tổng cuối cùng trên xác nhận đặt chỗ trước khi thanh toán.",
+    footerNote: "Không cần đăng ký · Không thu thập dữ liệu cá nhân · Chỉ là ước tính"
+  },
+  ja: {
+    metaTitle: "レンタカー真の総額 — 米国レンタカーの隠れ費用計算機",
+    metaDesc: "米国レンタカーの空港手数料・税金・保険・若年ドライバー料金・追加ドライバー・有料道路パスまで含めた本当の総額を計算し、5つの予約ルートを比較します。",
+    brand: "レンタカー真の総額",
+    tagline: "米国レンタカーの隠れ費用計算機",
+    heroBadge: "米国レンタカーの隠れ費用を計算",
+    heroTitle: "表示されている日額ではなく、カウンターで実際に払う総額を比べましょう。",
+    heroSub: "空港手数料・税金・保険・若年ドライバー料金・追加ドライバー・有料道路パスまで足して、5つの予約ルートを並べて比較。",
+    themeAria: "ダーク/ライトモードの切り替え",
+    langAria: "言語を選択",
+    inputTitle: "レンタル条件の入力",
+    inputSub: "米国のレンタカー見積もりは、こうした追加費用をカウンターで初めて見せることがほとんどです。",
+    lblDays: "レンタル日数",
+    hintDays: "1〜30日",
+    lblRate: "基本日額（$／日）",
+    hintRate: "税金・手数料前の表示料金",
+    lblPickup: "受け取り場所",
+    pickupAirport: "空港受け取り",
+    pickupAirportHint: "空港還元手数料＋施設利用料が加算",
+    pickupCity: "市内・空港外の店舗",
+    pickupCityHint: "空港手数料なし（交通費は別途）",
+    lblAge: "ドライバーの年齢",
+    age25: "25歳以上",
+    age25Hint: "通常料金",
+    ageYoung: "21〜24歳（ヤングドライバー）",
+    ageYoungHint: "1日 +$27 の割増",
+    lblInsurance: "保険の状況",
+    insCard: "クレジットカードのCDWあり",
+    insCardHint: "車両損害は補償（主保障か確認）・SLIは推奨",
+    insPersonal: "米国の個人自動車保険",
+    insPersonalHint: "通常レンタカーにも適用（保険会社に確認）",
+    insNone: "保険なし",
+    insNoneHint: "カウンターでLDW・SLIの加入が必要になりがち",
+    lblToll: "有料道路パス",
+    tollNone: "不要",
+    tollNoneHint: "有料道路パスの費用なし",
+    tollPass: "1日定額パス",
+    tollPassHint: "1日 約$12.99 で乗り放題",
+    lblExtraDrivers: "追加ドライバー",
+    extraDrv0: "0人",
+    extraDrv1: "1人",
+    extraDrv2: "2人",
+    hintExtraDrivers: "1人 約$14/日",
+    resetBtn: "初期値に戻す",
+    resultTitle: "本当の総額（予想）",
+    resultSub: "広告の料金にカウンターの請求書でいくら上乗せされるかを表示します。",
+    displayedBase: "表示の基本料金",
+    baseFormula: "{days}日 × {rate}/日",
+    counterTotal: "カウンターでの予想総額",
+    counterTotalSub: "税金・手数料・選択した追加オプション込み",
+    extraAdded: "基本料金に上乗せされる額",
+    extraPct: "基本料金比 +{pct}%",
+    breakdownTitle: "請求書の予想内訳",
+    bdBase: "基本レンタル料",
+    bdConcession: "空港還元手数料（10.5%）",
+    bdCfc: "カスタマー施設利用料（CFC）",
+    bdSalesTax: "売上税（8.5%）",
+    bdVlf: "車両登録費（VLF）",
+    bdEnergy: "エネルギー回収手数料",
+    bdYoung: "ヤングドライバー割増",
+    bdExtra: "追加ドライバー料金",
+    bdLdw: "車両損害免責（LDW）",
+    bdSli: "補償責任保険（SLI）",
+    bdToll: "有料道路パス",
+    bdTransfer: "空港↔市内の移動費（往復推定）",
+    bdService: "Turo サービス手数料（15%）",
+    bdProtection: "Turo 補償プラン（推定）",
+    bdTuroAirport: "Turo 空港・受渡手数料（推定）",
+    bdTuroToll: "ホスト精算の通行料（推定）",
+    cityMemo: "空港↔市内の往復移動費 約{transfer} が別途必要 — 含めた総額 {total}。",
+    pieLegendBase: "基本料金",
+    pieLegendExtra: "税金・手数料・追加分",
+    estimateTag: "推定",
+    pathsTitle: "5つの予約ルートを比較",
+    pathsSub: "同じレンタルでも予約ルート次第で総額は大きく変わります。",
+    pathsPickupNote: "受け取り基準：①③④⑤は空港、②は市内。選択した受け取りタイプに合うカードに「あなたの選択」が付きます。",
+    pathAirportName: "① 空港で直接予約",
+    pathAirportDesc: "空港カウンターで直接予約。空港手数料・税金・追加オプションがすべてかかります。",
+    pathAirportTag: "基準",
+    pathCityName: "② 市内・空港外で受け取り",
+    pathCityDesc: "空港還元手数料とCFCをカット。空港↔市内の往復移動費を推定で加算。",
+    pathCityTag: "空港手数料を節約",
+    pathMembershipName: "③ 会員割引（Costco Travel 型）",
+    pathMembershipDesc: "会員交渉価格（約12%オフ）＋追加ドライバー1名無料。年会費は別途。",
+    pathMembershipTag: "会員価格",
+    pathTuroName: "④ Turo（カーシェア型）",
+    pathTuroDesc: "ホストの車を借りる方式。手数料15%、補償プランは保険状況に応じて、空港・受渡手数料は約$35と仮定。",
+    pathTuroTag: "P2P",
+    pathDiscountName: "⑤ 割引コード・価格追跡（AutoSlash 型）",
+    pathDiscountDesc: "クーポンと値下がり時の無料再予約を活用 — 基本料金約13%オフと仮定。",
+    pathDiscountTag: "再予約",
+    bestBadge: "最安",
+    yourPickBadge: "あなたの選択",
+    cardTotal: "予想総額",
+    cardPerDay: "/日",
+    cardBreakdown: "内訳を見る",
+    bestSummary: "{name} が約 {amount} で最安 — 空港直接予約より {saving} お得。",
+    bestSummarySame: "空港直接予約が約 {amount} で最安です。",
+    savingVsAirport: "空港直接より {amount} お得",
+    moreVsAirport: "空港直接より {amount} 高い",
+    ctaSearch: "{partner} で検索",
+    ctaEmpty: "アフィリエイトリンク準備中",
+    ctaEmptyToast: "このカードのアフィリエイトリンクはまだ設定されていません。",
+    ctaAria: "新しいタブで提携サイトを開きます",
+    scriptsTitle: "カウンターの追加販売を断るフレーズ",
+    scriptsSub: "英語の原文をそのまま伝え、不要ならきっぱり断りましょう。",
+    scInsuranceSit: "LDW・SLI の保険を断る",
+    scInsuranceQuote: "I'm covered by my own insurance, so I'll decline the LDW and SLI. Please note that on the contract.",
+    scInsuranceMean: "自分の保険でカバーされるので、LDWとSLIには加入しません。契約書にその旨を記載してください。",
+    scFuelSit: "前払い燃料を断る",
+    scFuelQuote: "I don't need the prepaid fuel option. I'll return the car with a full tank.",
+    scFuelMean: "前払い燃料のオプションは不要です。満タンにして返車します。",
+    scTollSit: "有料道路パスを断る",
+    scTollQuote: "I'll skip the toll pass. I'll pay the tolls directly myself.",
+    scTollMean: "有料道路パスには入りません。通行料は自分で直接払います。",
+    scAddonSit: "その他のオプションを断る（GPS・ロードサービス・チャイルドシート・追加ドライバー）",
+    scAddonQuote: "No, thank you — I don't need any of those extras. Just the car I booked, please.",
+    scAddonMean: "結構です、そのようなオプションは必要ありません。予約した車だけをお願いします。",
+    scTotalSit: "署名前に最終金額の書面を求める",
+    scTotalQuote: "Before I sign, please show me the final total with all fees and taxes in writing.",
+    scTotalMean: "署名する前に、すべての手数料と税金を含んだ最終金額を書面で見せてください。",
+    scUpgradeSit: "車種アップグレードを断る",
+    scUpgradeQuote: "I'm happy with the car class I booked. No upgrade, thank you.",
+    scUpgradeMean: "予約した車種で十分です。アップグレードは結構です。",
+    scriptMeaningLabel: "意味",
+    scriptOtherLangs: "他の言語の意味を見る",
+    copyScripts: "英語フレーズをすべてコピー",
+    copyDone: "コピーしました",
+    copyFail: "コピーに失敗しました。手動で選択してください。",
+    checklistTitle: "受け取り前のチェックリスト",
+    checklistProgress: "{done}/{total} 確認済み",
+    ck1: "日額ではなく総額で比べる。",
+    ck2: "無料キャンセル可の料金で予約し、値下がりしたら予約し直す。",
+    ck3: "クレジットカードのCDWが「主保障（primary）」か確認する（補償はsecondaryではない）。",
+    ck4: "個人自動車保険の証券（補償内容のページ）を持参する。",
+    ck5: "有料道路は事前に決める：1日パスか後払い（プレート課金）か。",
+    ck6: "燃料は「満タン返却」を選び、前払い燃料は断る。",
+    ck7: "出発前に車の外装・内装・燃料計・走行距離を写真か動画で残す。",
+    ck8: "署名した契約書を保管し、返車後に最終領収書を確認する。",
+    tipsTitle: "節約のヒント",
+    tip1: "空港税は短期レンタルに40〜60%も上乗せすることがあります。予約前に空港外の店舗も比べましょう。",
+    tip2: "クレジットカードのCDWは車両損害のみで、対人・対物賠償はカバーしません。主保障か、SLIが必要か確認しましょう。",
+    tip3: "有料道路を使うのが1〜2日だけなら、1日乗り放題パスより使用日課金の後払いのほうがずっと安く済むことがあります。",
+    tip4: "会員プログラム（Costco Travel・AAA・USAA）は、対象会員の追加ドライバー1名分やヤングドライバー割増を免除することがあります。",
+    tip5: "早めに予約し、無料の価格追跡・再予約サービスを使う。値下がりしたら再予約して古い予約をキャンセル。",
+    tip6: "前払い燃料は断りましょう。満タン返却のほうがほぼ常に安く済みます。",
+    tip7: "カウンターの追加オプションは請求を膨らませます。空港還元手数料も追加分にかかるためです。",
+    tip8: "LDWを断ってカードの補償を使うなら、そのカードで支払い、カード名義人が運転者である必要があります。",
+    guideTitle: "カウンター対策フレーズ＆チェックリスト（印刷用）",
+    guideDesc: "英語フレーズとチェックリストを携帯用PDFにまとめて持ち歩きましょう。",
+    guideBtn: "ガイドを受け取る",
+    methodTitle: "計算基準と限界",
+    methodIntro: "数値はすべて、米国の空港・レンタカー会社の公開料率から丸めた平均値です（2026年12月確認）。比較用であり、見積もりではありません。",
+    methodColItem: "項目",
+    methodColRate: "採用した前提",
+    mConcession: "空港還元手数料",
+    mConcessionV: "レンタル小計の10.5%",
+    mCfc: "カスタマー施設利用料（CFC）",
+    mCfcV: "1日 $7.00（空港のみ）",
+    mSalesTax: "売上税",
+    mSalesTaxV: "レンタル小計の8.5%",
+    mVlf: "車両登録費（VLF）",
+    mVlfV: "1日 $2.00",
+    mEnergy: "エネルギー回収手数料",
+    mEnergyV: "1日 $1.00",
+    mYoung: "ヤングドライバー割増（21〜24歳）",
+    mYoungV: "1日 $27.00（平均 $20〜37）",
+    mExtraDriver: "追加ドライバー",
+    mExtraDriverV: "1人 1日 $14.00（平均 $13〜15）",
+    mLdw: "車両損害免責（LDW）",
+    mLdwV: "無保険時 1日 $20.00",
+    mSli: "補償責任保険（SLI）",
+    mSliV: "1日 $12.00（カードCDWまたは無保険）",
+    mToll: "有料道路パス",
+    mTollV: "1日 $12.99 乗り放題",
+    mTransfer: "空港↔市内の移動",
+    mTransferV: "往復 $35（推定）",
+    mMemberDiscount: "会員価格（Costco型）",
+    mMemberDiscountV: "基本料金 × 0.88 ＋ 追加ドライバー1名無料",
+    mDiscountRate: "クーポン・追跡価格（AutoSlash型）",
+    mDiscountRateV: "基本料金 × 0.87",
+    mTuro: "Turo（個人間）",
+    mTuroV: "基本料金 × 0.95 ＋ 手数料15% ＋ 空港$35、補償プランは無保険25%・カードCDW15%、ヤングドライバー $20/日",
+    mCapNote: "一部の空港ではCFCに上限があるか契約ごとの定額です。Turoの手数料・補償プランは州・ホスト・プランにより異なります。",
+    mSources: "参考資料",
+    disclaimerTitle: "免責事項",
+    disclaimer: "この推定は米国市場の平均料率に基づく比較用の数値です。実際の料金はレンタカー会社、空港、州・都市、車種、日付、会員資格により異なり、予告なく変わることがあります。当サイトは法律・保険・財務の助言を提供しません。支払い前に予約確認書の最終金額を必ず確認してください。",
+    footerNote: "登録不要・個人情報の収集なし・あくまで推定値"
+  }
+};
+
+/* =========================================================================
+   계산 모델 — 미국 시장 평균 요율 (2026-12 기준, 공개 자료 반올림)
+   ========================================================================= */
+const ASSUMPTIONS = Object.freeze({
+  airportConcessionRate: 0.105,
+  cfcPerDay: 7.00,
+  salesTaxRate: 0.085,
+  vlfPerDay: 2.00,
+  energyPerDay: 1.00,
+  youngDriverPerDay: 27.00,
+  extraDriverPerDay: 14.00,
+  ldwPerDay: 20.00,
+  sliPerDay: 12.00,
+  tollPassPerDay: 12.99,
+  cityTransferFlat: 35.00,
+  membershipBaseFactor: 0.88,
+  membershipFreeExtraDrivers: 1,
+  discountBaseFactor: 0.87,
+  turoBaseFactor: 0.95,
+  turoServiceRate: 0.15,
+  turoAirportFee: 35.00,
+  turoYoungPerDay: 20.00,
+  turoProtectionNoInsRate: 0.25,
+  turoProtectionCardRate: 0.15,
+  turoTollFlat: 15.00
+});
+const A = ASSUMPTIONS;
+
+function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+
+/* Direct/airport-style rental computation. Returns total that equals the sum of its lines. */
+function computeRental(s, opts) {
+  const o = Object.assign({ baseFactor: 1, airportFees: true, freeExtraDrivers: 0, includeTransfer: false }, opts || {});
+  const days = s.days;
+  const base = round2(s.baseRate * days * o.baseFactor);
+  const young = s.age === "young" ? round2(A.youngDriverPerDay * days) : 0;
+  const chargedDrivers = Math.max(0, s.extraDrivers - o.freeExtraDrivers);
+  const extra = round2(A.extraDriverPerDay * chargedDrivers * days);
+  let ldw = 0;
+  let sli = 0;
+  if (s.insurance === "none") {
+    ldw = round2(A.ldwPerDay * days);
+    sli = round2(A.sliPerDay * days);
+  } else if (s.insurance === "card_cdw") {
+    sli = round2(A.sliPerDay * days);
+  }
+  const toll = s.toll === "pass" ? round2(A.tollPassPerDay * days) : 0;
+  const subtotal = round2(base + young + extra + ldw + sli + toll);
+  const concession = o.airportFees ? round2(subtotal * A.airportConcessionRate) : 0;
+  const cfc = o.airportFees ? round2(A.cfcPerDay * days) : 0;
+  const salesTax = round2(subtotal * A.salesTaxRate);
+  const vlf = round2(A.vlfPerDay * days);
+  const energy = round2(A.energyPerDay * days);
+  const transfer = o.includeTransfer ? round2(A.cityTransferFlat) : 0;
+  const lines = [
+    { key: "bdBase", amount: base },
+    { key: "bdConcession", amount: concession },
+    { key: "bdCfc", amount: cfc },
+    { key: "bdSalesTax", amount: salesTax },
+    { key: "bdVlf", amount: vlf },
+    { key: "bdEnergy", amount: energy },
+    { key: "bdYoung", amount: young },
+    { key: "bdExtra", amount: extra },
+    { key: "bdLdw", amount: ldw },
+    { key: "bdSli", amount: sli },
+    { key: "bdToll", amount: toll },
+    { key: "bdTransfer", amount: transfer }
+  ];
+  const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
+  return { total, lines, subtotal, transfer };
+}
+
+/* Turo (peer-to-peer) estimate. */
+function computeTuro(s) {
+  const days = s.days;
+  const base = round2(s.baseRate * days * A.turoBaseFactor);
+  const service = round2(base * A.turoServiceRate);
+  const trip = round2(base + service);
+  let protectionRate = 0;
+  if (s.insurance === "none") protectionRate = A.turoProtectionNoInsRate;
+  else if (s.insurance === "card_cdw") protectionRate = A.turoProtectionCardRate;
+  const protection = round2(trip * protectionRate);
+  const young = s.age === "young" ? round2(A.turoYoungPerDay * days) : 0;
+  const toll = s.toll === "pass" ? round2(A.turoTollFlat) : 0;
+  const airportFee = round2(A.turoAirportFee);
+  const salesTax = round2((base + service + protection + young) * A.salesTaxRate);
+  const lines = [
+    { key: "bdBase", amount: base },
+    { key: "bdService", amount: service },
+    { key: "bdProtection", amount: protection },
+    { key: "bdYoung", amount: young },
+    { key: "bdTuroToll", amount: toll },
+    { key: "bdTuroAirport", amount: airportFee },
+    { key: "bdSalesTax", amount: salesTax }
+  ];
+  const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
+  return { total, lines, subtotal: trip };
+}
+
+const PATH_META = [
+  { id: "airport", nameKey: "pathAirportName", descKey: "pathAirportDesc", tagKey: "pathAirportTag" },
+  { id: "city", nameKey: "pathCityName", descKey: "pathCityDesc", tagKey: "pathCityTag" },
+  { id: "membership", nameKey: "pathMembershipName", descKey: "pathMembershipDesc", tagKey: "pathMembershipTag" },
+  { id: "turo", nameKey: "pathTuroName", descKey: "pathTuroDesc", tagKey: "pathTuroTag" },
+  { id: "discount", nameKey: "pathDiscountName", descKey: "pathDiscountDesc", tagKey: "pathDiscountTag" }
+];
+
+function getPathways(s) {
+  const airport = computeRental(s, { airportFees: true });
+  const cityCore = computeRental(s, { airportFees: false });
+  const city = computeRental(s, { airportFees: false, includeTransfer: true });
+  const membership = computeRental(s, {
+    baseFactor: A.membershipBaseFactor,
+    airportFees: true,
+    freeExtraDrivers: A.membershipFreeExtraDrivers
+  });
+  const turo = computeTuro(s);
+  const discount = computeRental(s, { baseFactor: A.discountBaseFactor, airportFees: true });
+  return [
+    { id: "airport", total: airport.total, lines: airport.lines },
+    { id: "city", total: city.total, lines: city.lines },
+    { id: "membership", total: membership.total, lines: membership.lines },
+    { id: "turo", total: turo.total, lines: turo.lines },
+    { id: "discount", total: discount.total, lines: discount.lines }
+  ].map((p, i) => Object.assign({}, p, { meta: PATH_META[i] }));
+}
+/* Keep cityCore accessible for the top result card. */
+function computeCore(s) {
+  return s.pickup === "city"
+    ? computeRental(s, { airportFees: false })
+    : computeRental(s, { airportFees: true });
+}
+
+const DEFAULT_STATE = Object.freeze({
+  days: 5,
+  baseRate: 59,
+  pickup: "airport",
+  age: "25plus",
+  insurance: "card_cdw",
+  toll: "none",
+  extraDrivers: 0
+});
+const SCRIPTS = [
+  { sit: "scInsuranceSit", quote: "scInsuranceQuote", mean: "scInsuranceMean" },
+  { sit: "scFuelSit", quote: "scFuelQuote", mean: "scFuelMean" },
+  { sit: "scTollSit", quote: "scTollQuote", mean: "scTollMean" },
+  { sit: "scAddonSit", quote: "scAddonQuote", mean: "scAddonMean" },
+  { sit: "scTotalSit", quote: "scTotalQuote", mean: "scTotalMean" },
+  { sit: "scUpgradeSit", quote: "scUpgradeQuote", mean: "scUpgradeMean" }
+];
+const CK_COUNT = 8;
+
+/* =========================================================================
+   App state & DOM
+   ========================================================================= */
+let lang = "en";
+let state = Object.assign({}, DEFAULT_STATE);
+let checklist = [];
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem("rtc_lang");
+    if (saved && I18N[saved]) return saved;
+  } catch (e) {}
+  const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+  for (let i = 0; i < list.length; i++) {
+    const base = String(list[i] || "").toLowerCase().split("-")[0];
+    if (I18N[base]) return base;
+  }
+  return "en";
+}
+
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key] != null) ? I18N[lang][key] : I18N.en[key];
+  if (s == null) return key;
+  if (vars) {
+    Object.keys(vars).forEach(function (k) {
+      s = s.split("{" + k + "}").join(String(vars[k]));
+    });
+  }
+  return s;
+}
+
+function fmtUSD(n) {
+  try {
+    return new Intl.NumberFormat(LOCALES[lang] || "en-US", { style: "currency", currency: "USD" }).format(n);
+  } catch (e) {
+    return "$" + Number(n).toFixed(2);
+  }
+}
+function fmtNum1(n) {
+  try {
+    return new Intl.NumberFormat(LOCALES[lang] || "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+  } catch (e) {
+    return Number(n).toFixed(1);
+  }
+}
+
+function loadState() {
+  const d = Object.assign({}, DEFAULT_STATE);
+  try {
+    const s = JSON.parse(localStorage.getItem("rtc_state_v1") || "null");
+    if (s && typeof s === "object") {
+      if (s.days != null && Number.isFinite(Number(s.days))) d.days = clamp(Math.round(Number(s.days)), 1, 30);
+      if (s.baseRate != null && Number.isFinite(Number(s.baseRate))) d.baseRate = clamp(Number(s.baseRate), 1, 9999);
+      if (s.pickup === "airport" || s.pickup === "city") d.pickup = s.pickup;
+      if (s.age === "25plus" || s.age === "young") d.age = s.age;
+      if (s.insurance === "card_cdw" || s.insurance === "personal_us" || s.insurance === "none") d.insurance = s.insurance;
+      if (s.toll === "none" || s.toll === "pass") d.toll = s.toll;
+      if (s.extraDrivers != null && [0, 1, 2].indexOf(Number(s.extraDrivers)) !== -1) d.extraDrivers = Number(s.extraDrivers);
+    }
+  } catch (e) {}
+  return d;
+}
+function saveState() {
+  try { localStorage.setItem("rtc_state_v1", JSON.stringify(state)); } catch (e) {}
+}
+function loadChecklist() {
+  try {
+    const a = JSON.parse(localStorage.getItem("rtc_checklist_v1") || "[]");
+    return Array.from({ length: CK_COUNT }, function (_, i) { return !!(a && a[i]); });
+  } catch (e) {
+    return Array(CK_COUNT).fill(false);
+  }
+}
+function saveChecklist() {
+  try { localStorage.setItem("rtc_checklist_v1", JSON.stringify(checklist)); } catch (e) {}
+}
+
+function applyStateToForm() {
+  const daysEl = $("#days");
+  const rateEl = $("#rate");
+  if (daysEl) daysEl.value = String(state.days);
+  if (rateEl) rateEl.value = String(state.baseRate);
+  const map = { pickup: state.pickup, age: state.age, insurance: state.insurance, toll: state.toll, extraDrivers: String(state.extraDrivers) };
+  Object.keys(map).forEach(function (name) {
+    const input = document.querySelector('input[name="' + name + '"][value="' + map[name] + '"]');
+    if (input) input.checked = true;
+  });
+}
+
+/* ---------- Static text / language ---------- */
+function applyStaticTexts() {
+  document.documentElement.lang = HTML_LANG[lang] || "en";
+  $all("[data-i18n]").forEach(function (node) {
+    node.textContent = t(node.getAttribute("data-i18n"));
+  });
+  $all("[data-i18n-aria]").forEach(function (node) {
+    node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
+  });
+  const md = document.getElementById("metaDesc");
+  if (md) md.setAttribute("content", t("metaDesc"));
+  $all(".lang-btn").forEach(function (btn) {
+    const active = btn.getAttribute("data-lang") === lang;
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  renderScripts();
+  updateChecklistProgress();
+}
+
+function setLang(next) {
+  if (!I18N[next]) return;
+  lang = next;
+  try { localStorage.setItem("rtc_lang", lang); } catch (e) {}
+  applyStaticTexts();
+  renderDynamic();
+}
+
+/* ---------- Result panel ---------- */
+function renderResult() {
+  const core = computeCore(state);
+  const base = round2(state.baseRate * state.days);
+  const extra = round2(core.total - base);
+  const pct = base > 0 ? (extra / base) * 100 : 0;
+
+  $("#outBase").textContent = fmtUSD(base);
+  $("#outFormula").textContent = t("baseFormula", { days: state.days, rate: fmtUSD(state.baseRate) });
+  $("#outTotal").textContent = fmtUSD(core.total);
+  $("#outExtra").textContent = "+" + fmtUSD(extra);
+  $("#outPct").textContent = t("extraPct", { pct: fmtNum1(pct) });
+
+  const total = core.total > 0 ? core.total : 1;
+  const baseShare = clamp((base / total) * 100, 0, 100);
+  $("#segBase").style.width = baseShare.toFixed(2) + "%";
+  $("#segExtra").style.width = (100 - baseShare).toFixed(2) + "%";
+  $("#legBase").textContent = fmtUSD(base);
+  $("#legExtra").textContent = fmtUSD(extra);
+  $("#stackBar").setAttribute("aria-label", t("pieLegendBase") + " " + fmtUSD(base) + ", " + t("pieLegendExtra") + " " + fmtUSD(extra));
+
+  const amounts = {};
+  core.lines.forEach(function (l) { amounts[l.key] = l.amount; });
+  const rows = ["bdBase", "bdConcession", "bdCfc", "bdSalesTax", "bdVlf", "bdEnergy", "bdYoung", "bdExtra", "bdLdw", "bdSli", "bdToll"];
+  const body = $("#bdBody");
+  body.textContent = "";
+  rows.forEach(function (key) {
+    const amt = amounts[key] != null ? amounts[key] : 0;
+    const tr = document.createElement("tr");
+    if (amt === 0) tr.className = "is-zero";
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = t(key);
+    const td = document.createElement("td");
+    td.textContent = fmtUSD(amt);
+    tr.appendChild(th);
+    tr.appendChild(td);
+    body.appendChild(tr);
+  });
+
+  const memo = $("#cityMemo");
+  if (state.pickup === "city") {
+    memo.hidden = false;
+    memo.textContent = t("cityMemo", {
+      transfer: fmtUSD(A.cityTransferFlat),
+      total: fmtUSD(round2(core.total + A.cityTransferFlat))
+    });
+  } else {
+    memo.hidden = true;
+    memo.textContent = "";
+  }
+}
+
+/* ---------- Affiliate CTAs ---------- */
+function buildAffiliateUrl(url, campaign) {
+  try {
+    const u = new URL(url, window.location.href);
+    const utm = AFFILIATE_CONFIG.utm || {};
+    if (utm.source && !u.searchParams.has("utm_source")) u.searchParams.set("utm_source", utm.source);
+    if (utm.medium && !u.searchParams.has("utm_medium")) u.searchParams.set("utm_medium", utm.medium);
+    if (utm.source && campaign && !u.searchParams.has("utm_campaign")) u.searchParams.set("utm_campaign", campaign);
+    return u.toString();
+  } catch (e) { return url; }
+}
+function makeCta(partnerKey, campaign, labelText) {
+  const raw = AFFILIATE_CONFIG[partnerKey];
+  const url = typeof raw === "string" ? raw.trim() : "";
+  if (url) {
+    const a = document.createElement("a");
+    a.className = "cta";
+    a.href = buildAffiliateUrl(url, campaign);
+    a.target = "_blank";
+    a.rel = "sponsored noopener noreferrer";
+    a.textContent = labelText;
+    a.setAttribute("aria-label", labelText + " — " + t("ctaAria"));
+    return a;
+  }
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "cta is-empty";
+  b.textContent = t("ctaEmpty");
+  b.setAttribute("data-partner", partnerKey);
+  return b;
+}
+
+/* ---------- 5 booking paths ---------- */
+function renderPaths() {
+  const paths = getPathways(state);
+  const byId = {};
+  paths.forEach(function (p) { byId[p.id] = p; });
+  const airport = byId.airport;
+  let best = paths[0];
+  paths.forEach(function (p) { if (p.total < best.total) best = p; });
+
+  const banner = $("#bestBanner");
+  if (best.id === "airport") {
+    banner.textContent = t("bestSummarySame", { amount: fmtUSD(best.total) });
+  } else {
+    banner.textContent = t("bestSummary", {
+      name: t(best.meta.nameKey),
+      amount: fmtUSD(best.total),
+      saving: fmtUSD(round2(airport.total - best.total))
+    });
+  }
+
+  const maxTotal = Math.max.apply(null, paths.map(function (p) { return p.total; })) || 1;
+  const wrap = $("#pathCards");
+  wrap.textContent = "";
+
+  paths.forEach(function (p, i) {
+    const card = document.createElement("article");
+    card.className = "path-card" + (p.id === best.id ? " is-best" : "") + (p.id === state.pickup ? " is-pick" : "");
+    card.setAttribute("data-path", p.id);
+
+    const top = el("div", "path-top");
+    top.appendChild(el("span", "path-rank", String(i + 1)));
+    top.appendChild(el("span", "path-tag", t(p.meta.tagKey)));
+    card.appendChild(top);
+
+    card.appendChild(el("h3", "path-name", t(p.meta.nameKey)));
+    card.appendChild(el("p", "path-desc", t(p.meta.descKey)));
+
+    const badges = el("div", "path-badges");
+    if (p.id === best.id) badges.appendChild(el("span", "badge badge-best", t("bestBadge")));
+    if (p.id === state.pickup) badges.appendChild(el("span", "badge badge-pick", t("yourPickBadge")));
+    card.appendChild(badges);
+
+    const totals = el("div", "path-total");
+    totals.appendChild(el("span", "label", t("cardTotal")));
+    totals.appendChild(el("strong", "", fmtUSD(p.total)));
+    card.appendChild(totals);
+    card.appendChild(el("div", "path-perday", fmtUSD(round2(p.total / state.days)) + t("cardPerDay")));
+
+    const bar = el("div", "path-bar");
+    const fill = document.createElement("i");
+    fill.style.width = Math.max(8, Math.round((p.total / maxTotal) * 100)) + "%";
+    bar.appendChild(fill);
+    card.appendChild(bar);
+
+    if (p.id !== "airport") {
+      const diff = round2(p.total - airport.total);
+      const d = el("p", "path-diff " + (diff < 0 ? "save" : "more"));
+      d.textContent = diff < 0
+        ? t("savingVsAirport", { amount: fmtUSD(Math.abs(diff)) })
+        : t("moreVsAirport", { amount: fmtUSD(Math.abs(diff)) });
+      card.appendChild(d);
+    }
+
+    const details = document.createElement("details");
+    details.className = "path-details";
+    const sum = document.createElement("summary");
+    sum.textContent = t("cardBreakdown");
+    details.appendChild(sum);
+    const ul = document.createElement("ul");
+    p.lines.forEach(function (l) {
+      if (!(l.amount > 0)) return;
+      const li = document.createElement("li");
+      li.appendChild(el("span", "", t(l.key)));
+      li.appendChild(el("span", "", fmtUSD(l.amount)));
+      ul.appendChild(li);
+    });
+    details.appendChild(ul);
+    card.appendChild(details);
+
+    const partner = (AFFILIATE_CONFIG.pathPartner && AFFILIATE_CONFIG.pathPartner[p.id]) || "discoverCars";
+    const partnerName = PARTNER_NAMES[partner] || partner;
+    card.appendChild(makeCta(partner, p.id, t("ctaSearch", { partner: partnerName })));
+
+    wrap.appendChild(card);
+  });
+}
+
+function renderGuide() {
+  const wrap = $("#guideCta");
+  wrap.textContent = "";
+  wrap.appendChild(makeCta("gumroad", "guide", t("guideBtn")));
+}
+
+function renderDynamic() {
+  renderResult();
+  renderPaths();
+  renderGuide();
+}
+
+/* ---------- Scripts ---------- */
+function renderScripts() {
+  const wrap = $("#scriptCards");
+  if (!wrap) return;
+  wrap.textContent = "";
+  SCRIPTS.forEach(function (s, i) {
+    const card = document.createElement("article");
+    card.className = "script-card";
+    const top = el("div", "script-top");
+    top.appendChild(el("span", "script-num", String(i + 1)));
+    top.appendChild(el("span", "script-sit", t(s.sit)));
+    card.appendChild(top);
+
+    const q = document.createElement("blockquote");
+    q.className = "script-quote";
+    q.lang = "en";
+    q.textContent = I18N.en[s.quote];
+    card.appendChild(q);
+
+    const mean = document.createElement("p");
+    mean.className = "script-mean";
+    mean.appendChild(el("span", "mean-label", t("scriptMeaningLabel")));
+    mean.appendChild(document.createTextNode(" " + t(s.mean)));
+    card.appendChild(mean);
+
+    const det = document.createElement("details");
+    det.className = "script-other";
+    const sum = document.createElement("summary");
+    sum.textContent = t("scriptOtherLangs");
+    det.appendChild(sum);
+    const ul = document.createElement("ul");
+    LANGS.filter(function (l) { return l !== lang; }).forEach(function (l) {
+      const li = document.createElement("li");
+      const b = document.createElement("b");
+      b.textContent = NATIVE[l];
+      b.lang = HTML_LANG[l];
+      const sp = document.createElement("span");
+      sp.textContent = I18N[l][s.mean];
+      sp.lang = HTML_LANG[l];
+      li.appendChild(b);
+      li.appendChild(sp);
+      ul.appendChild(li);
+    });
+    det.appendChild(ul);
+    card.appendChild(det);
+
+    wrap.appendChild(card);
+  });
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = !!(document.execCommand && document.execCommand("copy"));
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+function copyAllScripts() {
+  const text = SCRIPTS.map(function (s, i) { return (i + 1) + ". " + I18N.en[s.quote]; }).join("\n");
+  const ok = function () { showToast(t("copyDone")); };
+  const fail = function () { showToast(t("copyFail")); };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      const p = navigator.clipboard.writeText(text);
+      if (p && typeof p.then === "function") p.then(ok, function () { if (fallbackCopy(text)) ok(); else fail(); });
+      else ok();
+    } catch (e) { if (fallbackCopy(text)) ok(); else fail(); }
+  } else if (fallbackCopy(text)) {
+    ok();
+  } else {
+    fail();
+  }
+}
+
+/* ---------- Checklist ---------- */
+function updateChecklistProgress() {
+  const node = $("#ckProgress");
+  if (!node) return;
+  const done = checklist.filter(Boolean).length;
+  node.textContent = t("checklistProgress", { done: done, total: CK_COUNT });
+}
+function renderChecklist() {
+  $all("input[data-ck]").forEach(function (box) {
+    const i = Number(box.getAttribute("data-ck"));
+    box.checked = !!checklist[i];
+  });
+  updateChecklistProgress();
+}
+
+/* ---------- Toast ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const node = $("#toast");
+  if (!node) return;
+  node.textContent = msg;
+  node.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { node.classList.remove("show"); }, 2600);
+}
+
+/* ---------- Theme ---------- */
+function initTheme() {
+  const root = document.documentElement;
+  if (!root.getAttribute("data-theme")) {
+    let initial = "light";
+    try {
+      const saved = localStorage.getItem("rtc_theme");
+      if (saved === "dark" || saved === "light") initial = saved;
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initial = "dark";
+    } catch (e) {}
+    root.setAttribute("data-theme", initial);
+  }
+  const btn = $("#themeBtn");
+  if (btn) {
+    btn.addEventListener("click", function () {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("rtc_theme", next); } catch (e) {}
+    });
+  }
+}
+
+/* ---------- Form handling ---------- */
+function handleFormChange(e) {
+  const tgt = e.target;
+  if (!tgt) return;
+  if (tgt.id === "days" || tgt.id === "rate") {
+    const raw = String(tgt.value).trim();
+    if (raw === "") return; /* wait for blur */
+    let v = Number(raw);
+    if (!Number.isFinite(v)) return;
+    let clamped;
+    if (tgt.id === "days") {
+      v = Math.round(v);
+      clamped = clamp(v, 1, 30);
+      if (clamped !== Number(raw)) tgt.value = String(clamped);
+      state.days = clamped;
+    } else {
+      clamped = clamp(v, 1, 9999);
+      if (clamped !== Number(raw)) tgt.value = String(clamped);
+      state.baseRate = clamped;
+    }
+  } else if (tgt.name === "pickup" || tgt.name === "age" || tgt.name === "insurance" || tgt.name === "toll" || tgt.name === "extraDrivers") {
+    if (!tgt.checked) return;
+    if (tgt.name === "extraDrivers") state.extraDrivers = Number(tgt.value);
+    else state[tgt.name] = tgt.value;
+  } else {
+    return;
+  }
+  saveState();
+  renderDynamic();
+}
+
+function resetState() {
+  state = Object.assign({}, DEFAULT_STATE);
+  saveState();
+  applyStateToForm();
+  renderDynamic();
+}
+
+function init() {
+  lang = detectLang();
+  state = loadState();
+  checklist = loadChecklist();
+
+  initTheme();
+  applyStateToForm();
+  renderChecklist();
+  applyStaticTexts();
+  renderDynamic();
+
+  const form = $("#calcForm");
+  if (form) {
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    form.addEventListener("input", handleFormChange);
+    form.addEventListener("change", handleFormChange);
+    form.addEventListener("focusout", function (e) {
+      if (e.target && e.target.id === "days") e.target.value = String(state.days);
+      if (e.target && e.target.id === "rate") e.target.value = String(state.baseRate);
+    });
+  }
+  const resetBtn = $("#resetBtn");
+  if (resetBtn) resetBtn.addEventListener("click", resetState);
+
+  $all(".lang-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { setLang(btn.getAttribute("data-lang")); });
+  });
+
+  const copyBtn = $("#copyScriptsBtn");
+  if (copyBtn) copyBtn.addEventListener("click", copyAllScripts);
+
+  $all("input[data-ck]").forEach(function (box) {
+    box.addEventListener("change", function () {
+      const i = Number(box.getAttribute("data-ck"));
+      checklist[i] = !!box.checked;
+      saveChecklist();
+      updateChecklistProgress();
+    });
+  });
+
+  /* Empty affiliate CTA -> guidance toast (event delegation). */
+  document.addEventListener("click", function (e) {
+    const target = e.target;
+    const btn = target && target.closest ? target.closest("button.cta.is-empty") : null;
+    if (btn) showToast(t("ctaEmptyToast"));
+  });
+
+  window.AFFILIATE_CONFIG = AFFILIATE_CONFIG;
+  window.__RTC__ = {
+    I18N: I18N,
+    LANGS: LANGS,
+    NATIVE: NATIVE,
+    ASSUMPTIONS: ASSUMPTIONS,
+    AFFILIATE_CONFIG: AFFILIATE_CONFIG,
+    DEFAULT_STATE: DEFAULT_STATE,
+    SCRIPTS: SCRIPTS,
+    CK_COUNT: CK_COUNT,
+    t: function (k, vars) { return t(k, vars); },
+    fmtUSD: function (n) { return fmtUSD(n); },
+    fmtNum1: function (n) { return fmtNum1(n); },
+    getLang: function () { return lang; },
+    getState: function () { return state; },
+    computeRental: computeRental,
+    computeTuro: computeTuro,
+    computeCore: computeCore,
+    getPathways: getPathways,
+    round2: round2,
+    setLang: setLang,
+    render: renderDynamic,
+    reset: resetState,
+    showToast: showToast
+  };
+}
+
+/* This script sits at the end of <body>, so the DOM above is already parsed. */
+init();
+</script>
+</body>
+</html>
