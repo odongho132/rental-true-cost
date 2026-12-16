@@ -978,6 +978,13 @@ section("11. Static HTML defaults (assumption table & no-commission notice)");
   ok(!/\{[A-Za-z0-9_]+\}/.test(rawBody), "static HTML carries no unresolved {placeholders}");
   ok(!/undefined|NaN|\[object Object\]/.test(rawBody), "static HTML carries no undefined/NaN artifacts");
 
+  /* The copy must not call an unaffiliated booking site a "partner" / "affiliate". */
+  const affiliateWords = /제휴|affiliate|提携|đối tác|合作/i;
+  for (const l of R.LANGS) {
+    const copy = R.I18N[l].liveNote + " " + R.I18N[l].liveDisclosure;
+    ok(!affiliateWords.test(copy), `[${l}] live-price copy does not call the booking site a partner/affiliate`, copy.slice(0, 60));
+  }
+
   /* After JS boots, defaults stay in place and language switching overwrites them. */
   const live = boot({ language: "en-US" });
   const doc = live.document;
