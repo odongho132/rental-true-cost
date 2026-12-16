@@ -1,0 +1,36 @@
+# Rental True Cost — US Car Rental Hidden-Fee Calculator (EN/KO/ZH/VI/JA)
+
+> Free 5-language calculator that estimates the real total of a US rental car — airport concession recovery fees, customer facility charges, sales and state rental taxes, insurance, young-driver and additional-driver charges and toll passes — and compares 5 booking paths side by side. Estimates only, not live prices. No account, no upload, runs in the visitor's browser.
+
+Languages: English, Korean, Chinese (Simplified), Vietnamese, Japanese.
+Live tool: https://odongho132.github.io/rental-true-cost/
+
+## What it does
+
+- Compares five booking paths on estimated total cost instead of the headline daily rate: ① airport counter, ② city / off-airport pickup (adds an estimated $35 round-trip transfer), ③ membership rate, Costco Travel style (base × 0.88 + 1 free additional driver), ④ Turo peer-to-peer (base × 0.95 + 15% platform fee + $35 airport, protection 25% without insurance or 15% with card CDW), ⑤ coupon / price-tracking rate, AutoSlash style (base × 0.87).
+- Region presets: US average plus 8 airports — LAX, SFO, LAS, MCO, JFK, EWR, MIA, HNL — each with its own airport concession recovery rate, customer facility charge, sales tax and state rental-car tax.
+- Rental length is 1–30 days from calendar dates, with weekend and holiday-season demand weighting (summer 06-01–08-31, Thanksgiving 11-20–11-30, year-end 12-18–01-03) shown on screen and switchable off.
+- Covers three toll modes (no pass / per toll day / state unlimited pass), young-driver surcharges for ages 21–24 with the legal waiver routes, and additional-driver rules by state.
+- Every estimate is restorable from a shareable URL, and the quote can be copied as a summary.
+- The "live price" buttons do not imitate a rate API: they open the chosen booking site's own search with the selected airport code, pickup date and return date.
+
+## How we estimate & limits
+
+- All assumptions sit in a 17-row "How we estimate & limits" table that is in the static HTML and readable without JavaScript. Figures are rounded averages from US public airport and rental-company rate schedules, checked December 2026.
+- 13 sources are cited on the page (airport fee indexes, state statutes, rental-company toll and age-fee pages), in the same panel.
+- Estimates are not live prices; the final price is whatever the booking site shows at checkout.
+- Links open the booking site directly. We earn no commission from them, and the estimates do not depend on which link you use.
+- No savings are guaranteed; results depend on the assumptions shown on the page. This is not legal, insurance or financial advice.
+- Not modelled: Turo protection plans vary by state, host and plan; some airports cap the customer facility charge and SFO also charges an $18 Transportation & Facility Fee per contract; rates can change without notice.
+
+## More free tools from Dongho Digital
+
+- [Dongho Digital](https://odongho132.github.io/): Index of the free tools, guides and paid packs.
+- [AEO Readiness Checker (EN/KO)](https://odongho132.github.io/aeo-checker/): Free 0–100 AI search readiness audit (crawler access, llms.txt, JSON-LD, answer-first content).
+- [Creator Tax Hub — 1099 Tax Set-Aside Calculator 2026 (EN/KO)](https://odongho132.github.io/creator-tax-hub/): Free 2026 freelancer tax estimator for US freelancers, California LLC owners and international creators.
+
+## Optional
+
+- [한국어 버전](https://odongho132.github.io/rental-true-cost/?l=ko) · [中文版](https://odongho132.github.io/rental-true-cost/?l=zh) · [Bản tiếng Việt](https://odongho132.github.io/rental-true-cost/?l=vi) · [日本語版](https://odongho132.github.io/rental-true-cost/?l=ja)
+- [robots.txt](https://odongho132.github.io/rental-true-cost/robots.txt): AI crawler rules for this site.
+- [sitemap.xml](https://odongho132.github.io/rental-true-cost/sitemap.xml)

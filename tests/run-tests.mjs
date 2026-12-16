@@ -901,6 +901,9 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
       const robots = fs.readFileSync(robotsPath, "utf8");
       ok(/User-agent:\s*\*/i.test(robots), "robots.txt has a user-agent rule");
       ok(/Sitemap:\s*https:\/\/odongho132\.github\.io\/rental-true-cost\/sitemap\.xml/i.test(robots), "robots.txt points at the sitemap");
+      for (const ua of ["GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "Bingbot", "Yeti", "kakaotalk-scrap", "Daumoa"]) {
+        ok(new RegExp("User-agent:\\s*" + ua + "\\s*\\nAllow: /", "i").test(robots), "robots.txt explicitly allows " + ua);
+      }
     }
     if (fs.existsSync(sitemapPath)) {
       const sm = fs.readFileSync(sitemapPath, "utf8");
@@ -915,6 +918,41 @@ section("10. Theme, checklist, persistence, a11y, static & SEO");
         if (smHreflang[code] !== hreflangMap[code]) allMatch = false;
       }
       ok(allMatch, "sitemap hreflang URLs match the head link alternates", JSON.stringify(smHreflang));
+    }
+
+    /* llms.txt — must exist and agree with the page it describes */
+    const llmsPath = path.join(ROOT, "llms.txt");
+    ok(fs.existsSync(llmsPath), "llms.txt exists");
+    if (fs.existsSync(llmsPath)) {
+      const llms = fs.readFileSync(llmsPath, "utf8");
+      ok(/^# \S/.test(llms), "llms.txt opens with an H1 title");
+      ok(/^> \S/m.test(llms), "llms.txt has a one-line summary blockquote");
+      ok(llms.includes("https://odongho132.github.io/rental-true-cost/\n"), "llms.txt carries the live tool URL");
+      for (const lang of ["English", "Korean", "Chinese (Simplified)", "Vietnamese", "Japanese"]) {
+        ok(llms.includes(lang), "llms.txt lists " + lang);
+      }
+      ok(llms.includes("Links open the booking site directly. We earn no commission from them, and the estimates do not depend on which link you use."), "llms.txt no-commission line matches the page notice verbatim");
+      ok(/not live prices/i.test(llms), "llms.txt says the estimates are not live prices");
+      ok(/No savings are guaranteed/i.test(llms), "llms.txt says no savings are guaranteed");
+      for (const url of ["https://odongho132.github.io/", "https://odongho132.github.io/aeo-checker/", "https://odongho132.github.io/creator-tax-hub/"]) {
+        ok(llms.includes("](" + url + ")"), "llms.txt cross-links " + url);
+      }
+      ok(llms.includes("https://odongho132.github.io/rental-true-cost/robots.txt"), "llms.txt links robots.txt");
+      ok(llms.includes("https://odongho132.github.io/rental-true-cost/sitemap.xml"), "llms.txt links sitemap.xml");
+      for (const code of ["ko", "zh", "vi", "ja"]) {
+        ok(llms.includes("https://odongho132.github.io/rental-true-cost/?l=" + code), "llms.txt links the " + code + " language version");
+      }
+      /* numbers claimed in llms.txt must match the page itself */
+      const methodTable = (html.match(/<table class="method-table">([\s\S]*?)<\/table>/) || [])[1] || "";
+      const assumptionRows = (methodTable.match(/<tr>/g) || []).length - 1; /* minus the header row */
+      ok(assumptionRows > 0 && new RegExp("\\b" + assumptionRows + "-row").test(llms), "llms.txt assumption-table row count matches the page", assumptionRows);
+      const sourcesBlock = (html.match(/<ul class="sources">([\s\S]*?)<\/ul>/) || [])[1] || "";
+      const sourceCount = (sourcesBlock.match(/<li>/g) || []).length;
+      ok(sourceCount > 0 && llms.includes(sourceCount + " sources"), "llms.txt source count matches the page", sourceCount);
+      ok(/5 booking paths|five booking paths/i.test(llms) && /PRESETS/.test(html), "llms.txt keeps the five-path comparison framing");
+      for (const iata of ["LAX", "SFO", "LAS", "MCO", "JFK", "EWR", "MIA", "HNL"]) {
+        ok(llms.includes(iata), "llms.txt lists the " + iata + " region preset");
+      }
     }
 
     /* mobile UX + contrast guards */

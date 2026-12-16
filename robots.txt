@@ -2,4 +2,32 @@
 User-agent: *
 Allow: /
 
+# AI crawlers and answer engines — explicitly allowed
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: kakaotalk-scrap
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
 Sitemap: https://odongho132.github.io/rental-true-cost/sitemap.xml

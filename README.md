@@ -5,7 +5,7 @@ GitHub Pages / Cloudflare Pages / Vercel 어디에나 그대로 올릴 수 있�
 
 - **라이브**: https://odongho132.github.io/rental-true-cost/
 - **소스**: `index.html` (HTML + CSS + JS + 5개국어 사전 전부 포함)
-- **검색 노출**: `robots.txt`, `sitemap.xml`, Open Graph/Twitter 카드, `og.png`(1200×630), 정적 meta description, hreflang 6종(x-default + 5개 언어), JSON-LD `WebApplication`, 테마별 `theme-color`
+- **검색 노출**: `robots.txt`(AI 크롤러 9종 명시 허용), `sitemap.xml`, `llms.txt`, Open Graph/Twitter 카드, `og.png`(1200×630), 정적 meta description, hreflang 6종(x-default + 5개 언어), JSON-LD `WebApplication`, 테마별 `theme-color`
 
 ## 기능
 
@@ -163,7 +163,7 @@ const AFFILIATE_CONFIG = {
 - 언어 전환 시 정적·동적 텍스트 일치, 플레이스홀더 누출 없음
 - 통행료 힌트(주별 패스 요율·무료도로 지역)
 - 제휴 CTA 빈 상태 토스트 → URL 설정 시 링크·UTM·`rel=sponsored`
-- 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·hreflang·정적 description·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml
+- 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·hreflang·정적 description·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml·llms.txt(요약·Limits·교차 링크·언어판 링크, 가정표 행 수·출처 개수 일치)
 - `AFFILIATE_CONFIG` 기본값 청결성(빈 URL·pathPartner 유효성·UTM)·모바일 16px 날짜 입력·버튼 대비(WCAG AA) 가드
 - **정적 HTML 기본값**: JS 없이 파싱해도 가정표 17행·34칸과 비제휴 고지가 비어 있지 않고 영어 기본값과 일치, 5개국어 전환 시 셀·고지·딥링크 aria 라벨이 모두 번역되는지, 비제휴 상태에서 링크를 제휴사(partner/affiliate)로 부르지 않는지, JS 이전 정적 문구가 사전 값과 어긋나지 않는지
 
