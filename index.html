@@ -795,6 +795,7 @@ const I18N = {
     tollUsage: "Pay per toll day",
     tollUsageHint: "$4.95/toll day, max $34.65 (Enterprise/Alamo/National)",
     tollPassHint: "~{rate}/day unlimited pass (state rate)",
+    tollNoRoads: "No toll roads at this pickup — this option adds nothing.",
     lblExtraDrivers: "Additional drivers",
     extraDrv0: "0",
     extraDrv1: "1",
@@ -1067,6 +1068,7 @@ const I18N = {
     tollUsage: "사용일만 후불",
     tollUsageHint: "통행일당 $4.95, 최대 $34.65(Enterprise/Alamo/National)",
     tollPassHint: "약 {rate}/일 무제한 패스(주별 요율)",
+    tollNoRoads: "이 지역에는 유료도로가 없어 이 옵션은 비용이 없습니다.",
     drvNoteCA: "캘리포니아: 배우자·자녀·형제·부모·조부모·직장 동료는 무료입니다.",
     drvNoteNY: "뉴욕: 추가 운전자 요금은 법으로 1일 $5까지입니다.",
     liveTitle: "이 날짜로 실시간 가격 확인",
@@ -1307,6 +1309,7 @@ const I18N = {
     tollUsage: "按通行日计费",
     tollUsageHint: "每通行日 $4.95，上限 $34.65（Enterprise/Alamo/National）",
     tollPassHint: "每日约 {rate} 不限次（按州费率）",
+    tollNoRoads: "该地区没有收费公路 —— 此选项不产生费用。",
     drvNoteCA: "加利福尼亚：配偶、子女、兄弟姐妹、父母、祖父母或同事免费。",
     drvNoteNY: "纽约：法律规定额外驾驶者费用每日不超过 $5。",
     liveTitle: "按这些日期查看实时价格",
@@ -1547,6 +1550,7 @@ const I18N = {
     tollUsage: "Trả theo ngày đi đường có phí",
     tollUsageHint: "$4,95/ngày có phí, tối đa $34,65 (Enterprise/Alamo/National)",
     tollPassHint: "Khoảng {rate}/ngày không giới hạn (theo bang)",
+    tollNoRoads: "Khu vực này không có đường thu phí — tùy chọn này không phát sinh phí.",
     drvNoteCA: "California: vợ/chồng, con, anh chị em, cha mẹ, ông bà hoặc đồng nghiệp được miễn phí.",
     drvNoteNY: "New York: phí người lái thêm bị luật giới hạn tối đa $5/ngày.",
     liveTitle: "Xem giá trực tiếp với những ngày này",
@@ -1787,6 +1791,7 @@ const I18N = {
     tollUsage: "利用日ごとに支払い",
     tollUsageHint: "通行日1日 $4.95、上限 $34.65（Enterprise/Alamo/National）",
     tollPassHint: "1日 約{rate} 乗り放題（州別料率）",
+    tollNoRoads: "この地域に有料道路はないため、このオプションは費用がかかりません。",
     drvNoteCA: "カリフォルニア：配偶者・子・兄弟姉妹・親・祖父母・同僚は無料です。",
     drvNoteNY: "ニューヨーク：追加ドライバー料金は法律で1日 $5 が上限です。",
     liveTitle: "この日程で実際の価格を確認",
@@ -2480,7 +2485,7 @@ function renderDays() {
   }
   const preset = getPreset(state.preset);
   const passHint = $("#tollPassHint");
-  if (passHint) passHint.textContent = preset.tollPass > 0 ? t("tollPassHint", { rate: fmtUSD(preset.tollPass) }) : t("tollNoneHint");
+  if (passHint) passHint.textContent = preset.tollPass > 0 ? t("tollPassHint", { rate: fmtUSD(preset.tollPass) }) : t("tollNoRoads");
   const drvNote = $("#drvNote");
   if (drvNote) {
     const key = (preset.id === "lax" || preset.id === "sfo") ? "drvNoteCA" : (preset.id === "jfk" ? "drvNoteNY" : "");

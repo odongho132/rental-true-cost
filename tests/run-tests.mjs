@@ -558,6 +558,9 @@ section("7. UI rendering & interactions");
   ok(document.getElementById("tollDaysWrap").hidden === true, "toll-day input hidden for the pass");
   ok(text(document, "#outTotal").includes("566.01"), "US-average pass $15.99/day → $566.01", text(document, "#outTotal"));
   ok(text(document, "#tollPassHint").includes("15.99"), "pass hint shows the state rate");
+  pick(document, window, "preset", "hnl");
+  ok(text(document, "#tollPassHint").includes("No toll roads"), "Hawaii pass hint explains there are no toll roads", text(document, "#tollPassHint"));
+  pick(document, window, "preset", "avg");
   pick(document, window, "toll", "none");
 
   /* young-driver waiver field */

@@ -151,7 +151,7 @@ const AFFILIATE_CONFIG = {
 /workspace/.tools/node/bin/node products/rental-true-cost/tests/run-tests.mjs
 ```
 
-검증 항목(총 441개 체크):
+검증 항목(총 442개 체크):
 - 5개국어 사전 237키 완전성·플레이스홀더 일치·미사용 키 없음·영어 원문 유지
 - 브라우저 언어 자동 감지, 저장값·URL `l` 파라미터 우선순위
 - 지역 프리셋 9종의 공항세·CFC 상한·SFO 정액·주 렌터카세 수기 검산값과 5개 경로 총액
@@ -160,6 +160,7 @@ const AFFILIATE_CONFIG = {
 - 1,944개(9 프리셋 × 입력) 조합 불변성 검사
 - UI 상호작용, 날짜 보정 경고, 프리셋 전환, 공유 URL·요약 복사, Kayak/Turo 딥링크 형식
 - 언어 전환 시 정적·동적 텍스트 일치, 플레이스홀더 누출 없음
+- 통행료 힌트(주별 패스 요율·무료도로 지역)
 - 제휴 CTA 빈 상태 토스트 → URL 설정 시 링크·UTM·`rel=sponsored`
 - 테마, 체크리스트, 접근성, 단일 파일, SEO(canonical·OG·Twitter·JSON-LD)·robots.txt·sitemap.xml
 
