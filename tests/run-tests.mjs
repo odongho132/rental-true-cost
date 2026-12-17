@@ -1163,6 +1163,21 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
   raw.window.close();
 }
 
+/* ---------------- favicon pack links (2026-12-17) ---------------- */
+section("12b. Favicon pack links");
+{
+  const ICON_LINKS = [
+    '<link rel="icon" href="https://odongho132.github.io/favicon.ico" sizes="any" />',
+    '<link rel="icon" href="https://odongho132.github.io/logo.svg" type="image/svg+xml" />',
+    '<link rel="apple-touch-icon" href="https://odongho132.github.io/apple-touch-icon.png" />',
+    '<link rel="manifest" href="https://odongho132.github.io/site.webmanifest" />',
+  ];
+  for (const line of ICON_LINKS) {
+    ok(html.indexOf(line) !== -1, "head carries " + line.replace(/^.*href="([^"]+)".*$/, "$1"));
+  }
+  ok(html.indexOf("data:image/svg+xml,%3Csvg") === -1, "head uses the shared absolute favicon links, not an inline data-URI icon");
+}
+
 /* ---------------- summary ---------------- */
 console.log("\n================================================");
 console.log(`PASSED: ${passed}   FAILED: ${failures.length}`);
