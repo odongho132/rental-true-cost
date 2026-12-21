@@ -28,6 +28,7 @@ Live tool: https://odongho132.github.io/rental-true-cost/
 - [Dongho Digital](https://odongho132.github.io/): Index of the free tools, guides and paid packs.
 - [AEO Readiness Checker (EN/KO)](https://odongho132.github.io/aeo-checker/): Free 0–100 AI search readiness audit (crawler access, llms.txt, JSON-LD, answer-first content).
 - [Creator Tax Hub — 1099 Tax Set-Aside Calculator 2026 (EN/KO)](https://odongho132.github.io/creator-tax-hub/): Free 2026 freelancer tax estimator for US freelancers, California LLC owners and international creators.
+- [Document Desk — California Apostille Precheck for Korean Submission (KO/EN)](https://odongho132.github.io/ca-apostille-precheck/): Free precheck of California documents headed for submission in Korea. Precheck only — a private service, not a government agency; no payment or original documents accepted yet, and no outcome is guaranteed.
 
 ## Optional
 
