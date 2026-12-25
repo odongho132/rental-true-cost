@@ -1070,7 +1070,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
   const toolsLinks = toolsP ? Array.from(toolsP.querySelectorAll("a")) : [];
   eq(toolsLinks.length, 4, "footer tools paragraph has exactly 4 cross-links");
   const hrefs = toolsLinks.map((a) => a.getAttribute("href"));
-  ok(hrefs.includes("https://odongho132.github.io/"), "footer links to the root hub", hrefs.join(" | "));
+  ok(hrefs.includes("https://odongho132.github.io/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the root hub", hrefs.join(" | "));
   ok(hrefs.includes("https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the AEO checker with rental_true_cost/footer UTM", hrefs.join(" | "));
   ok(hrefs.includes("https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the tax hub with rental_true_cost/footer UTM", hrefs.join(" | "));
   ok(hrefs.includes("https://odongho132.github.io/ca-apostille-precheck/"), "footer links the apostille precheck without UTM", hrefs.join(" | "));
@@ -1095,8 +1095,8 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
   ok(faqTitle != null && faqTitle.getAttribute("data-i18n") === "faqTitle", "FAQ has a translated h2 heading");
   eq(faqTitle && faqTitle.textContent.trim(), EN.faqTitle, "FAQ heading static text matches the EN dictionary");
   const faqItems = faqSec ? Array.from(faqSec.querySelectorAll("details.faq")) : [];
-  eq(faqItems.length, 4, "FAQ has 4 visible question entries");
-  for (let i = 0; i < 4; i++) {
+  eq(faqItems.length, 7, "FAQ has 7 visible question entries");
+  for (let i = 0; i < 7; i++) {
     const n = i + 1;
     const item = faqItems[i];
     const sum = item ? item.querySelector("summary") : null;
@@ -1126,7 +1126,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
     eq(faqLd["@id"], "https://odongho132.github.io/rental-true-cost/#faq", "FAQPage @id targets the live FAQ section");
     eq(faqLd.inLanguage, "en", "FAQPage inLanguage is en (matches the static HTML language)");
     const qs = Array.isArray(faqLd.mainEntity) ? faqLd.mainEntity : [];
-    eq(qs.length, 4, "FAQPage lists 4 questions");
+    eq(qs.length, 7, "FAQPage lists 7 questions");
     for (let i = 0; i < qs.length; i++) {
       const n = i + 1;
       eq(qs[i]["@type"], "Question", `FAQPage entry ${n} is a Question`);
@@ -1151,7 +1151,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
     ok(hrefAfter.includes("https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&utm_medium=footer") && hrefAfter.includes("https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&utm_medium=footer"), `[${l}] footer cross-links keep UTM after language switch`, hrefAfter.join(" | "));
     eq(text(doc, 'footer [data-i18n="footerPrivacy"]'), D.footerPrivacy, `[${l}] privacy notice translated`);
     eq(text(doc, "#faq h2"), D.faqTitle, `[${l}] FAQ heading translated`);
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 7; i++) {
       const q = doc.querySelector(`#faq details.faq:nth-child(${i}) summary`);
       const a = doc.querySelector(`#faq details.faq:nth-child(${i}) p`);
       eq(q && q.textContent, D["faqQ" + i], `[${l}] FAQ Q${i} translated`);
