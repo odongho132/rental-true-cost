@@ -795,7 +795,7 @@ html[lang="ko"] body,html[lang="ja"] body{word-break:keep-all}
               <tr><td data-i18n="mExtraDriver">Additional driver</td><td data-i18n="mExtraDriverV">$14.00/day each (avg. $13–15)</td></tr>
               <tr><td data-i18n="mLdw">Loss damage waiver (LDW)</td><td data-i18n="mLdwV">$20.00/day when uninsured</td></tr>
               <tr><td data-i18n="mSli">Supplemental liability insurance (SLI)</td><td data-i18n="mSliV">$12.00/day (card CDW or no insurance)</td></tr>
-              <tr><td data-i18n="mToll">Toll pass</td><td data-i18n="mTollV">$4.95 per toll day (max $34.65) or $11.99–$33.99/day unlimited</td></tr>
+              <tr><td data-i18n="mToll">Toll pass</td><td data-i18n="mTollV">$4.95 per toll day (max $34.65) or $9.99–$33.99/day unlimited (Avis e-Toll about $6.95)</td></tr>
               <tr><td data-i18n="mTransfer">Airport ↔ city transfer</td><td data-i18n="mTransferV">$35 round trip (est.)</td></tr>
               <tr><td data-i18n="mMemberDiscount">Membership rate (Costco style)</td><td data-i18n="mMemberDiscountV">Base × 0.88 + 1 free extra driver</td></tr>
               <tr><td data-i18n="mDiscountRate">Coupon / tracking rate (AutoSlash style)</td><td data-i18n="mDiscountRateV">Base × 0.87</td></tr>
@@ -976,7 +976,7 @@ const I18N = {
     mAirportFlatV: "SFO: $10 CFC per rental + $18 Transportation & Facility Fee per contract",
     mRentalTax: "State rental car tax",
     mRentalTaxV: "NV 12%, NY 12%, FL $2/day (first 30 days), HI $7.50/day, NJ $5/day; none in CA",
-    tip9: "Pay only for the days you hit a toll. Enterprise, Alamo and National charge $4.95 per toll day (max $34.65); Avis and Budget $6.95 (max $34.95); Hertz, Dollar and Thrifty run $11.99–$33.99 a day by state. A daily unlimited pass only wins from about four toll days.",
+    tip9: "Pay only for the days you hit a toll. Enterprise, Alamo and National charge $4.95 per toll day (max $34.65); Avis and Budget $6.95 (max $34.95); Hertz, Dollar and Thrifty (PlatePass) run $9.99–$33.99 a day by state. A daily unlimited pass only wins from about four toll days.",
     tip10: "Your own E-ZPass or SunPass usually works in a rental: add the rental's plate to your account for the trip dates, keep the car's transponder box closed, then remove the plate afterwards.",
     tip11: "Under 25, the fee is negotiable: Hertz waives it for AAA members 20–24 (and frees one AAA additional driver), USAA waives 18–24 at Hertz, Avis and Budget, and official government or military travel is exempt. Expect a limited choice of car classes.",
     tip12: "Additional drivers: in California a spouse, child, sibling, parent, grandparent or coworker is free by law; New York caps the fee at $5/day; Alamo, Avis, Budget, Enterprise and National waive a spouse by policy. Nevada charges $11–$19.99/day.",
@@ -1125,7 +1125,7 @@ const I18N = {
     mSli: "Supplemental liability insurance (SLI)",
     mSliV: "$12.00/day (card CDW or no insurance)",
     mToll: "Toll pass",
-    mTollV: "$4.95 per toll day (max $34.65) or $11.99–$33.99/day unlimited",
+    mTollV: "$4.95 per toll day (max $34.65) or $9.99–$33.99/day unlimited (Avis e-Toll about $6.95)",
     mTransfer: "Airport ↔ city transfer",
     mTransferV: "$35 round trip (est.)",
     mMemberDiscount: "Membership rate (Costco style)",
@@ -1262,7 +1262,7 @@ const I18N = {
     mAirportFlatV: "SFO: CFC 계약당 $10 + 교통·시설 이용료 계약당 $18",
     mRentalTax: "주 렌터카세",
     mRentalTaxV: "NV 12%, NY 12%, FL $2/일(최초 30일), HI $7.50/일, NJ $5/일, CA 없음",
-    tip9: "통행료를 내는 날만 지불하세요. Enterprise·Alamo·National은 통행일당 $4.95(최대 $34.65), Avis·Budget은 $6.95(최대 $34.95), Hertz·Dollar·Thrifty는 주별로 하루 $11.99~$33.99입니다. 일일 무제한 패스는 통행일이 4일쯤 넘어야 유리합니다.",
+    tip9: "통행료를 내는 날만 지불하세요. Enterprise·Alamo·National은 통행일당 $4.95(최대 $34.65), Avis·Budget은 $6.95(최대 $34.95), Hertz·Dollar·Thrifty(PlatePass)는 주별로 하루 $9.99~$33.99입니다. 일일 무제한 패스는 통행일이 4일쯤 넘어야 유리합니다.",
     tip10: "본인 E-ZPass나 SunPass는 대개 렌터카에서도 쓸 수 있습니다. 여행 기간만 렌터카 번호판을 계정에 등록하고 차량의 트랜스폰더 상자는 닫아 두세요. 반납 후 번호판을 삭제하면 됩니다.",
     tip11: "만 25세 미만이면 할증을 피할 길이 있습니다. Hertz는 AAA 회원 만 20~24세 할증을 면제하고 AAA 추가 운전자 1인도 무료이며, USAA 회원은 Hertz·Avis·Budget에서 만 18~24세 할증이 면제됩니다. 공무·군 출장도 면제됩니다. 다만 차종 선택은 제한됩니다.",
     tip12: "추가 운전자: 캘리포니아는 배우자·자녀·형제·부모·조부모·직장 동료가 법으로 무료, 뉴욕은 1일 $5 상한, Alamo·Avis·Budget·Enterprise·National은 배우자를 정책으로 무료 처리합니다. 네바다는 1일 $11~$19.99입니다.",
@@ -1398,7 +1398,7 @@ const I18N = {
     mSli: "추가 책임보험(SLI)",
     mSliV: "$12.00/일(카드 CDW 또는 무보험)",
     mToll: "통행료 패스",
-    mTollV: "통행일당 $4.95(최대 $34.65) 또는 일일 무제한 $11.99~$33.99",
+    mTollV: "통행일당 $4.95(최대 $34.65) 또는 일일 무제한 $9.99~$33.99(Avis e-Toll 약 $6.95)",
     mTransfer: "공항↔시내 이동비",
     mTransferV: "왕복 $35(추정)",
     mMemberDiscount: "멤버십 요금(Costco형)",
@@ -1535,7 +1535,7 @@ const I18N = {
     mAirportFlatV: "SFO：CFC 每份合同 $10 + 交通与设施费每份合同 $18",
     mRentalTax: "州租车税",
     mRentalTaxV: "NV 12%、NY 12%、FL $2/天（前 30 天）、HI $7.50/天、NJ $5/天；加州无",
-    tip9: "只为实际通行的那几天付费。Enterprise、Alamo、National 每通行日 $4.95（上限 $34.65）；Avis、Budget $6.95（上限 $34.95）；Hertz、Dollar、Thrifty 按州为每天 $11.99–$33.99。通行日达到四天左右，每日不限次套餐才更划算。",
+    tip9: "只为实际通行的那几天付费。Enterprise、Alamo、National 每通行日 $4.95（上限 $34.65）；Avis、Budget $6.95（上限 $34.95）；Hertz、Dollar、Thrifty（PlatePass）按州为每天 $9.99–$33.99。通行日达到四天左右，每日不限次套餐才更划算。",
     tip10: "自己的 E-ZPass 或 SunPass 通常可用于租车：把租车车牌在行程期间加入账户，并保持车内应答器盒关闭，还车后再移除车牌。",
     tip11: "未满 25 岁可以合法减免：Hertz 为 20–24 岁 AAA 会员免除该费用（并免费 1 名 AAA 额外驾驶者），USAA 会员在 Hertz、Avis、Budget 可免 18–24 岁费用，公务或军人出行同样免除。但可选车型会受限。",
     tip12: "额外驾驶者：加州配偶、子女、兄弟姐妹、父母、祖父母或同事依法免费；纽约每日上限 $5；Alamo、Avis、Budget、Enterprise、National 按政策免除配偶费用。内华达每天 $11–$19.99。",
@@ -1671,7 +1671,7 @@ const I18N = {
     mSli: "补充责任险（SLI）",
     mSliV: "每天 $12.00（信用卡 CDW 或无保险）",
     mToll: "通行费套餐",
-    mTollV: "每通行日 $4.95（上限 $34.65）或每日不限次 $11.99–$33.99",
+    mTollV: "每通行日 $4.95（上限 $34.65）或每日不限次 $9.99–$33.99（Avis e-Toll 约 $6.95）",
     mTransfer: "机场↔市区交通",
     mTransferV: "往返 $35（估算）",
     mMemberDiscount: "会员价（Costco 式）",
@@ -1808,7 +1808,7 @@ const I18N = {
     mAirportFlatV: "SFO: CFC $10/hợp đồng + phí giao thông & cơ sở $18/hợp đồng",
     mRentalTax: "Thuế thuê xe của bang",
     mRentalTaxV: "NV 12%, NY 12%, FL $2/ngày (30 ngày đầu), HI $7,50/ngày, NJ $5/ngày; CA không có",
-    tip9: "Chỉ trả cho những ngày thực sự qua trạm thu phí. Enterprise, Alamo, National tính $4,95/ngày có phí (tối đa $34,65); Avis, Budget $6,95 (tối đa $34,95); Hertz, Dollar, Thrifty từ $11,99 đến $33,99/ngày tùy bang. Gói không giới hạn theo ngày chỉ lợi từ khoảng bốn ngày có phí.",
+    tip9: "Chỉ trả cho những ngày thực sự qua trạm thu phí. Enterprise, Alamo, National tính $4,95/ngày có phí (tối đa $34,65); Avis, Budget $6,95 (tối đa $34,95); Hertz, Dollar, Thrifty (PlatePass) từ $9,99 đến $33,99/ngày tùy bang. Gói không giới hạn theo ngày chỉ lợi từ khoảng bốn ngày có phí.",
     tip10: "E-ZPass hoặc SunPass của bạn thường dùng được trên xe thuê: thêm biển số xe thuê vào tài khoản trong thời gian đi và giữ hộp transponder trên xe đóng lại, sau đó xóa biển số.",
     tip11: "Dưới 25 tuổi vẫn có cách miễn hợp pháp: Hertz miễn cho thành viên AAA 20–24 tuổi (kèm 1 người lái thêm AAA miễn phí), USAA miễn 18–24 tuổi tại Hertz, Avis, Budget, và công tác nhà nước/quân đội cũng được miễn. Đổi lại, lựa chọn hạng xe bị hạn chế.",
     tip12: "Người lái thêm: tại California vợ/chồng, con, anh chị em, cha mẹ, ông bà hoặc đồng nghiệp được miễn phí theo luật; New York giới hạn $5/ngày; Alamo, Avis, Budget, Enterprise, National miễn phí cho vợ/chồng theo chính sách. Nevada tính $11–$19,99/ngày.",
@@ -1944,7 +1944,7 @@ const I18N = {
     mSli: "Bảo hiểm trách nhiệm bổ sung (SLI)",
     mSliV: "$12,00/ngày (CDW thẻ hoặc không bảo hiểm)",
     mToll: "Gói phí đường bộ",
-    mTollV: "$4,95/ngày có phí (tối đa $34,65) hoặc $11,99–$33,99/ngày không giới hạn",
+    mTollV: "$4,95/ngày có phí (tối đa $34,65) hoặc $9,99–$33,99/ngày không giới hạn (Avis e-Toll khoảng $6,95)",
     mTransfer: "Đi lại sân bay ↔ trung tâm",
     mTransferV: "Khứ hồi $35 (ước tính)",
     mMemberDiscount: "Giá thành viên (kiểu Costco)",
@@ -2081,7 +2081,7 @@ const I18N = {
     mAirportFlatV: "SFO：CFC 1契約 $10 ＋ 交通・施設利用料 1契約 $18",
     mRentalTax: "州のレンタカー税",
     mRentalTaxV: "NV 12%、NY 12%、FL $2/日（最初の30日間）、HI $7.50/日、NJ $5/日、CA なし",
-    tip9: "通行料は実際に走った日だけ払いましょう。Enterprise・Alamo・National は通行日1日 $4.95（上限 $34.65）、Avis・Budget は $6.95（上限 $34.95）、Hertz・Dollar・Thrifty は州により1日 $11.99〜$33.99。1日乗り放題パスが得になるのは通行日が4日ほどを超えてからです。",
+    tip9: "通行料は実際に走った日だけ払いましょう。Enterprise・Alamo・National は通行日1日 $4.95（上限 $34.65）、Avis・Budget は $6.95（上限 $34.95）、Hertz・Dollar・Thrifty（PlatePass）は州により1日 $9.99〜$33.99。1日乗り放題パスが得になるのは通行日が4日ほどを超えてからです。",
     tip10: "自分の E-ZPass や SunPass はレンタカーでも使えることが多いです。旅行期間だけレンタカーのナンバーを口座に登録し、車内のトランスポンダー箱は閉じたままに。返車後にナンバーを削除します。",
     tip11: "25歳未満でも免除の道はあります。Hertz は AAA 会員の20〜24歳の割増を免除し（AAA の追加ドライバー1名も無料）、USAA 会員は Hertz・Avis・Budget で18〜24歳が免除、公務・軍務出張も対象です。ただし車種は限定されます。",
     tip12: "追加ドライバー：カリフォルニアでは配偶者・子・兄弟姉妹・親・祖父母・同僚が法律上無料、ニューヨークは1日 $5 が上限、Alamo・Avis・Budget・Enterprise・National は配偶者を方針で無料にします。ネバダは1日 $11〜$19.99。",
@@ -2217,7 +2217,7 @@ const I18N = {
     mSli: "補償責任保険（SLI）",
     mSliV: "1日 $12.00（カードCDWまたは無保険）",
     mToll: "有料道路パス",
-    mTollV: "通行日1日 $4.95（上限 $34.65）または1日 $11.99〜$33.99 乗り放題",
+    mTollV: "通行日1日 $4.95（上限 $34.65）または1日 $9.99〜$33.99 乗り放題（Avis e-Toll 約$6.95）",
     mTransfer: "空港↔市内の移動",
     mTransferV: "往復 $35（推定）",
     mMemberDiscount: "会員価格（Costco型）",

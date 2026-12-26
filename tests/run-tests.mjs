@@ -1214,6 +1214,7 @@ section("13. 2026-12-26 round 8 FAQ, fee wording and Updated date");
   ok(/state rental car tax/i.test(EN8.faqQ11), "FAQ Q11 covers the state rental car tax");
   ok(/PlatePass/i.test(EN8.faqA3) && /\$9\.99/.test(EN8.faqA3) && /Avis/i.test(EN8.faqA3) && /\$6\.95/.test(EN8.faqA3), "toll-pass FAQ carries the PlatePass $9.99 lower bound and Avis $6.95");
   ok(!/\$11\.99–\$33\.99/.test(EN8.faqA3), "old $11.99–$33.99 toll-pass range removed");
+  ok(!/11\.99/.test(EN8.tip9 + " " + EN8.mTollV) && /\$9\.99–\$33\.99/.test(EN8.tip9) && /\$9\.99–\$33\.99/.test(EN8.mTollV), "tips and method table carry the PlatePass $9.99 lower bound");
   for (const a of [EN8.faqA1, EN8.faqA10]) {
     ok(/14 at LAS/.test(a) && /MIA and HNL/.test(a), "CFC cap wording names LAS 14 days and MIA/HNL");
   }
