@@ -1095,8 +1095,8 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
   ok(faqTitle != null && faqTitle.getAttribute("data-i18n") === "faqTitle", "FAQ has a translated h2 heading");
   eq(faqTitle && faqTitle.textContent.trim(), EN.faqTitle, "FAQ heading static text matches the EN dictionary");
   const faqItems = faqSec ? Array.from(faqSec.querySelectorAll("details.faq")) : [];
-  eq(faqItems.length, 7, "FAQ has 7 visible question entries");
-  for (let i = 0; i < 7; i++) {
+  eq(faqItems.length, 11, "FAQ has 11 visible question entries");
+  for (let i = 0; i < 11; i++) {
     const n = i + 1;
     const item = faqItems[i];
     const sum = item ? item.querySelector("summary") : null;
@@ -1126,7 +1126,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
     eq(faqLd["@id"], "https://odongho132.github.io/rental-true-cost/#faq", "FAQPage @id targets the live FAQ section");
     eq(faqLd.inLanguage, "en", "FAQPage inLanguage is en (matches the static HTML language)");
     const qs = Array.isArray(faqLd.mainEntity) ? faqLd.mainEntity : [];
-    eq(qs.length, 7, "FAQPage lists 7 questions");
+    eq(qs.length, 11, "FAQPage lists 11 questions");
     for (let i = 0; i < qs.length; i++) {
       const n = i + 1;
       eq(qs[i]["@type"], "Question", `FAQPage entry ${n} is a Question`);
@@ -1151,7 +1151,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
     ok(hrefAfter.includes("https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&utm_medium=footer") && hrefAfter.includes("https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&utm_medium=footer"), `[${l}] footer cross-links keep UTM after language switch`, hrefAfter.join(" | "));
     eq(text(doc, 'footer [data-i18n="footerPrivacy"]'), D.footerPrivacy, `[${l}] privacy notice translated`);
     eq(text(doc, "#faq h2"), D.faqTitle, `[${l}] FAQ heading translated`);
-    for (let i = 1; i <= 7; i++) {
+    for (let i = 1; i <= 11; i++) {
       const q = doc.querySelector(`#faq details.faq:nth-child(${i}) summary`);
       const a = doc.querySelector(`#faq details.faq:nth-child(${i}) p`);
       eq(q && q.textContent, D["faqQ" + i], `[${l}] FAQ Q${i} translated`);
@@ -1195,6 +1195,52 @@ section("12b. Favicon pack links");
     "https://payhip.com/odongho",
   ]) {
     ok(p404.indexOf('href="' + href + '"') !== -1, "404 links to " + href);
+  }
+}
+
+/* =========================================================
+   2026-12-26 round 8: FAQ 4 new topics, CFC cap / FL 30-day / toll / CA 1939.19 wording, Updated date, HI 2027 note
+   ========================================================= */
+section("13. 2026-12-26 round 8 FAQ, fee wording and Updated date");
+{
+  const EN8 = boot().window.__RTC__.I18N.en;
+  const rawDom = new JSDOM(html, { url: "https://odongho132.github.io/rental-true-cost/" });
+  const rdoc = rawDom.window.document;
+  const faqSec = rdoc.querySelector("section#faq");
+  const faqText = faqSec ? faqSec.textContent : "";
+  ok(/LDW/i.test(EN8.faqQ8) && /supplemental liability/i.test(EN8.faqQ8), "FAQ Q8 covers LDW and SLI cost");
+  ok(/vehicle license fee/i.test(EN8.faqQ9) && /energy recovery fee/i.test(EN8.faqQ9), "FAQ Q9 covers license fee and energy recovery fee");
+  ok(/concession/i.test(EN8.faqQ10) && /customer facility charge/i.test(EN8.faqQ10), "FAQ Q10 covers airport concession and CFC");
+  ok(/state rental car tax/i.test(EN8.faqQ11), "FAQ Q11 covers the state rental car tax");
+  ok(/PlatePass/i.test(EN8.faqA3) && /\$9\.99/.test(EN8.faqA3) && /Avis/i.test(EN8.faqA3) && /\$6\.95/.test(EN8.faqA3), "toll-pass FAQ carries the PlatePass $9.99 lower bound and Avis $6.95");
+  ok(!/\$11\.99–\$33\.99/.test(EN8.faqA3), "old $11.99–$33.99 toll-pass range removed");
+  for (const a of [EN8.faqA1, EN8.faqA10]) {
+    ok(/14 at LAS/.test(a) && /MIA and HNL/.test(a), "CFC cap wording names LAS 14 days and MIA/HNL");
+  }
+  ok(/14 at LAS/.test(EN8.faqA10) && /no cap/.test(EN8.faqA10), "CFC FAQ names LAS 14 days and MIA/HNL with no cap");
+  ok(!/capped at 5–7 days/.test(EN8.faqA1 + " " + EN8.mCapNote), "old generic 5–7 day CFC cap wording removed");
+  ok(/first 30 days/.test(EN8.faqA1) && /first 30 days/.test(EN8.faqA11) && /first 30 days/.test(EN8.mRentalTaxV), "FL $2/day carries the first-30-days cap");
+  ok(/1939\.19/.test(EN8.faqA7) && /spouse/i.test(EN8.faqA7) && /coworker/i.test(EN8.faqA7) && /sibling/i.test(EN8.faqA7), "CA Civil Code 1939.19 exemption names spouse, child, sibling, parent or grandparent, employer or coworker");
+  ok(/\$8\.00/.test(EN8.faqA11) && /January 1, 2027/.test(EN8.faqA11) && /\$7\.50/.test(EN8.faqA11), "HI 2027-01-01 $8.00/day scheduled increase noted while the preset stays at $7.50");
+  ok(/January 1, 2027/.test(EN8.mCapNote), "method cap note carries the HI 2027 scheduled increase note");
+  ok(/not a quote/i.test(EN8.faqA8) && /not a quote/i.test(EN8.faqA9) && /not a quote/i.test(EN8.faqA10) && /not a quote/i.test(EN8.faqA11), "new FAQ answers keep the not-a-quote wording");
+  ok(faqSec && faqSec.querySelectorAll("details.faq").length === 11, "static FAQ renders 11 entries");
+
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const appLd = JSON.parse(ld[0]);
+  eq(appLd.dateModified, "2026-12-26", "WebApplication dateModified updated to 2026-12-26");
+  const faqLd = JSON.parse(ld[1]);
+  eq(faqLd.mainEntity.length, 11, "FAQPage JSON-LD carries 11 questions");
+  ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ10 && /14 at LAS/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the CFC cap question with LAS 14-day cap");
+  ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ11 && /January 1, 2027/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the state tax question with the HI 2027 note");
+
+  const upd = rdoc.querySelector("footer .footer-updated");
+  ok(!!upd && upd.getAttribute("data-i18n") === "updatedLabel" && upd.textContent.trim() === "Updated: 2026-12-26", "footer shows Updated: 2026-12-26", upd && upd.textContent);
+  for (const l of ["en", "ko", "zh", "vi", "ja"]) {
+    ok(typeof (boot().window.__RTC__.I18N[l].updatedLabel) === "string" && /2026-12-26/.test(boot().window.__RTC__.I18N[l].updatedLabel), `[${l}] updatedLabel carries 2026-12-26`);
+    ok(/PlatePass|Avis/.test(boot().window.__RTC__.I18N[l].faqA3), `[${l}] toll-pass answer updated`);
+    ok(/1939\.19/.test(boot().window.__RTC__.I18N[l].faqA7), `[${l}] additional-driver answer cites Civil Code 1939.19`);
+    ok(/14|LAX/.test(boot().window.__RTC__.I18N[l].faqA10), `[${l}] CFC answer updated`);
   }
 }
 
