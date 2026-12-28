@@ -1073,7 +1073,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
   ok(hrefs.includes("https://odongho132.github.io/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the root hub", hrefs.join(" | "));
   ok(hrefs.includes("https://odongho132.github.io/aeo-checker/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the AEO checker with rental_true_cost/footer UTM", hrefs.join(" | "));
   ok(hrefs.includes("https://odongho132.github.io/creator-tax-hub/?utm_source=rental_true_cost&utm_medium=footer"), "footer links to the tax hub with rental_true_cost/footer UTM", hrefs.join(" | "));
-  ok(hrefs.includes("https://odongho132.github.io/ca-apostille-precheck/"), "footer links the apostille precheck without UTM", hrefs.join(" | "));
+  ok(hrefs.includes("https://odongho132.github.io/ca-apostille-precheck/?utm_source=rental_true_cost&utm_medium=footer"), "footer links the apostille precheck with rental_true_cost/footer UTM (round 10)", hrefs.join(" | "));
   ok(toolsP && /precheck only/i.test(toolsP.textContent) && /not open yet/i.test(toolsP.textContent), "footer keeps the apostille precheck-only gate notice");
   ok(toolsP && /More free tools/i.test(toolsP.textContent), "footer carries the 'More free tools' label");
   ok(toolsLinks.every((a) => (a.getAttribute("href") || "").startsWith("https://odongho132.github.io/")), "every footer tool link is an absolute https link");
@@ -1095,7 +1095,7 @@ section("12. Footer cross-links, privacy notice & FAQ schema");
   ok(faqTitle != null && faqTitle.getAttribute("data-i18n") === "faqTitle", "FAQ has a translated h2 heading");
   eq(faqTitle && faqTitle.textContent.trim(), EN.faqTitle, "FAQ heading static text matches the EN dictionary");
   const faqItems = faqSec ? Array.from(faqSec.querySelectorAll("details.faq")) : [];
-  eq(faqItems.length, 11, "FAQ has 11 visible question entries");
+  eq(faqItems.length, 12, "FAQ has 12 visible question entries (11 EN + 1 Korean-only, round 10)");
   for (let i = 0; i < 11; i++) {
     const n = i + 1;
     const item = faqItems[i];
@@ -1225,24 +1225,51 @@ section("13. 2026-12-26 round 8 FAQ, fee wording and Updated date");
   ok(/\$8\.00/.test(EN8.faqA11) && /January 1, 2027/.test(EN8.faqA11) && /\$7\.50/.test(EN8.faqA11), "HI 2027-01-01 $8.00/day scheduled increase noted while the preset stays at $7.50");
   ok(/January 1, 2027/.test(EN8.mCapNote), "method cap note carries the HI 2027 scheduled increase note");
   ok(/not a quote/i.test(EN8.faqA8) && /not a quote/i.test(EN8.faqA9) && /not a quote/i.test(EN8.faqA10) && /not a quote/i.test(EN8.faqA11), "new FAQ answers keep the not-a-quote wording");
-  ok(faqSec && faqSec.querySelectorAll("details.faq").length === 11, "static FAQ renders 11 entries");
+  ok(faqSec && faqSec.querySelectorAll("details.faq").length === 12, "static FAQ renders 12 entries (11 EN + 1 Korean-only)");
 
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const appLd = JSON.parse(ld[0]);
-  eq(appLd.dateModified, "2026-12-26", "WebApplication dateModified updated to 2026-12-26");
+  eq(appLd.dateModified, "2026-12-28", "WebApplication dateModified updated to 2026-12-28");
   const faqLd = JSON.parse(ld[1]);
   eq(faqLd.mainEntity.length, 11, "FAQPage JSON-LD carries 11 questions");
   ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ10 && /14 at LAS/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the CFC cap question with LAS 14-day cap");
   ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ11 && /January 1, 2027/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the state tax question with the HI 2027 note");
 
   const upd = rdoc.querySelector("footer .footer-updated");
-  ok(!!upd && upd.getAttribute("data-i18n") === "updatedLabel" && upd.textContent.trim() === "Updated: 2026-12-26", "footer shows Updated: 2026-12-26", upd && upd.textContent);
+  ok(!!upd && upd.getAttribute("data-i18n") === "updatedLabel" && upd.textContent.trim() === "Updated: 2026-12-28", "footer shows Updated: 2026-12-28", upd && upd.textContent);
   for (const l of ["en", "ko", "zh", "vi", "ja"]) {
-    ok(typeof (boot().window.__RTC__.I18N[l].updatedLabel) === "string" && /2026-12-26/.test(boot().window.__RTC__.I18N[l].updatedLabel), `[${l}] updatedLabel carries 2026-12-26`);
+    ok(typeof (boot().window.__RTC__.I18N[l].updatedLabel) === "string" && /2026-12-28/.test(boot().window.__RTC__.I18N[l].updatedLabel), `[${l}] updatedLabel carries 2026-12-28`);
     ok(/PlatePass|Avis/.test(boot().window.__RTC__.I18N[l].faqA3), `[${l}] toll-pass answer updated`);
     ok(/1939\.19/.test(boot().window.__RTC__.I18N[l].faqA7), `[${l}] additional-driver answer cites Civil Code 1939.19`);
     ok(/14|LAX/.test(boot().window.__RTC__.I18N[l].faqA10), `[${l}] CFC answer updated`);
   }
+}
+
+/* =========================================================
+   2026-12-28 round 10: Korean hidden-fee FAQ, KakaoBot robots, apostille footer UTM
+   ========================================================= */
+section("14. 2026-12-28 round 10 Korean FAQ, KakaoBot, apostille footer UTM");
+{
+  const rawDom10 = new JSDOM(html, { url: "https://odongho132.github.io/rental-true-cost/" });
+  const rdoc10 = rawDom10.window.document;
+  const koItem = rdoc10.querySelector("#faq #faq-ko-hiddenfee");
+  ok(koItem != null, "Korean hidden-fee FAQ item exists in the static FAQ");
+  const KO_Q = "미국 렌터카 숨은 비용은 왜 이렇게 많이 붙나요?";
+  const KO_A = "공항 픽업에는 공항 시설 사용료(concession recovery fee, 보통 임대료의 10~14.29%)와 고객 시설 요금(CFC, 하루 $0~$9)이 붙고, 여기에 판매세와 주 렌터카 세금이 더해집니다. 25세 미만 운전자 요금, 추가 운전자 요금, 보험(LDW·SLI), 톨패스 요금까지 더하면 최종 결제액이 일일 요금 표시보다 크게 늘 수 있습니다. 이 계산기는 예약 전에 공항 픽업과 시내 픽업 등 5가지 예약 경로의 총액을 같은 조건으로 비교해 보여 줍니다. 수치는 공개 요금표 기준의 비교용 추정치이며 실제 견적이 아니고, 절약을 보장하지 않습니다.";
+  ok(koItem && koItem.querySelector("summary").textContent.trim() === KO_Q, "Korean FAQ question matches the manuscript verbatim");
+  ok(koItem && koItem.querySelector("p").textContent.trim() === KO_A, "Korean FAQ answer matches the manuscript verbatim");
+  ok(koItem && koItem.getAttribute("lang") === "ko" && koItem.hasAttribute("data-ko-only"), "Korean FAQ item is marked lang=ko data-ko-only");
+  ok(/보장하지 않습니다/.test(koItem ? koItem.textContent : ""), "Korean FAQ keeps the no-guarantee wording");
+  ok(!/보장(됩니다|드립니다|합니다)/.test(koItem ? koItem.textContent : ""), "Korean FAQ makes no guarantee claim");
+  ok(html.indexOf('node.hidden = (lang !== "ko")') !== -1, "applyStaticTexts toggles data-ko-only items by language");
+  ok(html.indexOf("details.faq:nth-child(12)") === -1, "no brittle nth-child reference added");
+  const robots10 = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
+  ok(/User-agent:\s*KakaoBot\s*\nAllow: \//i.test(robots10), "robots.txt explicitly allows KakaoBot (consistent with checker and root)");
+  const upd10 = rdoc10.querySelector("footer .footer-updated");
+  ok(!!upd10 && upd10.textContent.trim() === "Updated: 2026-12-28", "footer shows Updated: 2026-12-28");
+  ok(/<lastmod>2026-12-28<\/lastmod>/.test(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")), "sitemap lastmod is 2026-12-28");
+  ok(/Last updated 2026-12-28\./.test(fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8")), "llms.txt Last updated is 2026-12-28");
+  ok(/\$7\.50/.test(rdoc10.querySelector("#faq details:nth-of-type(11)") ? rdoc10.querySelector("#faq details:nth-of-type(11)").textContent : html) && /January 1, 2027/.test(html), "Hawaii stays at $7.50 with the 2027-01-01 $8.00 scheduled note");
 }
 
 /* ---------------- summary ---------------- */
