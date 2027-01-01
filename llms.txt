@@ -21,7 +21,7 @@ Live tool: https://odongho132.github.io/rental-true-cost/
 - Estimates are not live prices; the final price is whatever the booking site shows at checkout.
 - Links open the booking site directly. We earn no commission from them, and the estimates do not depend on which link you use.
 - No savings are guaranteed; results depend on the assumptions shown on the page. This is not legal, insurance or financial advice.
-- Not modelled: Turo protection plans vary by state, host and plan; airport CFC caps vary (5 days at LAX, 7 at MCO, 14 at LAS; MIA and HNL have no cap) and SFO charges a $10 CFC per rental plus an $18 Transportation & Facility Fee per contract; Hawaii's $7.50/day rental surcharge is scheduled to rise to $8.00/day on January 1, 2027 (this calculator uses $7.50 until then); rates can change without notice. Last updated 2026-12-28.
+- Not modelled: Turo protection plans vary by state, host and plan; airport CFC caps vary (5 days at LAX, 7 at MCO, 14 at LAS; MIA and HNL have no cap) and SFO charges a $10 CFC per rental plus an $18 Transportation & Facility Fee per contract; Hawaii's $8.00/day rental surcharge (HRS 251-2(a), in effect from January 1, 2027); rates can change without notice. Last updated 2027-01-01.
 
 ## More free tools from Dongho Digital
 

@@ -241,7 +241,7 @@ section("3. Region presets (hand-computed totals)");
 
   const expected = {
     avg: 470.48, lax: 488.17, sfo: 468.50, las: 505.33, mco: 487.13,
-    jfk: 494.84, ewr: 509.45, mia: 467.10, hnl: 486.17
+    jfk: 494.84, ewr: 509.45, mia: 467.10, hnl: 488.67
   };
   for (const [id, total] of Object.entries(expected)) {
     const core = R.computeCore({ ...BASE, preset: id });
@@ -262,7 +262,7 @@ section("3. Region presets (hand-computed totals)");
   close(lineOf("ewr", "bdCfc"), 40.2, "EWR CFC = $8.04 × 5 days");
   close(lineOf("ewr", "bdRentalTax"), 25, "EWR state rental tax = NJ $5/day security fee");
   close(lineOf("mco", "bdRentalTax"), 10, "Orlando rental surcharge = FL $2/day");
-  close(lineOf("hnl", "bdRentalTax"), 37.5, "Honolulu rental surcharge = HI $7.50/day");
+  close(lineOf("hnl", "bdRentalTax"), 40, "Honolulu rental surcharge = HI $8.00/day (HRS 251-2(a), effective 2027-01-01)");
   close(lineOf("hnl", "bdSalesTax"), 16.73, "Honolulu GET 4.712% of subtotal");
 
   /* city pickup removes airport fees but keeps taxes */
@@ -1222,23 +1222,23 @@ section("13. 2026-12-26 round 8 FAQ, fee wording and Updated date");
   ok(!/capped at 5–7 days/.test(EN8.faqA1 + " " + EN8.mCapNote), "old generic 5–7 day CFC cap wording removed");
   ok(/first 30 days/.test(EN8.faqA1) && /first 30 days/.test(EN8.faqA11) && /first 30 days/.test(EN8.mRentalTaxV), "FL $2/day carries the first-30-days cap");
   ok(/1939\.19/.test(EN8.faqA7) && /spouse/i.test(EN8.faqA7) && /coworker/i.test(EN8.faqA7) && /sibling/i.test(EN8.faqA7), "CA Civil Code 1939.19 exemption names spouse, child, sibling, parent or grandparent, employer or coworker");
-  ok(/\$8\.00/.test(EN8.faqA11) && /January 1, 2027/.test(EN8.faqA11) && /\$7\.50/.test(EN8.faqA11), "HI 2027-01-01 $8.00/day scheduled increase noted while the preset stays at $7.50");
-  ok(/January 1, 2027/.test(EN8.mCapNote), "method cap note carries the HI 2027 scheduled increase note");
+  ok(/\$8\.00/.test(EN8.faqA11) && /HRS 251-2\(a\)/.test(EN8.faqA11) && !/\$7\.50/.test(EN8.faqA11), "HI $8.00/day surcharge in effect (HRS 251-2(a)) and the old $7.50 wording is gone");
+  ok(/\$8\.00\/day rental surcharge \(HRS 251-2\(a\)\)/.test(EN8.mCapNote) && !/January 1, 2027/.test(EN8.mCapNote), "method cap note carries the HI $8.00/day surcharge without the old scheduled-increase note");
   ok(/not a quote/i.test(EN8.faqA8) && /not a quote/i.test(EN8.faqA9) && /not a quote/i.test(EN8.faqA10) && /not a quote/i.test(EN8.faqA11), "new FAQ answers keep the not-a-quote wording");
   ok(faqSec && faqSec.querySelectorAll("details.faq").length === 12, "static FAQ renders 12 entries (11 EN + 1 Korean-only)");
 
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const appLd = JSON.parse(ld[0]);
-  eq(appLd.dateModified, "2026-12-28", "WebApplication dateModified updated to 2026-12-28");
+  eq(appLd.dateModified, "2027-01-01", "WebApplication dateModified updated to 2027-01-01");
   const faqLd = JSON.parse(ld[1]);
   eq(faqLd.mainEntity.length, 11, "FAQPage JSON-LD carries 11 questions");
   ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ10 && /14 at LAS/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the CFC cap question with LAS 14-day cap");
-  ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ11 && /January 1, 2027/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the state tax question with the HI 2027 note");
+  ok(faqLd.mainEntity.some((q) => q.name === EN8.faqQ11 && /Hawaii adds \$8\.00 per day \(HRS 251-2\(a\)\)/.test(q.acceptedAnswer.text)), "FAQPage JSON-LD includes the state tax question with the HI $8.00/day figure");
 
   const upd = rdoc.querySelector("footer .footer-updated");
-  ok(!!upd && upd.getAttribute("data-i18n") === "updatedLabel" && upd.textContent.trim() === "Updated: 2026-12-28", "footer shows Updated: 2026-12-28", upd && upd.textContent);
+  ok(!!upd && upd.getAttribute("data-i18n") === "updatedLabel" && upd.textContent.trim() === "Updated: 2027-01-01", "footer shows Updated: 2027-01-01", upd && upd.textContent);
   for (const l of ["en", "ko", "zh", "vi", "ja"]) {
-    ok(typeof (boot().window.__RTC__.I18N[l].updatedLabel) === "string" && /2026-12-28/.test(boot().window.__RTC__.I18N[l].updatedLabel), `[${l}] updatedLabel carries 2026-12-28`);
+    ok(typeof (boot().window.__RTC__.I18N[l].updatedLabel) === "string" && /2027-01-01/.test(boot().window.__RTC__.I18N[l].updatedLabel), `[${l}] updatedLabel carries 2027-01-01`);
     ok(/PlatePass|Avis/.test(boot().window.__RTC__.I18N[l].faqA3), `[${l}] toll-pass answer updated`);
     ok(/1939\.19/.test(boot().window.__RTC__.I18N[l].faqA7), `[${l}] additional-driver answer cites Civil Code 1939.19`);
     ok(/14|LAX/.test(boot().window.__RTC__.I18N[l].faqA10), `[${l}] CFC answer updated`);
@@ -1266,10 +1266,40 @@ section("14. 2026-12-28 round 10 Korean FAQ, KakaoBot, apostille footer UTM");
   const robots10 = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
   ok(/User-agent:\s*KakaoBot\s*\nAllow: \//i.test(robots10), "robots.txt explicitly allows KakaoBot (consistent with checker and root)");
   const upd10 = rdoc10.querySelector("footer .footer-updated");
-  ok(!!upd10 && upd10.textContent.trim() === "Updated: 2026-12-28", "footer shows Updated: 2026-12-28");
-  ok(/<lastmod>2026-12-28<\/lastmod>/.test(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")), "sitemap lastmod is 2026-12-28");
-  ok(/Last updated 2026-12-28\./.test(fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8")), "llms.txt Last updated is 2026-12-28");
-  ok(/\$7\.50/.test(rdoc10.querySelector("#faq details:nth-of-type(11)") ? rdoc10.querySelector("#faq details:nth-of-type(11)").textContent : html) && /January 1, 2027/.test(html), "Hawaii stays at $7.50 with the 2027-01-01 $8.00 scheduled note");
+  ok(!!upd10 && upd10.textContent.trim() === "Updated: 2027-01-01", "footer shows Updated: 2027-01-01");
+  ok(/<lastmod>2027-01-01<\/lastmod>/.test(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")), "sitemap lastmod is 2027-01-01");
+  ok(/Last updated 2027-01-01\./.test(fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8")), "llms.txt Last updated is 2027-01-01");
+  ok(/\$8\.00 per day \(HRS 251-2\(a\)\)/.test(rdoc10.querySelector("#faq details:nth-of-type(11)") ? rdoc10.querySelector("#faq details:nth-of-type(11)").textContent : html) && !/7\.50/.test(html), "Hawaii surcharge is $8.00/day and no $7.50 wording remains");
+}
+
+/* =========================================================
+   2027-01-01 round 14: Hawaii rental surcharge $7.50 -> $8.00/day (HRS 251-2(a)) in effect
+   ========================================================= */
+section("15. 2027-01-01 round 14 Hawaii $8.00/day surcharge in effect");
+{
+  ok(!/7\.50|7,50/.test(html), "index.html no longer carries any $7.50 Hawaii wording");
+  const llms14 = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
+  ok(!/7\.50|7,50/.test(llms14), "llms.txt no longer carries any $7.50 Hawaii wording");
+  ok(/Hawaii's \$8\.00\/day rental surcharge \(HRS 251-2\(a\), in effect from January 1, 2027\)/.test(llms14), "llms.txt states the $8.00/day surcharge in effect from 2027-01-01");
+  const RTC14 = boot().window.__RTC__;
+  const lines14 = RTC14.computeCore({ ...BASE, preset: "hnl" }).lines;
+  close(lines14.find((l) => l.key === "bdRentalTax").amount, 40, "HNL preset charges $8.00/day × 5 days = $40");
+  const d14 = new JSDOM(html, { url: "https://odongho132.github.io/rental-true-cost/" }).window.document;
+  const src14 = Array.from(d14.querySelectorAll("a")).find((a) => /honesthawaii\.com/.test(a.getAttribute("href") || ""));
+  ok(!!src14 && /\$8\.00\/day rental surcharge \(HRS 251-2\(a\)\)/.test(src14.textContent), "Hawaii source line shows the $8.00/day surcharge with HRS 251-2(a)");
+  ok(!/until then|scheduled/i.test(d14.body.textContent.replace(/scheduled pickup|scheduled return/gi, "")), "no 'until then' / scheduled-increase wording left for Hawaii");
+  for (const l of ["en", "ko", "zh", "vi", "ja"]) {
+    const D = RTC14.I18N[l];
+    ok(/\$8[.,]00/.test(D.mRentalTaxV) && /HI /.test(D.mRentalTaxV), `[${l}] mRentalTaxV shows HI $8.00/day`);
+    ok(/\$8[.,]00/.test(D.faqA11) && /HRS 251-2\(a\)/.test(D.faqA11), `[${l}] faqA11 states $8.00/day with HRS 251-2(a)`);
+    ok(/\$8[.,]00/.test(D.mCapNote) && /HRS 251-2\(a\)/.test(D.mCapNote), `[${l}] mCapNote states the $8.00/day surcharge with HRS 251-2(a)`);
+    ok(/\$8[.,]00/.test(D.faqA1), `[${l}] faqA1 shows the Hawaii $8.00/day figure`);
+    ok(!/7[.,]50/.test(D.mRentalTaxV + D.faqA11 + D.mCapNote + D.faqA1), `[${l}] Hawaii strings carry no $7.50 wording`);
+  }
+  ok(/"dateModified": "2027-01-01"/.test(html), "WebApplication dateModified is 2027-01-01");
+  ok(/<lastmod>2027-01-01<\/lastmod>/.test(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")), "sitemap lastmod is 2027-01-01");
+  ok(/Last updated 2027-01-01\./.test(llms14), "llms.txt Last updated is 2027-01-01");
+  ok(!/umami|data-website-id/i.test(html), "page includes no analytics script (no-tracking privacy notice stays accurate)");
 }
 
 /* ---------------- summary ---------------- */

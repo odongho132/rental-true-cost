@@ -49,7 +49,7 @@ GitHub Pages / Cloudflare Pages / Vercel 어디에나 그대로 올릴 수 있�
 | JFK | 14.29% | 없음(CFC 미부과) | 8.875% | 12% (6% 특별세 + 6% 보충세) | PANYNJ 스케줄·NY 세무국 |
 | EWR | 14.29% | $8.04/일 | 6.625% | $5.00/일 (NJ Domestic Security Fee) | PANYNJ·NJ 과세국 |
 | MIA | 10% | $5.35/일 | 7.0% | $2.00/일 | Miami-Dade 항공국·FL DOR |
-| HNL | 11.11% | $4.50/일 | 4.712% (GET) | $7.50/일 (2027년 $8) | HRS §261-7(h)·하와이 세무국 |
+| HNL | 11.11% | $4.50/일 | 4.712% (GET) | $8.00/일 (2027-01-01 시행) | HRS §261-7(h)·하와이 세무국 |
 
 > CFC 상한은 계약 전체 기준입니다(예: LAX 5일, MCO 7일). SFO는 CFC와 별도로 교통·시설이용료를 계약당 정액 부과합니다.
 
@@ -86,7 +86,7 @@ GitHub Pages / Cloudflare Pages / Vercel 어디에나 그대로 올릴 수 있�
 - Tax Foundation — Renting a car? Half your bill may be taxes and fees (2026-05) · https://taxfoundation.org/blog/rental-car-taxes-fees/
 - New York State — Sales tax rates, additional taxes and fees(승용차 12% 특별·보충세) · https://www.tax.ny.gov/pubs_and_bulls/tg_bulletins/st/sales_tax_rates_additional_sales_taxes_and_fees.htm
 - Florida Statutes 212.0606(렌터카 $2/일 surcharge) · https://flsenate.gov/Laws/Statutes/2026/212.0606
-- Hawaiʻi — 렌터카 $7.50/일 surcharge·CFC $4.50/일·GET 4.712% · https://honesthawaii.com/car-rental
+- Hawaiʻi — 렌터카 $8.00/일 surcharge·CFC $4.50/일·GET 4.712% · https://honesthawaii.com/car-rental
 - California Civil Code 1939.19 · https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1939.19.
 - AAA — Hertz member benefits · https://www.aaa.com/aaa/common/travel/car/Hertz/HertzAAAMemberBenefits.html
 - Enterprise Holdings — TollPass program overview (FY2026) · https://www.enterprise.com/content/dam/e-links/TollPass-fy26.pdf
@@ -131,7 +131,7 @@ const AFFILIATE_CONFIG = {
 | CFC | 지역 프리셋($0~$9.00/일, 일부 5~7일 상한, SFO는 계약당 $10) |
 | 공항 정액 | SFO 교통·시설이용료 $18/계약 |
 | 판매세 | 지역 프리셋(4.712~9.5%) × 대여료 소계 |
-| 주 렌터카세 | NV 12%, NY 12%, FL $2/일, HI $7.50/일, NJ $5/일 |
+| 주 렌터카세 | NV 12%, NY 12%, FL $2/일, HI $8.00/일, NJ $5/일 |
 | 차량 등록비(VLF) / 에너지 수수료 | $2.00/일 / $1.00/일 |
 | 주말·성수기 | 일~일 1.08, 금·토 1.12, 목 1.04 / 여름 1.15, 추수감사절 1.18, 연말 1.20 (곱연산 평균) |
 | 영 드라이버 | $27/일 (AAA+Hertz·USAA·공무 출장은 $0; AAA는 추가 운전자 1인 무료) |
